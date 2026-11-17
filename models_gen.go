@@ -279,6 +279,12 @@ type Bet365V2BookSubscription struct {
 	// `/leagues` REST endpoint.
 	Nba *V2LeagueFilter `json:"nba,omitempty"`
 
+	// Ncaaf Per-sport league filter for v2 WebSocket subscriptions. Use `'*'` to
+	// receive every league for that sport, or an array of league keys to
+	// filter to a specific set. League keys come from the corresponding
+	// `/leagues` REST endpoint.
+	Ncaaf *V2LeagueFilter `json:"ncaaf,omitempty"`
+
 	// Nfl Per-sport league filter for v2 WebSocket subscriptions. Use `'*'` to
 	// receive every league for that sport, or an array of league keys to
 	// filter to a specific set. League keys come from the corresponding
@@ -3418,8 +3424,8 @@ type OddsEvent struct {
 	// Score Pinnacle realtime (`/{sport}/realtime`, `pinnacle-realtime`), soccer, NBA, NCAAB, NFL,
 	// NCAAF, NHL and MLB: the score as Pinnacle last sent it with its live lines, home and
 	// away, oriented to this event's `home_team`/`away_team`. Absent before kickoff, when
-	// Pinnacle has not sent one, on the closing event, and on other sports and sources. Not a
-	// final result (`getScores` has results).
+	// Pinnacle has not sent one, and on other sports and sources; can drop off once the event
+	// is closed. Not a final result (`getScores` has results).
 	Score *struct {
 		Away *float64 `json:"away,omitempty"`
 		Home *float64 `json:"home,omitempty"`
@@ -3638,6 +3644,31 @@ type OneXBetSoccerUpdate struct {
 	Events    []OddsEvent `json:"events,omitempty"`
 	Sport     *string     `json:"sport,omitempty"`
 	UpdatedAt *float64    `json:"updatedAt,omitempty"`
+}
+
+// OnyxOddsV2BookSubscription Per-sport filter for `v2: { onyxodds: {...} }`. nba, ncaab, wnba, nfl, ncaaf, cfl, nhl and mlb are
+// one league each: pass `'*'`. The others: `'*'` or league keys from `getOnyxOddsV2Leagues`.
+type OnyxOddsV2BookSubscription struct {
+	AmericanFootball *json.RawMessage `json:"american-football,omitempty"`
+	Baseball         *json.RawMessage `json:"baseball,omitempty"`
+	Basketball       *json.RawMessage `json:"basketball,omitempty"`
+	Boxing           *json.RawMessage `json:"boxing,omitempty"`
+	Cfl              *json.RawMessage `json:"cfl,omitempty"`
+	Esports          *json.RawMessage `json:"esports,omitempty"`
+	Golf             *json.RawMessage `json:"golf,omitempty"`
+	Hockey           *json.RawMessage `json:"hockey,omitempty"`
+	Mlb              *json.RawMessage `json:"mlb,omitempty"`
+	Mma              *json.RawMessage `json:"mma,omitempty"`
+	Motorsport       *json.RawMessage `json:"motorsport,omitempty"`
+	Nba              *json.RawMessage `json:"nba,omitempty"`
+	Ncaab            *json.RawMessage `json:"ncaab,omitempty"`
+	Ncaaf            *json.RawMessage `json:"ncaaf,omitempty"`
+	Nfl              *json.RawMessage `json:"nfl,omitempty"`
+	Nhl              *json.RawMessage `json:"nhl,omitempty"`
+	Soccer           *json.RawMessage `json:"soccer,omitempty"`
+	TableTennis      *json.RawMessage `json:"table-tennis,omitempty"`
+	Tennis           *json.RawMessage `json:"tennis,omitempty"`
+	Wnba             *json.RawMessage `json:"wnba,omitempty"`
 }
 
 // OpeningLineData Opening line snapshot sent with odds-update payloads.
@@ -4056,7 +4087,8 @@ type PlayerProp struct {
 	// number beat the takeable one on 40 of 40, median 3.5c and worst case 48c quoted
 	// against 94c payable, so cross-book comparisons showed edges that had no
 	// counterparty. Read overPriceBasis / underPriceBasis to see which
-	// side each price came from.
+	// side each price came from. A kalshi market whose Over has no resting ask is not
+	// listed (Nov 2026).
 	OverPrice *float64 `json:"overPrice,omitempty"`
 
 	// OverPriceBasis Which side of the book overPrice came from. Set only by exchange books,
@@ -4064,14 +4096,15 @@ type PlayerProp struct {
 	//
 	// * `takeable` - the venue's ask: transactable now.
 	// * `midpoint` - no ask was resting, so this is the bid/ask midpoint. An estimate of
-	//   fair value, NOT a quote.
+	//   fair value, NOT a quote. The API stopped serving midpoint prices in Nov 2026 (an
+	//   empty side is now `null`), so current responses carry `takeable` only.
 	//
 	// Absent on traditional sportsbooks, whose posted price is takeable by construction.
 	OverPriceBasis *string `json:"overPriceBasis,omitempty"`
 
 	// OverPriceMid Bid/ask MIDPOINT as American odds, for books publishing a two-sided quote. The
 	// better input to a no-vig fair line; overPrice is what you transact at.
-	// Equal to `overPrice` exactly when overPriceBasis is `midpoint`.
+	// `null` when that side lacks a resting bid or a resting ask (Nov 2026).
 	OverPriceMid *float64 `json:"overPriceMid,omitempty"`
 	PlayerName   *string  `json:"playerName,omitempty"`
 
@@ -4080,9 +4113,15 @@ type PlayerProp struct {
 	PropID  *string  `json:"propId,omitempty"`
 
 	// RawMarketName Multi-player markets: the book's own market name, verbatim.
-	RawMarketName *string  `json:"rawMarketName,omitempty"`
-	Team          *string  `json:"team,omitempty"`
-	UnderPrice    *float64 `json:"underPrice,omitempty"`
+	RawMarketName *string `json:"rawMarketName,omitempty"`
+	Team          *string `json:"team,omitempty"`
+
+	// UnderPrice American odds for the under, or `null` whenever the book has no under price for
+	// this line: a `milestone` or `single_sided` market, a suspended under, or an
+	// exchange side with nothing resting (on `kalshi`, no resting ask; since Nov 2026 an
+	// empty side is never filled with a midpoint). Do not infer a number from
+	// marketStructure or the book.
+	UnderPrice *float64 `json:"underPrice,omitempty"`
 
 	// UnderPriceBasis Under-side counterpart of overPriceBasis. SEPARATE on purpose: a book can
 	// hold a resting ask on one side and not the other, so a single flag derived from
@@ -4956,13 +4995,19 @@ type PropsEVRow struct {
 // PropsHistoryPoint defines model for PropsHistoryPoint.
 type PropsHistoryPoint struct {
 	AlternateLines []PropAlternateLine `json:"alternateLines,omitempty"`
-	Line           *float64            `json:"line,omitempty"`
-	OverPrice      *float64            `json:"overPrice,omitempty"`
-	Timestamp      *string             `json:"timestamp,omitempty"`
+
+	// Line The line as stored, which may be a decimal string such as `"25.50"`.
+	Line *json.RawMessage `json:"line,omitempty"`
+
+	// OverPrice `null` when no over price was stored for that snapshot.
+	OverPrice *float64 `json:"overPrice,omitempty"`
+	Timestamp *string  `json:"timestamp,omitempty"`
 
 	// TimestampUtc `timestamp` in UTC, or `null` when its clock cannot be known; `timestamp` is the stored time (US Eastern for many rows stored before 2026-09-16). Added Oct 2026.
-	TimestampUtc *string  `json:"timestampUtc,omitempty"`
-	UnderPrice   *float64 `json:"underPrice,omitempty"`
+	TimestampUtc *string `json:"timestampUtc,omitempty"`
+
+	// UnderPrice `null` when no under price was stored for that snapshot (a one-sided market, for example).
+	UnderPrice *float64 `json:"underPrice,omitempty"`
 }
 
 // PropsHistoryResponse defines model for PropsHistoryResponse.
@@ -4974,9 +5019,10 @@ type PropsHistoryResponse struct {
 		GameID      *string             `json:"gameId,omitempty"`
 		History     []PropsHistoryPoint `json:"history,omitempty"`
 		OpeningLine *struct {
-			Line      *float64 `json:"line,omitempty"`
-			OverPrice *float64 `json:"overPrice,omitempty"`
-			Timestamp *string  `json:"timestamp,omitempty"`
+			// Line The line as stored, which may be a decimal string such as `"25.50"`.
+			Line      *json.RawMessage `json:"line,omitempty"`
+			OverPrice *float64         `json:"overPrice,omitempty"`
+			Timestamp *string          `json:"timestamp,omitempty"`
 
 			// TimestampUtc `timestamp` in UTC, or `null` when its clock cannot be known. Added Oct 2026.
 			TimestampUtc *string  `json:"timestampUtc,omitempty"`
@@ -5400,6 +5446,21 @@ type RealtimeStreamPosition struct {
 
 	// Seq Goes up by 1 per frame for the sport within one epoch.
 	Seq *float64 `json:"seq,omitempty"`
+}
+
+// RebetV2BookSubscription Per-sport filter for `v2: { rebet: {...} }`.
+type RebetV2BookSubscription struct {
+	Cfl    *json.RawMessage `json:"cfl,omitempty"`
+	Mlb    *json.RawMessage `json:"mlb,omitempty"`
+	Mma    *json.RawMessage `json:"mma,omitempty"`
+	Nba    *json.RawMessage `json:"nba,omitempty"`
+	Ncaab  *json.RawMessage `json:"ncaab,omitempty"`
+	Ncaaf  *json.RawMessage `json:"ncaaf,omitempty"`
+	Nfl    *json.RawMessage `json:"nfl,omitempty"`
+	Nhl    *json.RawMessage `json:"nhl,omitempty"`
+	Soccer *json.RawMessage `json:"soccer,omitempty"`
+	Tennis *json.RawMessage `json:"tennis,omitempty"`
+	Wnba   *json.RawMessage `json:"wnba,omitempty"`
 }
 
 // RecentGame defines model for RecentGame.
@@ -7330,6 +7391,14 @@ type V2Subscription struct {
 	// arrays are accepted and coerced to `'*'` server-side.
 	Bet365 *Bet365V2BookSubscription `json:"bet365,omitempty"`
 
+	// Bet365Us Per-book subscription shape for Bet365 v2 events.
+	//
+	// Bet365 v2 supports both multi-league sports (soccer, requires
+	// specific league keys) and single-league sports (nba, mlb, nhl, nfl, where
+	// the entire sport is one stream). For single-league sports pass `'*'`;
+	// arrays are accepted and coerced to `'*'` server-side.
+	Bet365Us *Bet365V2BookSubscription `json:"bet365us,omitempty"`
+
 	// Betonline Per-book subscription shape for BetOnline v2 events (`betonline-realtime`).
 	//
 	// Every sport takes a V2LeagueFilter, and every sport on this book is
@@ -7397,6 +7466,10 @@ type V2Subscription struct {
 	// pass `'*'`.
 	Mybookie *MyBookieV2BookSubscription `json:"mybookie,omitempty"`
 
+	// Onyxodds Per-sport filter for `v2: { onyxodds: {...} }`. nba, ncaab, wnba, nfl, ncaaf, cfl, nhl and mlb are
+	// one league each: pass `'*'`. The others: `'*'` or league keys from `getOnyxOddsV2Leagues`.
+	Onyxodds *OnyxOddsV2BookSubscription `json:"onyxodds,omitempty"`
+
 	// Pinnacle Per-book subscription shape for Pinnacle v2 events.
 	//
 	// Single-league sports (wnba, nba, mlb, nhl, ncaab, ncaaf, nfl) map 1:1
@@ -7418,6 +7491,9 @@ type V2Subscription struct {
 
 	// Propbuilder Per-sport filter for `v2: { propbuilder: {...} }`. Every sport is one league: pass `'*'`.
 	Propbuilder *PropbuilderV2BookSubscription `json:"propbuilder,omitempty"`
+
+	// Rebet Per-sport filter for `v2: { rebet: {...} }`.
+	Rebet *RebetV2BookSubscription `json:"rebet,omitempty"`
 
 	// Thescore Per-sport filter for `v2: { thescore: {...} }`. mlb, nfl, ncaaf, nba and nhl are one league
 	// each: pass `'*'`. soccer and tennis: `'*'` or competition keys from `getTheScoreV2Leagues`.

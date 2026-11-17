@@ -296,6 +296,21 @@ func TestRequestPaths(t *testing.T) {
 		{func() error { _, err := c.GetV2Leagues(ctx, "polymarketus", "nfl"); return err }, "/api/v2/polymarketus/nfl/leagues"},
 		{func() error { _, err := c.GetV2Markets(ctx, "fanaticsmarkets", "nfl", "", "books-*"); return err },
 			"/api/v2/fanaticsmarkets/nfl?marketIds=books-%2A"},
+		// OnyxOdds: nba is one league; full-<ojId> catalogs only when marketIds asks;
+		// soccer is keyed by league.
+		{func() error { _, err := c.GetV2(ctx, "onyxodds", "nba", ""); return err }, "/api/v2/onyxodds/nba"},
+		{func() error { _, err := c.GetV2Markets(ctx, "onyxodds", "nba", "", "full-*"); return err },
+			"/api/v2/onyxodds/nba?marketIds=full-%2A"},
+		{func() error {
+			_, err := c.GetV2Markets(ctx, "onyxodds", "nfl", "", "full-54023-24860-2026-11-16")
+			return err
+		}, "/api/v2/onyxodds/nfl?marketIds=full-54023-24860-2026-11-16"},
+		{func() error { _, err := c.GetV2(ctx, "onyxodds", "soccer", "england-premier-league"); return err },
+			"/api/v2/onyxodds/soccer?league=england-premier-league"},
+		{func() error { _, err := c.GetV2Leagues(ctx, "onyxodds", "table-tennis"); return err }, "/api/v2/onyxodds/table-tennis/leagues"},
+		{func() error { _, err := c.GetV2(ctx, "rebet", "nba", ""); return err }, "/api/v2/rebet/nba"},
+		{func() error { _, err := c.GetV2Leagues(ctx, "rebet", "soccer"); return err }, "/api/v2/rebet/soccer/leagues"},
+		{func() error { _, err := c.GetV2(ctx, "bet365us", "nfl", ""); return err }, "/api/v2/bet365us/nfl"},
 	}
 	for i, tc := range calls {
 		if err := tc.call(); err != nil {
@@ -1502,7 +1517,8 @@ func TestLenientDecoding(t *testing.T) {
 func TestV2EventName(t *testing.T) {
 	for book, want := range map[string]string{
 		"fanduel": "fanduel-v2-update", "4casters": "4casters-v2-update", "betonline": "betonline-realtime",
-		"propbuilder": "propbuilder-v2-update",
+		"propbuilder": "propbuilder-v2-update", "onyxodds": "onyxodds-v2-update", "rebet": "rebet-v2-update",
+		"bet365us": "bet365us-v2-update",
 	} {
 		if got := V2EventName(book); got != want {
 			t.Errorf("V2EventName(%q) = %q, want %q", book, got, want)
@@ -1511,13 +1527,143 @@ func TestV2EventName(t *testing.T) {
 	// The event layer knows the events added since the manifest check last ran,
 	// without a manifest; CONTROL: an unknown name is not known.
 	known := knownEvents()
-	for _, name := range []string{"propbuilder-v2-update", EventScoresUpdate, "plays-update", "fanaticsmarkets-books-v2-update"} {
+	for _, name := range []string{
+		"propbuilder-v2-update", EventScoresUpdate, "plays-update", "fanaticsmarkets-books-v2-update",
+		"onyxodds-v2-update", "rebet-v2-update", "bet365us-v2-update",
+	} {
 		if !known[name] {
 			t.Errorf("knownEvents lacks %q", name)
 		}
 	}
 	if known["propbuilder-v3-update"] {
 		t.Error("control: knownEvents accepts any name")
+	}
+}
+
+// TestLineFloat reads a props history line served as a number or a decimal string.
+func TestLineFloat(t *testing.T) {
+	raw := func(s string) *json.RawMessage { m := json.RawMessage(s); return &m }
+	for _, tc := range []struct {
+		in   *json.RawMessage
+		want float64
+		ok   bool
+	}{
+		{raw(`25.5`), 25.5, true},
+		{raw(`"25.50"`), 25.5, true},
+		{raw(` "-1.50" `), -1.5, true},
+		{raw(`"+3.5"`), 3.5, true},
+		{raw(`0`), 0, true},
+		{raw(`"0.00"`), 0, true},
+		{nil, 0, false},
+		{raw(`null`), 0, false},
+		{raw(`"null"`), 0, false},
+		{raw(`""`), 0, false},
+		{raw(`"abc"`), 0, false},
+		{raw(`"NaN"`), 0, false},
+		{raw(`"0x1p-2"`), 0, false},
+		{raw(`"\"1\""`), 0, false},
+		{raw(`true`), 0, false},
+		{raw(`{"line": 1}`), 0, false},
+		{raw(``), 0, false},
+	} {
+		in := "<nil>"
+		if tc.in != nil {
+			in = string(*tc.in)
+		}
+		if got, ok := LineFloat(tc.in); got != tc.want || ok != tc.ok {
+			t.Errorf("LineFloat(%s) = %v, %v; want %v, %v", in, got, ok, tc.want, tc.ok)
+		}
+	}
+
+	// End to end: GetPropsHistory decodes both forms, and LineFloat reads them.
+	api := newFakeAPI(t, ok(`{"success": true, "data": {
+		"openingLine": {"line": "25.50", "overPrice": -110, "underPrice": null},
+		"history": [{"line": 26, "overPrice": -115}, {"line": "26.50", "overPrice": null}, {"line": null}]}}`))
+	res, err := testClient(t, api.URL).GetPropsHistory(context.Background(), "nba",
+		PropsHistoryParams{GameID: "g", Player: "p", Category: "points"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if v, ok := LineFloat(res.Data.OpeningLine.Line); !ok || v != 25.5 {
+		t.Errorf("opening line = %v, %v", v, ok)
+	}
+	var got []float64
+	for _, p := range res.Data.History {
+		if v, ok := LineFloat(p.Line); ok {
+			got = append(got, v)
+		}
+	}
+	if !reflect.DeepEqual(got, []float64{26, 26.5}) {
+		t.Errorf("history lines = %v", got)
+	}
+	// CONTROL: the 0.13.0 field type (*float64) loses a string line: the lenient decode
+	// leaves it nil, and a strict decode fails.
+	type oldPoint struct {
+		Line *float64 `json:"line"`
+	}
+	d, err := Decode[oldPoint](json.RawMessage(`{"line": "25.50"}`))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if d.Line != nil {
+		t.Errorf("control: a *float64 line read %v from a string", *d.Line)
+	}
+	var strict oldPoint
+	if json.Unmarshal([]byte(`{"line": "25.50"}`), &strict) == nil {
+		t.Error("control: a strict decode of a string line into *float64 succeeded")
+	}
+}
+
+// TestOnyxOddsV2UpdateDecodes decodes an onyxodds-v2-update payload (per-game DELTAS:
+// OnyxOdds' socket frames unchanged) into V2Update the way the README shows, and reads
+// the frames and the gap flag back.
+func TestOnyxOddsV2UpdateDecodes(t *testing.T) {
+	raw := json.RawMessage(`{"sport": "nba", "league": "nba", "leagueName": "NBA", "timestamp": 1794880000000,
+		"removedIds": ["full-54023-24861-2026-11-16"],
+		"markets": [
+			{"marketId": "54023-24860-2026-11-16", "hash": "h1", "kind": "delta", "data": {"frames": [
+				{"type": "odds_update", "payload": {"gameId": "54023-24860-2026-11-16", "odds": [{"semanticId": "s1", "price": -110, "isMain": true}]}, "timestamp": 1794879999000},
+				{"type": "lock_update", "payload": {"gameId": "54023-24860-2026-11-16", "lockedLines": [{"semanticId": "s1", "isLocked": true}]}}
+			]}},
+			{"marketId": "54023-24862-2026-11-16", "hash": "h2", "kind": "delta", "data": {"frames": [], "gap": true}}
+		]}`)
+	type onyxGame struct {
+		MarketID string `json:"marketId"`
+		Kind     string `json:"kind"`
+		Data     struct {
+			Frames []struct {
+				Type    string          `json:"type"`
+				Payload json.RawMessage `json:"payload"`
+			} `json:"frames"`
+			Gap bool `json:"gap"`
+		} `json:"data"`
+	}
+	u, err := Decode[V2Update](raw)
+	if err != nil || u.Markets == nil || u.RemovedIds == nil || u.Sport == nil || *u.Sport != "nba" {
+		t.Fatalf("decode: %+v, %v", u, err)
+	}
+	var games []onyxGame
+	if err := json.Unmarshal(*u.Markets, &games); err != nil || len(games) != 2 {
+		t.Fatalf("markets: %v, %d games", err, len(games))
+	}
+	g := games[0]
+	if g.MarketID != "54023-24860-2026-11-16" || g.Kind != "delta" || g.Data.Gap || len(g.Data.Frames) != 2 ||
+		g.Data.Frames[0].Type != "odds_update" || g.Data.Frames[1].Type != "lock_update" {
+		t.Errorf("first game: %+v", g)
+	}
+	var odds struct {
+		Odds []struct {
+			SemanticID string  `json:"semanticId"`
+			Price      float64 `json:"price"`
+		} `json:"odds"`
+	}
+	if err := json.Unmarshal(g.Data.Frames[0].Payload, &odds); err != nil || len(odds.Odds) != 1 ||
+		odds.Odds[0].SemanticID != "s1" || odds.Odds[0].Price != -110 {
+		t.Errorf("odds_update payload: %+v, %v", odds, err)
+	}
+	// CONTROL: the gap flag is read, not assumed: only the second game carries it.
+	if !games[1].Data.Gap || len(games[1].Data.Frames) != 0 {
+		t.Errorf("second game: %+v", games[1])
 	}
 }
 

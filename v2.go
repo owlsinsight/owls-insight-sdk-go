@@ -26,12 +26,14 @@ func (c *Client) GetV2(ctx context.Context, book, sport, league string) (*V2Book
 //     entries: GetV2Markets(ctx, "fanaticsmarkets", "nfl", "", "books-*").
 //   - Polymarket US ("polymarketus") serves an event's full market catalog as
 //     "full-<eventSlug>": GetV2Markets(ctx, "polymarketus", "nfl", "nfl", "full-*").
+//   - OnyxOdds ("onyxodds") serves each game's whole catalog as "full-<ojId>":
+//     GetV2Markets(ctx, "onyxodds", "nba", "", "full-*").
 //
 // Prop Builder ("propbuilder") keys its entries family first, so
 // GetV2Markets(ctx, "propbuilder", "nfl", "", "ou-*,ss-*") returns every Over/Under
 // and N+ board of the sport. An empty marketIds behaves like GetV2.
-// Books with their own routes (bet365, hardrock, mybookie, stake, thunderpick,
-// underdog) ignore it and return their whole board.
+// Books with their own routes (bet365, bet365us, hardrock, mybookie, stake,
+// thunderpick, underdog, underdogpredict) ignore it and return their whole board.
 func (c *Client) GetV2Markets(ctx context.Context, book, sport, league, marketIds string) (*V2BookResponse, error) {
 	q := leagueQuery(league)
 	setStr(q, "marketIds", marketIds)

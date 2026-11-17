@@ -322,7 +322,7 @@ func (c *Client) GetPlays(ctx context.Context, sport, eventID string, p *PlaysPa
 	return &Plays{Game: game}, nil
 }
 
-// GetInjuries returns player injury designations for a sport (nfl, mlb), one
+// GetInjuries returns player injury designations for a sport (nfl, nba, mlb), one
 // record per source.
 func (c *Client) GetInjuries(ctx context.Context, sport string, p *InjuriesParams) (*InjuriesResponse, error) {
 	q := url.Values{}
@@ -378,6 +378,32 @@ func (c *Client) GetPropsHistory(ctx context.Context, sport string, p PropsHisto
 	setStr(q, "book", p.Book)
 	setInt(q, "hours", p.Hours)
 	return getInto[PropsHistoryResponse](ctx, c, "/api/v1/"+esc(sport)+"/props/history", q)
+}
+
+// LineFloat reads a prop line the API serves as stored, such as PropsHistoryPoint.Line
+// and the OpeningLine.Line of a PropsHistoryResponse: a JSON number (25.5) or a
+// decimal string ("25.50"). ok is false for nil, JSON null, and anything else (an
+// empty or non-numeric string, an object).
+func LineFloat(raw *json.RawMessage) (line float64, ok bool) {
+	if raw == nil {
+		return 0, false
+	}
+	b := []byte(strings.TrimSpace(string(*raw)))
+	if len(b) > 0 && b[0] == '"' {
+		var s string
+		if json.Unmarshal(b, &s) != nil {
+			return 0, false
+		}
+		// The string's content must itself be a JSON number (an optional leading
+		// "+" aside), so "NaN", "Inf" and hex floats are refused.
+		b = []byte(strings.TrimPrefix(strings.TrimSpace(s), "+"))
+	}
+	// null decodes into a float64 without an error, so it is refused here, inside a
+	// string too.
+	if len(b) == 0 || b[0] == '"' || string(b) == "null" || json.Unmarshal(b, &line) != nil {
+		return 0, false
+	}
+	return line, true
 }
 
 // GetPropsStats returns prop counts per sport and book.

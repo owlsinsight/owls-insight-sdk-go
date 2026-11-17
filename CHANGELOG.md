@@ -4,6 +4,50 @@ All notable changes to this module are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the module uses
 [semantic versioning](https://semver.org/).
 
+## [0.14.0] - 2026-11-17
+
+### Added
+
+- OnyxOdds v2 (book `onyxodds`), a sweepstakes social sportsbook, through `GetV2`,
+  `GetV2Markets` and `GetV2Leagues`. `<ojId>` entries are its games; `full-<ojId>` entries are
+  each game's whole catalog, left out by default: ask with marketIds `full-*` (every game) or
+  `full-<ojId>` (one), as in `GetV2Markets(ctx, "onyxodds", "nba", "", "full-*")`. Twenty
+  sports: nba, ncaab, wnba, nfl, ncaaf, cfl, nhl and mlb are one league each, the other twelve
+  are keyed by league.
+- `onyxodds-v2-update` in `V2EventName` and the event layer. Unlike the other v2 events it
+  carries DELTAS: each `Markets` entry is `kind: "delta"` with `data.frames`, OnyxOdds' own
+  socket frames for that game (`odds_update`, `lock_update`, `game_status`, `game_hidden`),
+  unchanged, in batches each second, applied by the REST selections' `semanticId`.
+  `data.gap: true` means frames may have been missed. After our feed reconnects or restarts
+  every subscribed game carries it at once, so never re-read gapped games one by one: reload
+  the message's league once (`GetV2(ctx, "onyxodds", sport, league)`, plus marketIds `full-*`
+  if you keep full catalogs) after its entries have refreshed, which takes at most 90 seconds
+  (`Meta.MarketAges` shows it). Keep the frames received since the gap message and apply them
+  again, in order, on the reloaded board: a plain reload rolls back the moves made after each
+  entry's last read, and frames carry absolute values, so replaying them is safe. The README
+  shows the decode, the reload and the replay.
+- Rebet v2 (book `rebet`, live in the API since 2026-11-13) and bet365 US (book `bet365us`,
+  the US state book, same shapes as bet365) join the v2 event books: `rebet-v2-update` and
+  `bet365us-v2-update`.
+- `LineFloat(raw *json.RawMessage) (float64, bool)` reads a props history line, a JSON
+  number or a decimal string such as `"25.50"` (see Breaking below).
+- Generated models: `OnyxOddsV2BookSubscription`, `RebetV2BookSubscription`,
+  `V2Subscription.Onyxodds`, `Rebet` and `Bet365Us`, and `Bet365V2BookSubscription.Ncaaf`.
+
+### Changed
+
+- **Breaking:** `PropsHistoryPoint.Line` and `PropsHistoryResponse.Data.OpeningLine.Line` are
+  now `*json.RawMessage` (they were `*float64`). The API serves the line as stored, which can
+  be a decimal string such as `"25.50"`, and the spec now types it as a number or a string;
+  0.13.0 left such a line nil. Code that reads it as a `*float64` no longer compiles. Migrate
+  with `line, ok := owls.LineFloat(p.Line)`, which takes both forms and reports `ok == false`
+  for a missing or null line. The over and under prices there are documented as nil when none
+  was stored (their type is unchanged).
+- The vendored spec is regenerated from the final JS SDK 0.98.0 spec (with 0.97.0, never
+  published to npm). It also lists `nba` for `GetInjuries`, Novig `tennis`, and Versus `futsal`,
+  `rugby-union`, `rugby-league` and `snooker` (REST only: `versus-v2-update` does not carry
+  them).
+
 ## [0.13.0] - 2026-11-10
 
 ### Added

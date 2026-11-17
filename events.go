@@ -65,7 +65,7 @@ var (
 		"draftkings", "fanduel", "bet365", "mybookie", "kalshi", "polymarket", "thunderpick",
 		"pinnacle", "versus", "betonline", "lowvig", "betrivers", "fanaticsmarkets", "betus",
 		"bet105", "4casters", "tippmixpro", "ballybet", "propbuilder", "bovada", "fanatics",
-		"thescore", "fliff",
+		"thescore", "fliff", "onyxodds", "rebet", "bet365us",
 	}
 )
 

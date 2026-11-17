@@ -239,20 +239,137 @@ fields only some books send (`Count`, `TotalCount`, `Leagues`, `Heartbeat`,
 
 `GetV2Markets(ctx, book, sport, league, marketIds)` returns only the entries you name:
 a comma-separated list of market ids and prefixes ending in `*` (at most 50), or `*` for
-every entry. Every v2 book except bet365, hardrock, mybookie, stake, thunderpick and
-underdog reads it. It is also how you ask for the entries a book leaves out by default:
+every entry. Every v2 book except bet365, bet365us, hardrock, mybookie, stake, thunderpick,
+underdog and underdogpredict reads it. It is also how you ask for the entries a book leaves out by default:
 DraftKings `props-*` (its US-sport player props), Fanatics Markets `books-*` (its live
-order books) and Polymarket US `full-*` (each event's full market catalog). On a default
-request `Meta.DefaultExcluded` says how many entries were left out and the `marketIds`
-value that includes them; with a filter, `Meta.MarketIds` echoes it and
-`Meta.MarketsFilteredOut` counts what it left out. DraftKings, Fanatics Markets and
-Polymarket US also send `Meta.MarketAges`, the seconds since each returned entry was
-last confirmed.
+order books), Polymarket US `full-*` (each event's full market catalog) and OnyxOdds
+`full-*` (each game's whole catalog). On a default request `Meta.DefaultExcluded` says how
+many entries were left out and the `marketIds` value that includes them; with a filter,
+`Meta.MarketIds` echoes it and `Meta.MarketsFilteredOut` counts what it left out.
+DraftKings, Fanatics Markets, Polymarket US and OnyxOdds also send `Meta.MarketAges`, the
+seconds since each returned entry was last confirmed.
 
 ```go
 books, err := c.GetV2Markets(ctx, "fanaticsmarkets", "nfl", "", "books-*")
 full, err := c.GetV2Markets(ctx, "polymarketus", "nfl", "nfl", "full-*")
 ```
+
+**OnyxOdds** (book `onyxodds`) is a sweepstakes social sportsbook. `Data` is keyed by
+OnyxOdds' game id (its `ojId`, such as `54023-24860-2026-11-16`) and holds two kinds of
+entry, each as OnyxOdds serves it. `<ojId>` entries are the games of its league list:
+teams, start, status, live state, and `markets` (`{marketKey: {selectionName: selection}}`)
+with the main lines and the props its tabs carry; futures carry their whole market here.
+`full-<ojId>` entries are each game's whole catalog (periods, alternates, every player
+prop), up to a few MB a game, and are left out by default: ask with marketIds `full-*`
+for every game or `full-<ojId>` for one. Prices are American odds, `lastPrice` on each
+selection, and each selection has a stable `semanticId`. nba, ncaab, wnba, nfl, ncaaf,
+cfl, nhl and mlb are one league each (pass an empty league); the other sports
+(basketball, american-football, hockey, baseball, soccer, tennis, mma, boxing, esports,
+table-tennis, golf, motorsport) are keyed by league (`GetV2Leagues`), and an empty league
+merges them. Every entry is refreshed within 90 seconds, and `Meta.Status` reads `stale`
+after about two missed refreshes (the threshold is in the API manifest); `Meta.MarketAges`
+gives each returned entry's age. A few long futures ids are served under a stable shorter
+key, so match a game on its entry key, not on the object's own `ojId`.
+
+```go
+games, err := c.GetV2(ctx, "onyxodds", "nba", "")
+catalogs, err := c.GetV2Markets(ctx, "onyxodds", "nba", "", "full-*")
+```
+
+Unlike the other v2 events, `onyxodds-v2-update` carries DELTAS, not whole games: for each
+game of one league that moved, OnyxOdds' own socket frames since the last message,
+unchanged and in arrival order, sent in batches each second. Each `Markets` entry is
+`{marketId, hash, kind: "delta", data: {frames, gap}}`, `marketId` being the game's
+`<ojId>` entry key. A frame is `{type, payload, timestamp}`: `odds_update` carries
+`payload.odds[]` (each with `semanticId`, `price`, `isMain`, `points`), `lock_update`
+carries `payload.lockedLines[]` (`semanticId`, `isLocked`), `game_status` carries
+`status`, `isLive`, `homeScore`, `awayScore` and `gameState`, and `game_hidden` means the
+game was taken down. Apply each frame to your copy of the game by `semanticId` (an
+`odds_update` price is the selection's new `lastPrice`). `RemovedIds` lists the entries
+that left the board. Load the board with `GetV2` on every `connect` event, the first and
+every reconnect, then apply the deltas on top. Subscribe with
+`V2: map[string]map[string]any{"onyxodds": {"nba": "*"}}`.
+
+`gap: true` means frames may have been missed for that game: our feed reconnected or
+restarted, or a buffer overflowed. After a reconnect or restart every subscribed game
+carries it at once, hundreds of them, so do NOT re-read gapped games one by one: that
+spends your rate limit, and a read made at once can return the entry from before the gap.
+Reload the game's LEAGUE once, `GetV2(ctx, "onyxodds", sport, league)` (and
+`GetV2Markets` with marketIds `full-*` if you keep full catalogs), after its entries have
+refreshed. Our feed refreshes every entry within 90 seconds; an entry's `Meta.MarketAges` value
+smaller than the seconds since the message's `Timestamp` shows that its refresh has
+happened. Keep the frames received since the gap message, and after the reload apply them
+again, in order, on the reloaded board: a plain reload rolls back the moves made after each
+entry's last read, and frames carry absolute values, so replaying them is safe.
+
+```go
+type onyxGame struct {
+	MarketID string `json:"marketId"`
+	Data     struct {
+		Frames []struct {
+			Type    string          `json:"type"` // odds_update, lock_update, game_status, game_hidden
+			Payload json.RawMessage `json:"payload"`
+		} `json:"frames"`
+		Gap bool `json:"gap"`
+	} `json:"data"`
+}
+// A league with a pending reload: when its last gap arrived, and every game's frames
+// from its first gap on.
+type onyxGap struct {
+	at      time.Time
+	pending []onyxGame
+}
+gaps := map[string]*onyxGap{} // by sport and league; handlers run one at a time
+
+s.On(owls.V2EventName("onyxodds"), func(raw json.RawMessage) {
+	u, err := owls.Decode[owls.V2Update](raw)
+	if err != nil || u.Markets == nil || u.Sport == nil || u.League == nil {
+		return
+	}
+	var games []onyxGame
+	_ = json.Unmarshal(*u.Markets, &games)
+	apply(games) // your code: each game's frames, in order, on your board by semanticId
+	// One message is one league: one reload for the league, never a read per gapped game.
+	key := *u.Sport + "/" + *u.League
+	for _, g := range games {
+		if g.Data.Gap {
+			if gaps[key] == nil {
+				gaps[key] = &onyxGap{}
+			}
+			gaps[key].at = time.Now() // the reload waits for the latest gap's refresh
+		}
+	}
+	gp := gaps[key]
+	if gp == nil {
+		return
+	}
+	gp.pending = append(gp.pending, games...) // the frames from the gap on, in order
+	if time.Since(gp.at) < 90*time.Second {
+		return // checked again on the next message; add a timer if the league can go quiet
+	}
+	board, err := c.GetV2(ctx, "onyxodds", *u.Sport, *u.League) // and full-* if you keep catalogs
+	if err != nil {
+		return // tried again on the next message
+	}
+	replaceLeague(board) // your code: the league's board becomes the reloaded one
+	apply(gp.pending)    // then replay the kept frames, in order
+	delete(gaps, key)
+})
+```
+
+**Rebet** (book `rebet`) is a social sportsbook. `Data` is keyed by Rebet's Sportradar
+match id with the colons replaced (`sr:match:73696984` is `match-73696984`); each entry is
+`{event, markets, fullMarketsAt}`: the game as Rebet's board lists it, its full market
+catalog with player props once read (null until then), and when a detail read last changed
+it. Outcomes carry `odds` (a decimal string) and `display_odds` (decimal, american,
+fractional). nfl, ncaaf, cfl, nba, ncaab, wnba, nhl and mlb are one league each; soccer,
+tennis and mma are keyed by league, and an empty league merges them. `Meta.Status` reads
+`stale` after 60 seconds. `rebet-v2-update` sends the games that changed, each whole,
+in batches each second, with `RemovedIds`.
+
+**bet365 US** (book `bet365us`) is bet365's US state book, priced separately from
+`bet365`, with the same shapes and sports; its event is `bet365us-v2-update`. Like
+`bet365`, it ignores `marketIds`.
 
 **Polymarket US** (book `polymarketus`) is the CFTC-regulated US exchange, not global
 Polymarket: its own events, ids and prices, probabilities in 0..1 sent as strings. It is
@@ -687,6 +804,18 @@ exactly one field set: `GetScores` (`All` or `Sport`), `GetBookProps` (`Props`, 
 `BetMGM` for that book), `GetPropResults` (`Game`, or `Day` when you pass only a
 date) and `GetPlays` (`Game`, or `Games` for an empty event id). The bet365 props were retired: `GetBookProps` for `bet365` returns an
 `*owls.APIError` with status 410. Bet365 game lines are on `GetV2`.
+
+`GetPropsHistory` serves each line as stored, a number or a decimal string such as
+`"25.50"`, so `Line` (on each history point and on `OpeningLine`) is a `*json.RawMessage`.
+Read it with `owls.LineFloat`:
+
+```go
+for _, p := range res.Data.History {
+	if line, ok := owls.LineFloat(p.Line); ok {
+		// line is a float64
+	}
+}
+```
 
 ## Development
 

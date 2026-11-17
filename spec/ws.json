@@ -62,8 +62,8 @@
   },
   "info": {
     "title": "Owls Insight WebSocket",
-    "version": "0.96.0",
-    "x-owls-manifest-commit": "def5e942"
+    "version": "0.98.0",
+    "x-owls-manifest-commit": "46779bc2"
   },
   "serverEvents": {
     "1xbet-update": {
@@ -127,6 +127,14 @@
     "bet365-v2-update": {
       "access": "WebSocket access: Hall of Fame, or any paid tier with the WebSocket add-on",
       "description": "Bet365 Source API (v2) market deltas: per-market snapshots and outcome patches, possibly chunked.",
+      "documented": true,
+      "payload": {
+        "$ref": "openapi.json#/components/schemas/V2Update"
+      }
+    },
+    "bet365us-v2-update": {
+      "access": "WebSocket access: Hall of Fame, or any paid tier with the WebSocket add-on",
+      "description": "Bet365 US Source API (v2) market deltas, the US state book priced separately from Bet365 (v2): per-market snapshots and outcome patches, possibly chunked.",
       "documented": true,
       "payload": {
         "$ref": "openapi.json#/components/schemas/V2Update"
@@ -356,7 +364,7 @@
     },
     "kalshi-v2-update": {
       "access": "WebSocket access: Hall of Fame, or any paid tier with the WebSocket add-on",
-      "description": "Kalshi prediction market deltas: raw market objects plus orderbook and trade events for game lines, spreads, totals and player-prop series. League keys are Kalshi series tickers from the /leagues index.",
+      "description": "raw is Kalshi's frame, unchanged: orderbook_delta, trade, and an orderbook_snapshot per market about every 15 minutes, for game lines, spreads, totals and props. League keys are Kalshi series tickers.",
       "documented": true,
       "payload": {
         "$ref": "openapi.json#/components/schemas/V2Update"
@@ -392,6 +400,14 @@
       "documented": true,
       "payload": {
         "$ref": "openapi.json#/components/schemas/OddsUpdatePayload"
+      }
+    },
+    "onyxodds-v2-update": {
+      "access": "WebSocket access: Hall of Fame, or any paid tier with the WebSocket add-on",
+      "description": "OnyxOdds (v2) socket deltas per game in batches each second: data.frames, unchanged, by REST semanticId. On gap: true reload that league after its entries refresh (90 s), then replay later frames.",
+      "documented": true,
+      "payload": {
+        "$ref": "openapi.json#/components/schemas/V2Update"
       }
     },
     "pinnacle-realtime": {
@@ -486,6 +502,14 @@
         "$ref": "openapi.json#/components/schemas/RealtimeOddsPayload"
       }
     },
+    "rebet-v2-update": {
+      "access": "WebSocket access: Hall of Fame, or any paid tier with the WebSocket add-on",
+      "description": "Rebet (v2) changed games, sent in batches each second: each entry is a whole game as REST serves it under that marketId (its Sportradar match id, match-<id>), plus removedIds. Load the REST board on every connect.",
+      "documented": true,
+      "payload": {
+        "$ref": "openapi.json#/components/schemas/V2Update"
+      }
+    },
     "scores-update": {
       "access": "WebSocket access: Hall of Fame, or any paid tier with the WebSocket add-on",
       "description": "Live scores pushed within a few seconds of a change, one message per sport: {type, timestamp, sport, events, removed?}. Opt in with scores: true or an array of sport keys; no opt-in, no messages. Each event is a lean view of one game, {id, sport, name, startTime, status, home, away, lastUpdated}: status is the status object of GET /api/v1/scores/live (status.state is pre, in or post), home and away are {team: {displayName, abbreviation?}, score}, and id is that endpoint's event id. Stats, lineups and incidents are not included; the REST endpoint has them. type full lists every game in play for that sport and comes about every 30 seconds, so a client that joins late has the whole live board within 30 seconds; a sport with no game in play sends no full message. When a game leaves play in the same cycle, its delta comes just before the full. type delta carries only what changed since the previous message: games in play whose score or state changed, games whose clock cannot be counted forward (status.clock.running null) and shows a new reading, games that just finished (status.state post, with the final score), and removed, the ids of games that left the live board without a known final state. Treat a removed id as no longer live; GET /api/v1/scores/live has how it ended. In a delta, each event's lastUpdated is the time its score or state last changed; an event sent for a new clock reading alone keeps its earlier lastUpdated. Replace your live board for the sport on a full, and on a delta merge events by id and drop the removed ids. A score change is sent within about 1 second where the source pushes scores and within about 3 seconds otherwise. An array takes the sport keys of the subscription sports list and drops unknown keys; esports and table tennis scores come only with scores: true.",
@@ -504,7 +528,7 @@
     },
     "server-notice": {
       "access": "WebSocket access: Hall of Fame, or any paid tier with the WebSocket add-on",
-      "description": "Why the server closed your previous connection, sent once on the next connect: {code, message, at, socketId, details, hint}. Codes: BACKLOG_CAP, AGGREGATE_SHED, GHOST, SLOT_EVICTED, CLIENT_FRAME_LIMIT, SERVER_RESTART, REBALANCED. SERVER_RESTART is sent to open connections just before a restart instead; reconnect after a short delay and send your subscription again.",
+      "description": "Why the server closed your previous connection, sent once on the next connect: {code, message, at, socketId, details, hint}. Codes: BACKLOG_CAP, AGGREGATE_SHED, GHOST, SLOT_EVICTED, CLIENT_FRAME_LIMIT, SERVER_RESTART, REBALANCED. SERVER_RESTART is also sent to open connections just before a restart, so the same notice (same at and socketId) can arrive both then and on the next connect; reconnect after a short delay and send your subscription again.",
       "documented": true,
       "payload": {
         "$ref": "openapi.json#/components/schemas/ServerNotice"
