@@ -238,6 +238,11 @@ func TestSgpInputsMatchTheSpec(t *testing.T) {
 		// Both ComboTicker and Legs, which the API refuses together, only so every property is sent.
 		"SgpComboCompareParams": SgpComboCompareParams{Venue: "kalshi", ComboTicker: "c", Legs: []SgpComboLegInput{{MarketTicker: "m", Side: "no"}},
 			Books: []string{"hardrock"}, DeadlineMs: 8000, FanDuel: "skip", Fair: true, Fresh: true},
+		// Every branch's fields at once, only so every property is sent.
+		"ParlayLeg": ParlayLeg{Sport: "nba", EventID: "e", Type: "player_prop", Selection: "s", Point: Ptr(1.5),
+			Player: "p", Category: "c", Side: "over", Line: Ptr(0.5)},
+		"ParlayCompareParams": ParlayCompareParams{Legs: []ParlayLeg{{Sport: "nba", EventID: "e", Type: "moneyline", Selection: "s"}},
+			Books: []string{"draftkings"}},
 	}
 	for schema, value := range full {
 		if len(schemas[schema]) == 0 {

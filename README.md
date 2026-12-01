@@ -71,6 +71,18 @@ marketId omitted, and the odds routes leave the FanDuel `deepLink` out.
 `Meta.FanduelMarketIds` reports what was mapped (on the odds routes, `Available` false
 means no ids for that sport and state). The WebSocket events carry the New Jersey ids.
 
+`GetBooks(ctx, &owls.BooksParams{State: "NJ", Kind: "sportsbook"})` lists the venues the API
+serves (sportsbooks, exchanges, prediction markets, pick'em boards, sweepstakes books) with
+the US states each one is available in; `State` keeps the venues a customer there can use.
+Read `Availability.States` through `Availability.Model`: `states` lists where a venue is live,
+`exclusions` where it is NOT available, `none` means no US state. `Key` is the book key the
+rest of the API uses. `GetPromos(ctx, &owls.PromosParams{Type: "odds_boost", State: "NJ"})`
+returns the current promotions and odds boosts of the books the feed carries (DraftKings
+promotions, Bally Bet odds boosts), as the book published them: an odds boost carries
+`Boost.Price` (the boosted American price) and `Boost.WasPrice`, and an empty `States` means
+the book did not limit it. `GetPromoBooks` gives each promotions book's count, age and
+status. All paying plans.
+
 ### Fair line and EV
 
 MVP and Hall of Fame plans read the fair line, anchored on Pinnacle's de-vigged price, and
@@ -371,6 +383,85 @@ in batches each second, with `RemovedIds`.
 `bet365`, with the same shapes and sports; its event is `bet365us-v2-update`. Like
 `bet365`, it ignores `marketIds`.
 
+**SX Bet** (book `sxbet`) is a peer-to-peer sports exchange whose binary markets are priced
+as implied probabilities. nfl, ncaaf, nba and ncaab are one league each (pass an empty
+league); soccer is keyed per SX league (`english-premier-league-29`, from `GetV2Leagues`)
+and the league is required: without it the call is a 400. `Data` holds two entries per SX
+event, keyed by SX's event id lower-cased: the catalog `l19767209` (`owls.SxBetEvent`: the
+league, the fixture or nil, SX's market rows with `MarketHash`, `OutcomeOneName`,
+`OutcomeTwoName`, `Type`, `Line`, `MainLine`, and the live score) and its prices
+`odds-l19767209` (`owls.SxBetOdds`: `BestOdds[marketHash]` is SX's best level on each side,
+and `OddsAt`); `owls.IsSxBetOddsKey(key)` tells the two apart. There is no `odds-*` entry until a first price is read, a market with no row
+is not priced, and a side that is nil has no order resting. `GetV2Markets` takes marketIds
+as the other books do (`odds-*` for the prices alone). `Meta.Source` is `sxbet-v2`, and
+`Meta.Status` reads `stale` after 180 seconds.
+
+Prices are in the resting MAKER's frame, as decimal strings: `PercentageOdds` is the makers'
+implied probability times 1e20, and `Size` their total stake at that price in USDC base units
+(6 decimals). To BACK outcome one you take the makers resting on outcome TWO, at
+`1 - PercentageOdds / 1e20`, and the reverse. `owls.SxBetBackPrices(row)` does this on
+integers and returns, for each outcome, `Probability`, `Decimal`, `American` (rounded half
+up on the exact ratio, -100 at exactly 0.5) and the most you can stake against that level,
+`MaxStake` (base units, `Size * (1e20 - p) / p` rounded down) and `MaxStakeUSDC`. A side is
+nil when nobody rests on the other side; a malformed string is an error.
+
+```go
+board, err := c.GetV2(ctx, "sxbet", "nba", "")
+if err != nil {
+	return err
+}
+var data map[string]json.RawMessage
+if board.Data != nil {
+	_ = json.Unmarshal(*board.Data, &data)
+}
+for key, raw := range data {
+	if !owls.IsSxBetOddsKey(key) {
+		continue // a catalog entry: owls.Decode[owls.SxBetEvent](raw), markets by MarketHash
+	}
+	odds, err := owls.Decode[owls.SxBetOdds](raw)
+	if err != nil {
+		continue
+	}
+	for hash, row := range odds.BestOdds {
+		one, two, err := owls.SxBetBackPrices(row)
+		if err != nil {
+			continue
+		}
+		if one != nil { // backing outcome one; two is backing outcome two; nil: no price
+			fmt.Println(hash, one.American, one.Decimal, one.MaxStakeUSDC)
+		}
+		_ = two
+	}
+}
+```
+
+Worked example: a row with `OutcomeTwo` `{PercentageOdds: "59000000000000000000", Size:
+"5698520000"}` (makers backing outcome two at 0.59, 5,698.52 USDC) lets you back outcome one
+at probability 0.41: decimal 2.439, American +144, for up to 3,959,988,474 base units
+(5698520000 x 41 / 59, rounded down), 3,959.988474 USDC. With `OutcomeOne`
+`{PercentageOdds: "39875000000000000000", Size: "190640000"}` you back outcome two at
+0.60125: American -151, up to 287,454,043 base units (287.454043 USDC). On a half the
+rounding goes up: against makers at 0.68 you back at 0.32, exactly +212.5, so +213.
+`owls.SxBetProbability` and `owls.SxBetUSDC` read one string each.
+
+`sxbet-v2-update` sends the catalog and `odds-*` entries that changed, each whole (replace
+yours by `marketId`), in batches each second, with `RemovedIds`; it is a push of changed
+entries, not a tick-by-tick feed. Load the board with `GetV2` on every `connect` event, then
+apply the updates. Subscribe with
+`V2: map[string]map[string]any{"sxbet": {"nfl": "*", "soccer": []string{"english-premier-league-29"}}}`.
+
+**MyBookie changed markets.** Add `"changedMarketsOnly": true` to the mybookie subscription
+(`V2: map[string]map[string]any{"mybookie": {"nba": "*", "changedMarketsOnly": true}}`) to
+receive `owls.EventMyBookieMarketsV2Update` (`mybookie-markets-v2-update`) INSTEAD of
+`mybookie-v2-update` for those sports: per sport, at most every 5 seconds and only when
+something changed, each changed game with only its new or changed markets, each whole
+(`owls.MyBookieV2MarketsUpdate`; replace a market by its `gmid`, drop `RemovedGmids` and
+`RemovedGhids`; `Full` means the game is sent whole for the first time). To sync, hold the
+messages, load `GetV2(ctx, "mybookie", sport, "")`, then apply the held messages whose
+`StreamID` equals the board's `Meta.StreamID` and whose `Timestamp` is later than its
+`Meta.Timestamp`. `Seq` goes up by 1 per message for a sport within one stream: a gap, another
+`StreamID` or a reconnect means load the board again.
+
 **Polymarket US** (book `polymarketus`) is the CFTC-regulated US exchange, not global
 Polymarket: its own events, ids and prices, probabilities in 0..1 sent as strings. It is
 REST only, and `league` is required for every sport (`GetV2Leagues`; season-long futures
@@ -490,6 +581,18 @@ MVP and Hall of Fame plans also get:
   see one parlay's quotes. `From` / `To` (ISO 8601) set the window, at most 7 days, default
   the last 24 hours (`From` alone: the 24 hours from it, up to now); `Limit` is 1 to 500, default 100. Only priced answers are kept, never a
   cached quote, from the day recording was switched on, for 90 days.
+
+- `CompareParlay(ctx, owls.ParlayCompareParams{Legs: ...})`: a standard parlay, 2 to 12
+  legs from DIFFERENT games (each `ParlayLeg` names its `Sport` and OUR `EventID`, then a
+  full-game `moneyline`, `spread`, `total` or `player_prop` leg), priced on every book at once
+  from our own `/odds` and `/props` boards, as a sportsbook prices it: the product of each
+  leg's own price. No book is asked anything, so it answers at once and costs no SGP build.
+  `Books` lists every book best first: `priced` books carry every leg (`Parlay`),
+  `missing-leg` books do not (`MissingLegs`, and a nil `Legs[i]`). Refusals are
+  `*owls.APIError` values with a `PARLAY_*` `Code` and the body in `Details`:
+  `PARLAY_INVALID` (400), `PARLAY_SAME_GAME` (send those legs to `CompareSgp`),
+  `PARLAY_EVENT_NOT_FOUND`, `PARLAY_EVENT_OVER`, `PARLAY_PLAYER_AMBIGUOUS` and
+  `PARLAY_LEG_UNMATCHED` (422). It counts as one request against the plan's limit.
 
 On a lower plan those are a 403 with `Code` `SGP_TIER_REQUIRED` (below Rookie a build is a
 403 `FORBIDDEN` whatever its options); a 503 `SGP_FEATURE_DISABLED` means the feature is
@@ -783,11 +886,16 @@ running, and do not restart it in a tight loop.
 | `getStakeBets` | `GetStakeBets(ctx)` | `GET /api/v2/stake/bets` |
 | `get<Book>V2` | `GetV2(ctx, book, sport, league)`, `GetV2Markets(ctx, book, sport, league, marketIds)` | `GET /api/v2/{book}/{sport}` |
 | `get<Book>V2Leagues` | `GetV2Leagues(ctx, book, sport)` | `GET /api/v2/{book}/{sport}/leagues` |
+| `getBooks` | `GetBooks(ctx, *BooksParams)` | `GET /api/v1/books` |
+| `getPromos` | `GetPromos(ctx, *PromosParams)` | `GET /api/v1/promos` |
+| `getPromoBooks` | `GetPromoBooks(ctx)` | `GET /api/v1/promos/books` |
+| `sxbetBackPrices` | `SxBetBackPrices(row)`, `SxBetBackPrice(level)`, `SxBetProbability`, `SxBetUSDC` | SX Bet prices from `odds-*` entries |
 | `getSgpEvents` | `GetSgpEvents(ctx, sport, book)` | `GET /api/v1/{sport}/sgp/events` |
 | `buildSgp` | `BuildSgp(ctx, sport, SgpBuildParams)` | `POST /api/v1/{sport}/sgp/build` |
 | `compareSgp` | `CompareSgp(ctx, sport, SgpCompareParams)` | `POST /api/v1/{sport}/sgp/compare` |
 | `compareSgpCombo` | `CompareSgpCombo(ctx, SgpComboCompareParams)` | `POST /api/v1/sgp/combo-compare` |
 | `batchSgp` | `BatchSgp(ctx, sport, SgpBatchParams)` | `POST /api/v1/{sport}/sgp/batch` |
+| `compareParlay` | `CompareParlay(ctx, ParlayCompareParams)` | `POST /api/v1/parlay/compare` |
 | `getSgpHistory` | `GetSgpHistory(ctx, sport, SgpHistoryParams)` | `GET /api/v1/{sport}/sgp/history` |
 | `createWebhook` | `CreateWebhook(ctx, CreateWebhookParams)` | `POST /api/v1/webhooks` |
 | `listWebhooks` | `ListWebhooks(ctx)` | `GET /api/v1/webhooks` |

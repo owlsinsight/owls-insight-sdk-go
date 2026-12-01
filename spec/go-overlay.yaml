@@ -72,3 +72,22 @@ actions:
       Subscription.Realtime share one type (RealtimeFeeds is an alias of it).
     update:
       x-go-name: PS3838
+  - target: $.components.schemas.V2Meta.properties
+    description: >-
+      MyBookie's board sends meta.hash and meta.streamId, which the
+      mybookie-markets-v2-update sync procedure reads (apply the held messages whose
+      streamId equals meta.streamId and whose timestamp is later than
+      meta.timestamp). The vendored spec does not declare them until the TypeScript SDK's spec does; once it does,
+      this action only repeats them.
+    update:
+      hash:
+        type: string
+        description: >-
+          MyBookie: the board's hash, as mybookie-markets-v2-update reports it after
+          each message.
+      streamId:
+        type: string
+        description: >-
+          MyBookie: the changed-markets stream that wrote this board. Apply only the
+          mybookie-markets-v2-update messages with this StreamID (and a later
+          Timestamp). Absent when the board does not name one.

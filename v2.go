@@ -2,6 +2,7 @@ package owls
 
 import (
 	"context"
+	"encoding/json"
 	"net/url"
 )
 
@@ -56,4 +57,54 @@ func V2EventName(book string) string {
 		return "betonline-realtime"
 	}
 	return book + "-v2-update"
+}
+
+// MyBookieV2MarketsUpdate is one EventMyBookieMarketsV2Update message: for one
+// sport, each game that changed, with only its new or changed markets.
+//
+// To sync: subscribe, hold the messages, load GetV2(ctx, "mybookie", sport, ""),
+// then apply the held messages whose StreamID equals the board's Meta.StreamID
+// and whose Timestamp is later than its Meta.Timestamp (both ISO 8601 UTC). Seq
+// goes up by 1 per message for a sport within one StreamID: a gap, a message
+// from another StreamID, or a reconnect means you may have missed a change, so
+// load the board again (two streams run side by side for a minute while the
+// API restarts). Hash and Timestamp are the board's after this message, as
+// Meta.Hash and Meta.Timestamp report it.
+type MyBookieV2MarketsUpdate struct {
+	Sport      string `json:"sport"`
+	StreamID   string `json:"streamId"`
+	Seq        int64  `json:"seq"`
+	Timestamp  string `json:"timestamp"`
+	Hash       string `json:"hash"`
+	TotalCount int    `json:"totalCount"`
+	Count      int    `json:"count"`
+	// Games are the games that changed.
+	Games []MyBookieV2ChangedGame `json:"games"`
+	// RemovedGhids are the games that left the board: delete them.
+	RemovedGhids []int64 `json:"removedGhids"`
+}
+
+// MyBookieV2ChangedGame is one game of a MyBookieV2MarketsUpdate.
+type MyBookieV2ChangedGame struct {
+	Ghid         int64   `json:"ghid"`
+	Sport        string  `json:"sport"`
+	LeagueID     *int64  `json:"leagueId,omitempty"`
+	AwayTeam     *string `json:"awayTeam,omitempty"`
+	HomeTeam     *string `json:"homeTeam,omitempty"`
+	CommenceTime *string `json:"commenceTime,omitempty"`
+	LastUpdateMs *int64  `json:"lastUpdateMs,omitempty"`
+	// Markets are the new or changed markets, the same objects GetV2 serves for
+	// the game, each WHOLE: replace yours by its gmid.
+	Markets []json.RawMessage `json:"markets"`
+	// RemovedGmids are the market ids (gmid, a number or a string) the game no
+	// longer has.
+	RemovedGmids []json.RawMessage `json:"removedGmids,omitempty"`
+	// Full is true when the stream sends this game for the first time: Markets
+	// then lists every market it has.
+	Full bool `json:"full,omitempty"`
+	// DstGameID, DstPlayerProps and DstHeadToHeadProps are set only when they
+	// changed: nil when absent, the JSON null when no longer attached.
+	DstGameID          json.RawMessage `json:"dstGameId,omitempty"`
+	DstPlayerProps     json.RawMessage `json:"dstPlayerProps,omitempty"`
+	DstHeadToHeadProps json.RawMessage `json:"dstHeadToHeadProps,omitempty"`
 }

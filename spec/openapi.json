@@ -956,6 +956,99 @@
           "wynn"
         ]
       },
+      "BookAvailability": {
+        "description": "Where in the US a venue is available, read through `model`.",
+        "properties": {
+          "model": {
+            "type": "string",
+            "x-extensible-enum": [
+              "exclusions",
+              "none",
+              "states"
+            ]
+          },
+          "other": {
+            "description": "Jurisdictions outside the 50 states and DC where the brand also runs (`ON` for\nOntario, `PR` for Puerto Rico). Always an array, empty when there are none.",
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "states": {
+            "description": "USPS codes (plus DC), sorted: the live states under `states`, the blocked states\nunder `exclusions`, empty under `none`.",
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          }
+        },
+        "type": "object",
+        "x-owls-required": [
+          "model",
+          "states",
+          "other"
+        ]
+      },
+      "BookCatalogEntry": {
+        "description": "One venue in the book catalog ({@link RestClient.getBooks }).",
+        "properties": {
+          "availability": {
+            "$ref": "#/components/schemas/BookAvailability"
+          },
+          "key": {
+            "description": "The book key used everywhere else in the API: the books query of /odds, the {book} segment of /api/v2.",
+            "type": "string"
+          },
+          "kind": {
+            "type": "string",
+            "x-extensible-enum": [
+              "exchange",
+              "pickem",
+              "prediction_market",
+              "sportsbook",
+              "sweepstakes"
+            ]
+          },
+          "licensing": {
+            "type": "string",
+            "x-extensible-enum": [
+              "international",
+              "sweepstakes",
+              "us_federal",
+              "us_state"
+            ]
+          },
+          "name": {
+            "description": "Display name; the key itself when the API has no label for it.",
+            "type": "string"
+          },
+          "notes": {
+            "description": "One line a customer can show: what the venue is, and anything odd about its availability.",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "surfaces": {
+            "$ref": "#/components/schemas/BookSurfaces"
+          },
+          "verifiedAt": {
+            "description": "Date (YYYY-MM-DD) this row's state list was last checked against the venue or a regulator.",
+            "type": "string"
+          }
+        },
+        "type": "object",
+        "x-owls-required": [
+          "key",
+          "name",
+          "kind",
+          "licensing",
+          "availability",
+          "surfaces",
+          "notes",
+          "verifiedAt"
+        ]
+      },
       "BookProps": {
         "properties": {
           "event_link": {
@@ -1051,6 +1144,32 @@
           "available"
         ]
       },
+      "BookSurfaces": {
+        "description": "Where the API carries the venue.",
+        "properties": {
+          "endpoint": {
+            "description": "The path template of a feed of its own outside those two (`/api/v1/prophetx/odds`,\n`/api/v1/1xbet/{sport}`), else null.",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "odds": {
+            "description": "In the merged /api/v1/{sport}/odds board for at least one sport.",
+            "type": "boolean"
+          },
+          "v2": {
+            "description": "Has its own /api/v2/{book}/{sport} feed.",
+            "type": "boolean"
+          }
+        },
+        "type": "object",
+        "x-owls-required": [
+          "odds",
+          "v2",
+          "endpoint"
+        ]
+      },
       "Bookmaker": {
         "properties": {
           "event_link": {
@@ -1082,6 +1201,74 @@
           "title",
           "last_update",
           "markets"
+        ]
+      },
+      "BooksMeta": {
+        "properties": {
+          "kind": {
+            "description": "The `kind` filter applied, lower-cased, or null.",
+            "type": [
+              "string",
+              "null"
+            ],
+            "x-extensible-enum": [
+              "exchange",
+              "pickem",
+              "prediction_market",
+              "sportsbook",
+              "sweepstakes"
+            ]
+          },
+          "reviewedAt": {
+            "description": "Date (YYYY-MM-DD) the whole table was last gone over.",
+            "type": "string"
+          },
+          "state": {
+            "description": "The `state` filter applied, upper-cased (`\"NJ\"`), or null.",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "timestamp": {
+            "type": "string"
+          }
+        },
+        "type": "object",
+        "x-owls-required": [
+          "state",
+          "kind",
+          "reviewedAt",
+          "timestamp"
+        ]
+      },
+      "BooksResponse": {
+        "description": "Response from GET /api/v1/books: the venues the API serves, alphabetical by key,\nwith the US states each one is available in. A hand-maintained table, not a feed:\nit says where a venue is available to the end user, not which jurisdiction our feed\nfor it reads from.",
+        "properties": {
+          "count": {
+            "description": "Rows in `data`, after the filters.",
+            "format": "double",
+            "type": "number"
+          },
+          "data": {
+            "items": {
+              "$ref": "#/components/schemas/BookCatalogEntry"
+            },
+            "type": "array"
+          },
+          "meta": {
+            "$ref": "#/components/schemas/BooksMeta"
+          },
+          "success": {
+            "type": "boolean"
+          }
+        },
+        "type": "object",
+        "x-owls-required": [
+          "success",
+          "count",
+          "data",
+          "meta"
         ]
       },
       "BovadaV2BookSubscription": {
@@ -2672,12 +2859,13 @@
             "type": "string"
           },
           "fair": {
-            "description": "The fair per side before the margin, and how it was formed (always Pinnacle on spreads and totals).",
+            "description": "The fair per side before the margin, and how it was formed (always Pinnacle on spreads and totals).\n`anchor`: `\"realtime\"` when Pinnacle's realtime main line anchored it, `\"odds\"` when the /odds Pinnacle\nline did.",
             "properties": {
               "anchor": {
                 "type": "string",
                 "x-extensible-enum": [
-                  "odds"
+                  "odds",
+                  "realtime"
                 ]
               },
               "away": {
@@ -7412,6 +7600,10 @@
           "nba": {
             "$ref": "#/components/schemas/V2LeagueFilter"
           },
+          "ncaab": {
+            "$ref": "#/components/schemas/V2LeagueFilter",
+            "description": "College basketball (API v2.593.0): `?league=` is one of the book's NCAAB series or tags."
+          },
           "ncaaf": {
             "$ref": "#/components/schemas/V2LeagueFilter"
           },
@@ -7921,6 +8113,10 @@
       "MyBookieV2BookSubscription": {
         "description": "Per-book subscription shape for MyBookie v2 events.\n\nMyBookie is single-league per sport (mlb, nba, nhl, nfl, ncaab, ncaaf) —\npass `'*'`.",
         "properties": {
+          "changedMarketsOnly": {
+            "description": "`true` sends `mybookie-markets-v2-update` (each changed game with only its changed markets)\nINSTEAD of `mybookie-v2-update` for the sports in this subscription. Only `true` turns it on.",
+            "type": "boolean"
+          },
           "mlb": {
             "$ref": "#/components/schemas/V2LeagueFilter",
             "description": "MLB — pass `'*'` (single-league stream)."
@@ -8753,6 +8949,609 @@
           "price"
         ]
       },
+      "ParlayBook": {
+        "description": "One book in a {@link ParlayCompareResponse}.",
+        "properties": {
+          "book": {
+            "type": "string"
+          },
+          "legs": {
+            "description": "In leg order; `null` where the book has no price for the leg.",
+            "items": {
+              "anyOf": [
+                {
+                  "$ref": "#/components/schemas/ParlayLegPrice"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "type": "array"
+          },
+          "missingLegs": {
+            "description": "With `missing-leg`: the indexes of the legs the book has no price for.",
+            "items": {
+              "format": "double",
+              "type": "number"
+            },
+            "type": "array"
+          },
+          "parlay": {
+            "description": "With `priced`: the product of the legs' decimal prices (4 decimals), as\nAmerican odds and as an implied probability.",
+            "properties": {
+              "american": {
+                "format": "double",
+                "type": "number"
+              },
+              "decimal": {
+                "format": "double",
+                "type": "number"
+              },
+              "impliedProbability": {
+                "format": "double",
+                "type": "number"
+              }
+            },
+            "type": "object",
+            "x-owls-required": [
+              "american",
+              "decimal",
+              "impliedProbability"
+            ]
+          },
+          "status": {
+            "$ref": "#/components/schemas/ParlayBookStatus"
+          }
+        },
+        "type": "object",
+        "x-owls-required": [
+          "book",
+          "status",
+          "legs"
+        ]
+      },
+      "ParlayBookStatus": {
+        "description": "What a book got: `priced` (it carries every leg; `parlay` is the product) or\n`missing-leg` (it has no price for the legs in `missingLegs`). New statuses can\nappear: treat the ones you do not know as \"no price\".",
+        "type": "string",
+        "x-extensible-enum": [
+          "missing-leg",
+          "priced"
+        ]
+      },
+      "ParlayCompareMeta": {
+        "description": "`meta` of a {@link ParlayCompareResponse}.",
+        "properties": {
+          "board": {
+            "description": "The boards the prices came from: `odds` per sport with a leg, `props` per\nsport with a `player_prop` leg (`null` when there was none).",
+            "properties": {
+              "odds": {
+                "additionalProperties": {
+                  "$ref": "#/components/schemas/ParlayOddsBoardMeta"
+                },
+                "type": "object"
+              },
+              "props": {
+                "additionalProperties": {
+                  "$ref": "#/components/schemas/ParlayPropsBoardMeta"
+                },
+                "type": [
+                  "object",
+                  "null"
+                ]
+              }
+            },
+            "type": "object",
+            "x-owls-required": [
+              "odds",
+              "props"
+            ]
+          },
+          "booksAsked": {
+            "description": "The `books` sent (lower-cased, deduplicated), or `null` when every\nsportsbook carrying a leg was answered.",
+            "items": {
+              "type": "string"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "booksPriced": {
+            "description": "Books with `status: \"priced\"`.",
+            "format": "double",
+            "type": "number"
+          },
+          "legs": {
+            "description": "Legs sent.",
+            "format": "double",
+            "type": "number"
+          },
+          "pricing": {
+            "description": "How the number was made, in words: each book's parlay is the product of its\nown price for every leg, up to the book's rounding and caps.",
+            "type": "string"
+          },
+          "timestamp": {
+            "type": "string"
+          }
+        },
+        "type": "object",
+        "x-owls-required": [
+          "timestamp",
+          "legs",
+          "booksAsked",
+          "booksPriced",
+          "board",
+          "pricing"
+        ]
+      },
+      "ParlayCompareParams": {
+        "description": "Params for `compareParlay`.",
+        "properties": {
+          "books": {
+            "description": "The `/odds` book names to answer (`\"draftkings\"`, `\"fanduel\"`, `\"betmgm\"`,\n`\"caesars\"`, `\"pinnacle\"`, ...). Default: every sportsbook with a price on\nany leg; the exchanges (`kalshi`, `polymarket`, `novig`) are left out, and\nbet365's props rows are read only when it is named (its `/odds` rows always\nare). A book named here is answered whatever it carries.",
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "legs": {
+            "description": "2 to 12 legs, each on a different game.",
+            "items": {
+              "$ref": "#/components/schemas/ParlayLeg"
+            },
+            "type": "array"
+          }
+        },
+        "type": "object",
+        "x-owls-required": [
+          "legs"
+        ]
+      },
+      "ParlayCompareResponse": {
+        "description": "Response from `POST /api/v1/parlay/compare`.",
+        "properties": {
+          "best": {
+            "description": "The highest decimal price among the books that carry every leg, or `null`\nwhen none does.",
+            "properties": {
+              "american": {
+                "format": "double",
+                "type": "number"
+              },
+              "book": {
+                "type": "string"
+              },
+              "decimal": {
+                "format": "double",
+                "type": "number"
+              }
+            },
+            "type": [
+              "object",
+              "null"
+            ],
+            "x-owls-required": [
+              "book",
+              "american",
+              "decimal"
+            ]
+          },
+          "books": {
+            "description": "Best first: the books that price every leg, then the books missing a leg.",
+            "items": {
+              "$ref": "#/components/schemas/ParlayBook"
+            },
+            "type": "array"
+          },
+          "legs": {
+            "description": "The legs, in order, each with the game it matched.",
+            "items": {
+              "$ref": "#/components/schemas/ParlayResponseLeg"
+            },
+            "type": "array"
+          },
+          "meta": {
+            "$ref": "#/components/schemas/ParlayCompareMeta"
+          },
+          "success": {
+            "type": "boolean"
+          }
+        },
+        "type": "object",
+        "x-owls-required": [
+          "success",
+          "legs",
+          "best",
+          "books",
+          "meta"
+        ]
+      },
+      "ParlayLeg": {
+        "anyOf": [
+          {
+            "properties": {
+              "eventId": {
+                "type": "string"
+              },
+              "selection": {
+                "description": "The team, as `/odds` names it, or `\"Draw\"` / `\"Tie\"` for a soccer draw\n(case does not matter).",
+                "type": "string"
+              },
+              "sport": {
+                "$ref": "#/components/schemas/ParlaySport"
+              },
+              "type": {
+                "type": "string",
+                "x-extensible-enum": [
+                  "moneyline"
+                ]
+              }
+            },
+            "type": "object",
+            "x-owls-required": [
+              "sport",
+              "eventId",
+              "type",
+              "selection"
+            ]
+          },
+          {
+            "properties": {
+              "eventId": {
+                "type": "string"
+              },
+              "point": {
+                "description": "The point: the book's main line, or an alternate line it lists.",
+                "format": "double",
+                "type": "number"
+              },
+              "selection": {
+                "description": "The team.",
+                "type": "string"
+              },
+              "sport": {
+                "$ref": "#/components/schemas/ParlaySport"
+              },
+              "type": {
+                "type": "string",
+                "x-extensible-enum": [
+                  "spread"
+                ]
+              }
+            },
+            "type": "object",
+            "x-owls-required": [
+              "sport",
+              "eventId",
+              "type",
+              "selection",
+              "point"
+            ]
+          },
+          {
+            "properties": {
+              "eventId": {
+                "type": "string"
+              },
+              "point": {
+                "description": "The total: the book's main line, or an alternate line it lists.",
+                "format": "double",
+                "type": "number"
+              },
+              "selection": {
+                "description": "Case does not matter.",
+                "type": "string",
+                "x-extensible-enum": [
+                  "over",
+                  "under"
+                ]
+              },
+              "sport": {
+                "$ref": "#/components/schemas/ParlaySport"
+              },
+              "type": {
+                "type": "string",
+                "x-extensible-enum": [
+                  "total"
+                ]
+              }
+            },
+            "type": "object",
+            "x-owls-required": [
+              "sport",
+              "eventId",
+              "type",
+              "selection",
+              "point"
+            ]
+          },
+          {
+            "properties": {
+              "category": {
+                "description": "A category `/props` lists (any sport), same spelling and case; one no\nbook lists on this game is a 422 `PARLAY_LEG_UNMATCHED`. A betting-name\nalias is folded to it (`anytime_touchdown` is `touchdowns`).",
+                "type": "string"
+              },
+              "eventId": {
+                "type": "string"
+              },
+              "line": {
+                "description": "The line as `/props` lists it. A book's \"N+\" market is the over of\nN - 0.5: an anytime touchdown is `touchdowns`, `over`, `0.5`.",
+                "format": "double",
+                "type": "number"
+              },
+              "player": {
+                "description": "The player, as `/props` lists them. A partial name is accepted; one that\nmatches more than one player at an answered book is a 422\n`PARLAY_PLAYER_AMBIGUOUS`.",
+                "type": "string"
+              },
+              "side": {
+                "type": "string",
+                "x-extensible-enum": [
+                  "over",
+                  "under"
+                ]
+              },
+              "sport": {
+                "$ref": "#/components/schemas/ParlayPropSport"
+              },
+              "type": {
+                "type": "string",
+                "x-extensible-enum": [
+                  "player_prop"
+                ]
+              }
+            },
+            "type": "object",
+            "x-owls-required": [
+              "sport",
+              "eventId",
+              "type",
+              "player",
+              "category",
+              "side",
+              "line"
+            ]
+          }
+        ],
+        "description": "One leg of a cross-game parlay: the game it is on (`sport` and OUR `eventId` for\nthe game, as `getOdds` gives it: `{sport}:{Away}@{Home}-{YYYYMMDD}`) and the leg,\nin the shape `buildSgp` takes. Every leg must be on a different game."
+      },
+      "ParlayLegEvent": {
+        "description": "The game a leg was matched to on our board.",
+        "properties": {
+          "away": {
+            "type": "string"
+          },
+          "commenceTime": {
+            "type": "string"
+          },
+          "home": {
+            "type": "string"
+          },
+          "status": {
+            "description": "The game's status on `/odds` (`\"scheduled\"`, `\"live\"`, ...); on a\n`player_prop` leg whose game `/odds` does not list, `\"live\"` or\n`\"scheduled\"` from `/props`; `null` only on a game leg whose board gives\nnone. A final, cancelled or postponed game is a 422 `PARLAY_EVENT_OVER`,\nso it never appears here.",
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "type": "object",
+        "x-owls-required": [
+          "home",
+          "away",
+          "commenceTime",
+          "status"
+        ]
+      },
+      "ParlayLegPrice": {
+        "description": "A leg's price at one book, as the board lists it.",
+        "properties": {
+          "american": {
+            "format": "double",
+            "type": "number"
+          },
+          "decimal": {
+            "format": "double",
+            "type": "number"
+          },
+          "lastUpdate": {
+            "description": "When the board last saw this price move (the market's stamp on `/odds`,\nelse the book's; the prop's on `/props`), or `null` when it carries none.",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "matched": {
+            "description": "What was matched at the book: the outcome and point, or the player,\ncategory and line.",
+            "type": "string"
+          }
+        },
+        "type": "object",
+        "x-owls-required": [
+          "american",
+          "decimal",
+          "lastUpdate",
+          "matched"
+        ]
+      },
+      "ParlayOddsBoardMeta": {
+        "description": "When one sport's odds board was read.",
+        "properties": {
+          "full": {
+            "description": "`true` when the board with alternate lines was read (what\n`/odds?alternates=true` serves); `false` when only the main lines were.",
+            "type": "boolean"
+          },
+          "stale": {
+            "description": "`true` when `/odds` would call that board stale (over 90 s old, or none).\nA stale board is still priced.",
+            "type": "boolean"
+          },
+          "timestamp": {
+            "description": "When the `/odds` board for the sport was last written, or `null` when there\nwas none.",
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "type": "object",
+        "x-owls-required": [
+          "timestamp",
+          "stale",
+          "full"
+        ]
+      },
+      "ParlayPropSport": {
+        "description": "The sports with a `/props` board: a `player_prop` leg on any other sport is a 400.",
+        "type": "string",
+        "x-extensible-enum": [
+          "mlb",
+          "nba",
+          "ncaab",
+          "ncaaf",
+          "nfl",
+          "nhl",
+          "soccer",
+          "tennis",
+          "wnba"
+        ]
+      },
+      "ParlayPropsBoardMeta": {
+        "description": "When one sport's props board was merged, and how fresh each props book answered is.",
+        "properties": {
+          "books": {
+            "additionalProperties": {
+              "properties": {
+                "ageSeconds": {
+                  "format": "double",
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                },
+                "lastUpdate": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "status": {
+                  "type": "string",
+                  "x-extensible-enum": [
+                    "no-data",
+                    "ok",
+                    "stale"
+                  ]
+                }
+              },
+              "type": "object",
+              "x-owls-required": [
+                "lastUpdate",
+                "ageSeconds",
+                "status"
+              ]
+            },
+            "description": "Per props book answered, the freshness `/props` reports as `meta.books`: when\nthat book's feed last published, how long ago, and `ok` / `stale` / `no-data`.",
+            "type": "object"
+          },
+          "mergedAt": {
+            "description": "When the merged `/props` board for the sport was built.",
+            "type": "string"
+          }
+        },
+        "type": "object",
+        "x-owls-required": [
+          "mergedAt",
+          "books"
+        ]
+      },
+      "ParlayResponseLeg": {
+        "description": "A leg as the response echoes it: its index, the leg as read (a prop `category`\nfolded to the name `/props` lists) and the game it matched. The leg fields set\nare those of its `type`, as on {@link ParlayLeg}.",
+        "properties": {
+          "category": {
+            "type": "string"
+          },
+          "event": {
+            "$ref": "#/components/schemas/ParlayLegEvent"
+          },
+          "eventId": {
+            "type": "string"
+          },
+          "index": {
+            "format": "double",
+            "type": "number"
+          },
+          "line": {
+            "format": "double",
+            "type": "number"
+          },
+          "player": {
+            "type": "string"
+          },
+          "point": {
+            "format": "double",
+            "type": "number"
+          },
+          "selection": {
+            "type": "string"
+          },
+          "side": {
+            "type": "string",
+            "x-extensible-enum": [
+              "over",
+              "under"
+            ]
+          },
+          "sport": {
+            "type": "string",
+            "x-extensible-enum": [
+              "khl",
+              "mlb",
+              "nba",
+              "ncaab",
+              "ncaaf",
+              "nfl",
+              "nhl",
+              "soccer",
+              "tennis",
+              "volleyball",
+              "wnba"
+            ]
+          },
+          "type": {
+            "type": "string",
+            "x-extensible-enum": [
+              "moneyline",
+              "player_prop",
+              "spread",
+              "total"
+            ]
+          }
+        },
+        "type": "object",
+        "x-owls-required": [
+          "index",
+          "sport",
+          "eventId",
+          "type",
+          "event"
+        ]
+      },
+      "ParlaySport": {
+        "description": "The sports a cross-game parlay leg can be on: the sports on the merged `/odds`\nboard and the `/props` board. No esports and no MMA (their boards are elsewhere).",
+        "type": "string",
+        "x-extensible-enum": [
+          "khl",
+          "mlb",
+          "nba",
+          "ncaab",
+          "ncaaf",
+          "nfl",
+          "nhl",
+          "soccer",
+          "tennis",
+          "volleyball",
+          "wnba"
+        ]
+      },
       "PinnacleRealtimeSyncPayload": {
         "description": "Payload of the `pinnacle-realtime-sync` event: a stream position, removals, or both,\nfor a sport that has no events to send. It never carries events. Sent on the same\nconnections and for the same sports as `pinnacle-realtime`; track `stream` and\ndelete the `removed` ids exactly as you do there. See {@link RealtimeOddsPayload}.",
         "properties": {
@@ -9214,7 +10013,10 @@
               "extra_base_hits",
               "extra_points_made",
               "field_goals_made",
+              "first_basket_scorer",
               "first_goal_scorer",
+              "first_reception_yards",
+              "first_rush_yards",
               "first_touchdown_scorer",
               "fouls_committed",
               "games_won",
@@ -9761,6 +10563,10 @@
           "nba": {
             "$ref": "#/components/schemas/V2LeagueFilter"
           },
+          "ncaab": {
+            "$ref": "#/components/schemas/V2LeagueFilter",
+            "description": "College basketball (API v2.593.0): `?league=` is one of the book's NCAAB series or tags."
+          },
           "ncaaf": {
             "$ref": "#/components/schemas/V2LeagueFilter"
           },
@@ -9797,6 +10603,377 @@
           }
         },
         "type": "object"
+      },
+      "Promo": {
+        "description": "One promotion or odds boost, as the book published it (normalized in name only).",
+        "properties": {
+          "book": {
+            "type": "string"
+          },
+          "boost": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PromoBoost"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Present on an odds boost (`type: \"odds_boost\"`), else null."
+          },
+          "description": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "detail": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "endsAt": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "featured": {
+            "type": "boolean"
+          },
+          "id": {
+            "description": "`{book}:{the book's own id}`, stable across reads.",
+            "type": "string"
+          },
+          "image": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "imageCard": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "link": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "optIn": {
+            "description": "true when the customer has to opt in at the book; null when the book does not say.",
+            "type": [
+              "boolean",
+              "null"
+            ]
+          },
+          "source": {
+            "description": "The book's own identifiers (`targeted: true` when the book aims it at a customer segment).",
+            "type": "object"
+          },
+          "sport": {
+            "description": "Our sport key when tied to one, else null.",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "sportGroup": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "startsAt": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "states": {
+            "description": "Codes the book limits it to; `[]` = not limited (every state the book operates in), never \"no state\".",
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "tags": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "terms": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "title": {
+            "type": "string"
+          },
+          "type": {
+            "$ref": "#/components/schemas/PromoType"
+          },
+          "typeLabel": {
+            "description": "The book's own label for the kind (\"Bally Boosts\", \"Bet and Get\").",
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "type": "object",
+        "x-owls-required": [
+          "id",
+          "book",
+          "title",
+          "description",
+          "type",
+          "typeLabel",
+          "detail",
+          "sport",
+          "sportGroup",
+          "states",
+          "startsAt",
+          "endsAt",
+          "image",
+          "imageCard",
+          "link",
+          "terms",
+          "featured",
+          "optIn",
+          "tags",
+          "boost",
+          "source"
+        ]
+      },
+      "PromoBookStatus": {
+        "description": "One book's promotions snapshot: `count` is its whole snapshot, `matched` what this request kept.",
+        "properties": {
+          "ageSeconds": {
+            "format": "double",
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "book": {
+            "type": "string"
+          },
+          "count": {
+            "format": "double",
+            "type": "number"
+          },
+          "matched": {
+            "format": "double",
+            "type": "number"
+          },
+          "name": {
+            "type": "string"
+          },
+          "status": {
+            "description": "`stale` past `staleAfterSeconds`; `no-data` when nothing is stored (count 0, never an error).",
+            "type": "string",
+            "x-extensible-enum": [
+              "no-data",
+              "ok",
+              "stale"
+            ]
+          },
+          "updatedAt": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "type": "object",
+        "x-owls-required": [
+          "book",
+          "name",
+          "count",
+          "updatedAt",
+          "ageSeconds",
+          "status"
+        ]
+      },
+      "PromoBooksResponse": {
+        "properties": {
+          "count": {
+            "format": "double",
+            "type": "number"
+          },
+          "data": {
+            "items": {
+              "$ref": "#/components/schemas/PromoBookStatus"
+            },
+            "type": "array"
+          },
+          "meta": {
+            "properties": {
+              "staleAfterSeconds": {
+                "format": "double",
+                "type": "number"
+              },
+              "timestamp": {
+                "type": "string"
+              }
+            },
+            "type": "object",
+            "x-owls-required": [
+              "staleAfterSeconds",
+              "timestamp"
+            ]
+          },
+          "success": {
+            "type": "boolean"
+          }
+        },
+        "type": "object",
+        "x-owls-required": [
+          "success",
+          "count",
+          "data",
+          "meta"
+        ]
+      },
+      "PromoBoost": {
+        "description": "The price side of an odds boost.",
+        "properties": {
+          "closesAt": {
+            "description": "When the book stops taking the boost (ISO), when stated.",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "market": {
+            "description": "The boosted selection as the book words it.",
+            "type": "string"
+          },
+          "price": {
+            "description": "The boosted price, American.",
+            "format": "double",
+            "type": "number"
+          },
+          "wasPrice": {
+            "description": "The price before the boost, American, when the book states it.",
+            "format": "double",
+            "type": [
+              "number",
+              "null"
+            ]
+          }
+        },
+        "type": "object",
+        "x-owls-required": [
+          "market",
+          "price",
+          "wasPrice",
+          "closesAt"
+        ]
+      },
+      "PromoType": {
+        "description": "Promotion kinds, one vocabulary across books (read from the book's own label and wording).",
+        "type": "string",
+        "x-extensible-enum": [
+          "bet_and_get",
+          "bonus_bets",
+          "contest",
+          "deposit_bonus",
+          "new_customer",
+          "odds_boost",
+          "other",
+          "parlay_boost",
+          "profit_boost",
+          "rewards",
+          "sgp_boost"
+        ]
+      },
+      "PromosResponse": {
+        "properties": {
+          "count": {
+            "format": "double",
+            "type": "number"
+          },
+          "data": {
+            "items": {
+              "$ref": "#/components/schemas/Promo"
+            },
+            "type": "array"
+          },
+          "meta": {
+            "properties": {
+              "active": {
+                "type": "string",
+                "x-extensible-enum": [
+                  "all",
+                  "current"
+                ]
+              },
+              "books": {
+                "items": {
+                  "$ref": "#/components/schemas/PromoBookStatus"
+                },
+                "type": "array"
+              },
+              "sport": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "staleAfterSeconds": {
+                "format": "double",
+                "type": "number"
+              },
+              "state": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "timestamp": {
+                "type": "string"
+              },
+              "type": {
+                "anyOf": [
+                  {
+                    "$ref": "#/components/schemas/PromoType"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              }
+            },
+            "type": "object",
+            "x-owls-required": [
+              "books",
+              "state",
+              "sport",
+              "type",
+              "active",
+              "staleAfterSeconds",
+              "timestamp"
+            ]
+          },
+          "success": {
+            "type": "boolean"
+          }
+        },
+        "type": "object",
+        "x-owls-required": [
+          "success",
+          "count",
+          "data",
+          "meta"
+        ]
       },
       "PropAlternateLine": {
         "properties": {
@@ -9930,7 +11107,10 @@
               "extra_base_hits",
               "extra_points_made",
               "field_goals_made",
+              "first_basket_scorer",
               "first_goal_scorer",
+              "first_reception_yards",
+              "first_rush_yards",
               "first_touchdown_scorer",
               "fouls_committed",
               "games_won",
@@ -10848,7 +12028,7 @@
                   "additionalProperties": {
                     "$ref": "#/components/schemas/ProphetXMarket"
                   },
-                  "description": "Changed markets only, keyed by `\"{market_id}:{line}\"`. See {@link ProphetXMarket}.",
+                  "description": "Changed markets only, keyed by `\"{market_id}:{line}\"`, each carrying\n`owls`. A message NEVER removes a market: one ProphetX withdrew, or one\nfiled under a key that changed, stays in your copy until you re-sync from\n`getProphetxOdds()`.",
                   "type": "object"
                 },
                 "name": {
@@ -10886,6 +12066,10 @@
               ]
             },
             "type": "array"
+          },
+          "feed": {
+            "$ref": "#/components/schemas/ProphetXFeedBlock",
+            "description": "How the prices are kept current (live, partial or rest). Absent from\nmessages sent by a receiver older than 2026-11-18."
           },
           "kind": {
             "$ref": "#/components/schemas/ProphetXKind"
@@ -10925,14 +12109,14 @@
             "$ref": "#/components/schemas/ProphetXRawEvent"
           },
           "lastUpdate": {
-            "description": "ISO timestamp of the last ingest for this event.",
+            "description": "The newest market read in this event, ISO (its newest `owls.lastUpdate`); before any read, when the event was listed.",
             "type": "string"
           },
           "markets": {
             "additionalProperties": {
               "$ref": "#/components/schemas/ProphetXMarket"
             },
-            "description": "Keyed by `\"{market_id}:{line}\"`. See {@link ProphetXMarket} for the shape.",
+            "description": "Keyed by `\"{market_id}:{line}\"` (pushed spreads and totals use the same\nkey form as every other market). See {@link ProphetXMarket} for the shape.",
             "type": "object"
           }
         },
@@ -10941,6 +12125,117 @@
           "event",
           "markets",
           "lastUpdate"
+        ]
+      },
+      "ProphetXFeedBlock": {
+        "description": "The feed's state, carried on each `prophetx-update` message as `feed`.\nAbsent from messages sent by a receiver older than 2026-11-18.",
+        "properties": {
+          "lastLiveEventAt": {
+            "description": "ISO time of the last live price event; null when none came since the receiver started.",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "mode": {
+            "$ref": "#/components/schemas/ProphetXFeedMode",
+            "description": "See {@link ProphetXFeedMode}."
+          },
+          "restCycleSeconds": {
+            "description": "Seconds one REST pass over every listed game last took: how far behind a REST-read price can be. Null when not measured.",
+            "format": "double",
+            "type": [
+              "number",
+              "null"
+            ]
+          }
+        },
+        "type": "object",
+        "x-owls-required": [
+          "mode",
+          "lastLiveEventAt",
+          "restCycleSeconds"
+        ]
+      },
+      "ProphetXFeedMode": {
+        "description": "How the feed behind `meta.freshness.source` and `prophetx-update`'s `feed.mode`\nkeeps prices current.\n- `live`: ProphetX pushes price changes to us and the board has been verified\n  for at least one full REST pass. It does NOT mean every market is pushed:\n  some markets may only be refreshed by REST, so check each market's\n  `owls.source` and `owls.lastUpdate`.\n- `partial`: pushes flow, but the board is not verified yet (for example right\n  after a restart).\n- `rest`: prices come only from our REST refresh, which reads each game about\n  every `refreshCycleSeconds`.",
+        "type": "string",
+        "x-extensible-enum": [
+          "live",
+          "partial",
+          "rest"
+        ]
+      },
+      "ProphetXFreshness": {
+        "description": "`meta.freshness` of the ProphetX odds response, built from the feed state and\nthe `owls` stamps of the markets returned. (Before 2026-11-18 it was only the\nage of the stored snapshot, which is rewritten every few seconds whatever the\nprices are, so it could read fresh on prices that were minutes old.)",
+        "properties": {
+          "ageSeconds": {
+            "description": "How old the prices are, in seconds. `live` or `unknown`: since the data was\nwritten. `partial` or `rest`: since the OLDEST price returned was read.",
+            "format": "double",
+            "type": "number"
+          },
+          "lastLiveEventAt": {
+            "description": "The last live price event, ISO; null when none since the receiver started, or not reported.",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "refreshCycleSeconds": {
+            "description": "Seconds one REST pass over every game takes: how far behind a REST-read price can be. Null when not reported.",
+            "format": "double",
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "refreshedBy": {
+            "description": "Counts of the returned markets by how each was last read (their `owls.source`).",
+            "properties": {
+              "push": {
+                "format": "double",
+                "type": "number"
+              },
+              "rest": {
+                "format": "double",
+                "type": "number"
+              }
+            },
+            "type": "object",
+            "x-owls-required": [
+              "push",
+              "rest"
+            ]
+          },
+          "snapshotAgeSeconds": {
+            "description": "Seconds since the data was written, whatever the source (what `ageSeconds` meant before 2026-11-18).",
+            "format": "double",
+            "type": "number"
+          },
+          "source": {
+            "description": "What the prices rest on: `live`, `partial` or `rest` as {@link ProphetXFeedMode}\ndescribes, or `unknown` when the feed does not report its state. `live` is a\nstatement about the feed, not a promise that every market was pushed.",
+            "type": "string",
+            "x-extensible-enum": [
+              "live",
+              "partial",
+              "rest",
+              "unknown"
+            ]
+          },
+          "stale": {
+            "description": "True for `partial` and `rest`; for `live` and `unknown`, true when `ageSeconds` is over 30.",
+            "type": "boolean"
+          }
+        },
+        "type": "object",
+        "x-owls-required": [
+          "ageSeconds",
+          "stale",
+          "source",
+          "refreshedBy",
+          "snapshotAgeSeconds",
+          "lastLiveEventAt",
+          "refreshCycleSeconds"
         ]
       },
       "ProphetXKind": {
@@ -11006,6 +12301,10 @@
               "$ref": "#/components/schemas/ProphetXOutcome"
             },
             "type": "array"
+          },
+          "owls": {
+            "$ref": "#/components/schemas/ProphetXOwlsStamp",
+            "description": "When and how we last read this price. Absent until the receiver's first\nREST pass has reached the market. See {@link ProphetXOwlsStamp}."
           },
           "ref_ids": {
             "items": {
@@ -11137,20 +12436,7 @@
             "type": "boolean"
           },
           "freshness": {
-            "properties": {
-              "ageSeconds": {
-                "format": "double",
-                "type": "number"
-              },
-              "stale": {
-                "type": "boolean"
-              }
-            },
-            "type": "object",
-            "x-owls-required": [
-              "ageSeconds",
-              "stale"
-            ]
+            "$ref": "#/components/schemas/ProphetXFreshness"
           },
           "kind": {
             "$ref": "#/components/schemas/ProphetXKind"
@@ -11229,6 +12515,28 @@
         "type": "object",
         "x-owls-required": [
           "id"
+        ]
+      },
+      "ProphetXOwlsStamp": {
+        "description": "Our own per-market field, `owls`: when and how WE last read this market's\nprice. It sits under one reserved name so it can never overwrite a ProphetX\nfield (ProphetX's own fields are never changed). Served on REST and on\n`prophetx-update` since 2026-11-18. On REST it appears on a market only after\nthe receiver has read that market once, so treat it as optional.",
+        "properties": {
+          "lastUpdate": {
+            "description": "When we last read this market's price from ProphetX, whether or not the\nprice changed. The server sends an ISO string; `number` is accepted here\nonly for tolerance. A repeat read that finds the same price still moves\nthis forward (the WebSocket does not resend such a market; the REST\nendpoint shows the newer value).",
+            "type": "string"
+          },
+          "source": {
+            "description": "How that last read came. `push`: ProphetX's live feed told us about the\nprice. `rest`: our own REST refresh re-read the market, which happens about\nonce every `meta.freshness.refreshCycleSeconds`, so a `rest` price can be\nthat much behind the exchange.",
+            "type": "string",
+            "x-extensible-enum": [
+              "push",
+              "rest"
+            ]
+          }
+        },
+        "type": "object",
+        "x-owls-required": [
+          "lastUpdate",
+          "source"
         ]
       },
       "ProphetXRawEvent": {
@@ -12171,7 +13479,10 @@
                 "extra_base_hits",
                 "extra_points_made",
                 "field_goals_made",
+                "first_basket_scorer",
                 "first_goal_scorer",
+                "first_reception_yards",
+                "first_rush_yards",
                 "first_touchdown_scorer",
                 "fouls_committed",
                 "games_won",
@@ -16765,6 +18076,17 @@
           "sports"
         ]
       },
+      "SxBetV2BookSubscription": {
+        "description": "Per-sport filter for `v2: { sxbet: {...} }`. nfl, ncaaf, nba and ncaab are one league each: pass\n`'*'`. soccer: `'*'` or SX league keys from `getSxBetV2Leagues('soccer')`.",
+        "properties": {
+          "nba": {},
+          "ncaab": {},
+          "ncaaf": {},
+          "nfl": {},
+          "soccer": {}
+        },
+        "type": "object"
+      },
       "TennisMatchStats": {
         "properties": {
           "aces": {
@@ -17470,6 +18792,10 @@
           "rebet": {
             "$ref": "#/components/schemas/RebetV2BookSubscription",
             "description": "Rebet. Delivers `rebet-v2-update`: the games that changed, each whole, in batches each second.\nUS sports and cfl are one league: pass `'*'`; soccer, tennis and mma take `'*'` or league keys."
+          },
+          "sxbet": {
+            "$ref": "#/components/schemas/SxBetV2BookSubscription",
+            "description": "SX Bet (a peer-to-peer exchange; probabilities, not odds). Delivers `sxbet-v2-update`: the\nentries that changed, each whole, in batches each second, plus `removedIds`. nfl, ncaaf, nba and\nncaab take `'*'`; soccer `'*'` or SX league keys (`{ soccer: ['english-premier-league-29'] }`).\nPrice (`odds-*`) entries push the same way as catalog entries."
           },
           "thescore": {
             "$ref": "#/components/schemas/TheScoreV2BookSubscription",
@@ -19159,8 +20485,8 @@
   "info": {
     "description": "Generated from the Owls Insight API manifest and the owls-insight-ts SDK types. Schemas are deliberately lenient: every field is optional, enums are open (x-extensible-enum), and unknown fields may appear. Decode accordingly.",
     "title": "Owls Insight API",
-    "version": "0.98.0",
-    "x-owls-manifest-commit": "46779bc2"
+    "version": "0.101.0",
+    "x-owls-manifest-commit": "2c4b9536f"
   },
   "openapi": "3.1.0",
   "paths": {
@@ -19297,6 +20623,55 @@
         ],
         "x-owls-access": "All paying tiers",
         "x-owls-sdk-method": "getOneXBetSoccer"
+      }
+    },
+    "/api/v1/books": {
+      "get": {
+        "description": "Returns the catalog of venues the API serves (sportsbooks, exchanges, prediction markets, pick'em boards, sweepstakes books) with the US states each one is available in, so a client can show a user only the books they can bet with.\n\nkey is the book key used everywhere else in the API (the books query of /odds, the {book} segment of /api/v2). kind is sportsbook, exchange, prediction_market, pickem or sweepstakes. licensing is us_state (licensed state by state), us_federal (a CFTC venue, national unless a state blocks it), sweepstakes or international (licensed abroad, not offered under a US licence).\n\navailability.model says how to read availability.states: states lists the states the venue is live in; exclusions lists the states it is NOT available in, and it is available in every other state; none means no US state. availability.other lists jurisdictions outside the 50 states and DC where the brand also runs (ON for Ontario, PR for Puerto Rico). ?state= applies the model for you.\n\nThis is a hand-maintained table, reviewed against each venue's own availability page or its regulator; verifiedAt is the date each row was last checked and meta.reviewedAt the date the whole table was. It says where a venue is available to the end user, not which jurisdiction our feed for it reads from.\n\nsurfaces says where the API carries the venue: odds for the merged /api/v1/{sport}/odds board, v2 for its own /api/v2/{book}/{sport} feed, endpoint for a feed of its own elsewhere (ProphetX, 1xBet).",
+        "operationId": "getBooks",
+        "parameters": [
+          {
+            "description": "A two-letter US state code (or DC). Only the venues available to a customer in that state are returned.",
+            "in": "query",
+            "name": "state",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Only one kind of venue.",
+            "in": "query",
+            "name": "kind",
+            "schema": {
+              "type": "string",
+              "x-extensible-enum": [
+                "exchange",
+                "pickem",
+                "prediction_market",
+                "sportsbook",
+                "sweepstakes"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BooksResponse"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "summary": "Returns the catalog of venues the API serves (sportsbooks, exchanges, prediction markets, pick'em boards, sweepstakes books) with the US states each one is available in, so a client can show a user only the books they can bet with.",
+        "tags": [
+          "Getting started"
+        ],
+        "x-owls-access": "All paying tiers",
+        "x-owls-sdk-method": "getBooks"
       }
     },
     "/api/v1/history/closing-odds": {
@@ -20754,9 +22129,154 @@
         "x-owls-sdk-method": "normalizeBatch"
       }
     },
+    "/api/v1/parlay/compare": {
+      "post": {
+        "description": "Prices a standard parlay, legs from different games, on every book from our own boards: each leg's own price at each book on /odds or /props, multiplied, which is how a sportsbook prices a cross-game parlay. No book is asked anything, so it answers at once. Legs of one game are refused: that is a same game parlay, priced by the book's correlation rules on /sgp/compare.\n\nA player prop leg matches the book's line as /props lists it, and a book's \"N+\" market as the over of N - 0.5 (an anytime touchdown is player_prop, category touchdowns, side over, line 0.5). Game legs match the full-game h2h, spreads and totals at the point given, alternate lines included.\n\nRefusals: a 400 PARLAY_INVALID for a malformed body; a 422 PARLAY_SAME_GAME when two legs share a game (games[] groups them); a 422 PARLAY_EVENT_NOT_FOUND when a leg's game is not on the board it needs (legs[] names them), PARLAY_EVENT_OVER when it is final, cancelled or postponed, PARLAY_LEG_UNMATCHED when none of the books answered lists the leg's selection, point, player or line on that game (legs[].why says which), and PARLAY_PLAYER_AMBIGUOUS when a player name matches more than one player within one answered book (legs[].players names them). A category is read exactly as /props reads it (same spelling and case) and refused with a 400 when it is not one /props lists. A book's prop rung whose kind is not known at a whole-number line is skipped rather than guessed. MVP and Hall of Fame plans (403 SGP_TIER_REQUIRED below); a 503 SGP_FEATURE_DISABLED means cross-game parlay pricing is not switched on yet. It costs no SGP build.\n\nThe number is what the book's slip shows for a standard parlay up to the book's rounding and caps; a book that keeps a leg out of parlays (a boosted price, a market it does not combine) is not known here, and a price can move after the board was read (meta.board says when each odds board was read and whether /odds would call it stale, when the props board was merged, and whether the board with alternate lines was read; a stale board is still priced). Player props are read from the same merged board /api/v1/{sport}/props serves; a line a book has pulled is not a price, and the books /props serves only when named (bet365) are answered only when named.",
+        "operationId": "compareParlay",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ParlayCompareParams"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ParlayCompareResponse"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "summary": "Prices a standard parlay, legs from different games, on every book from our own boards: each leg's own price at each book on /odds or /props, multiplied, which is how a sportsbook prices a cross-game parlay. No book is asked anything, so it answers at once. Legs of one game are refused: that is a same game parlay, priced by the book's correlation rules on /sgp/compare.",
+        "tags": [
+          "Same Game Parlay"
+        ],
+        "x-owls-access": "MVP and above",
+        "x-owls-sdk-method": "compareParlay"
+      }
+    },
+    "/api/v1/promos": {
+      "get": {
+        "description": "Returns the current promotions and odds boosts of the sportsbooks we carry them for (DraftKings promotions, Bally Bet odds boosts), one entry each with the book, title, copy, images, the states it runs in, dates, terms and a link, normalized in name only.\n\ntype is one vocabulary across books, read from the book's own label and wording: odds_boost (a priced market the book boosted; every odds_boost carries boost, with the boosted American price, the price it was when the book states it, and when it closes; a promotion that only talks about odds boosts without a price is typed by its label or other, with boost null), profit_boost, parlay_boost and sgp_boost (boost tokens), bet_and_get, bonus_bets, deposit_bonus, new_customer, contest (sweepstakes, pick'em, leaderboards), rewards, and other. typeLabel is the book's own label, tags its own tags, both verbatim.\n\nstates is the book's own targeting: the two-letter codes it limits the promotion to, or [] when it does not limit it, meaning every state the book operates in (GET /api/v1/books says which). It never means \"no state\"; a promotion the book shows only on a site that is no state's sportsbook (its racing site) is left out. A promotion the book marks as targeted at a customer segment carries source.targeted true; it is listed because the book shows it to a logged-out visitor.\n\nPromotions are read anonymously every 5 minutes; each entry is what the book published, with nothing added. A book's meta.books entry carries count, every promotion in its snapshot (ended and scheduled ones too, the number /promos/books reports), and matched, those this request's filters kept; it reads status ok while the snapshot is under staleAfterSeconds old, stale past it, and no-data when there is none (count 0, never an error). DraftKings promotions are the listing its promo page shows; Bally Bet odds boosts are the same markets as /api/v2/ballybet/specials?league=<sport>-boosts (source.v2 names the league), rendered as promotions.\n\nThis is a promotions feed, not a betting surface: nothing here can be bet through the API, and terms are the book's own text.",
+        "operationId": "getPromos",
+        "parameters": [
+          {
+            "description": "Comma-separated book keys. Defaults to every book with promotions; an unknown key is a 400 listing the valid ones.",
+            "in": "query",
+            "name": "book",
+            "schema": {
+              "type": "string",
+              "x-extensible-enum": [
+                "ballybet",
+                "draftkings"
+              ]
+            }
+          },
+          {
+            "description": "A two-letter US state code (or DC, or ON for Ontario). Only the promotions offered in that state are returned: those the book limits to a list that names it, and those it does not limit at all (states []).",
+            "in": "query",
+            "name": "state",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Our sport key (nba, nfl, ncaaf, ...). Only promotions tied to that sport; promotions with no sport are left out.",
+            "in": "query",
+            "name": "sport",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "One kind of promotion.",
+            "in": "query",
+            "name": "type",
+            "schema": {
+              "type": "string",
+              "x-extensible-enum": [
+                "bet_and_get",
+                "bonus_bets",
+                "contest",
+                "deposit_bonus",
+                "new_customer",
+                "odds_boost",
+                "other",
+                "parlay_boost",
+                "profit_boost",
+                "rewards",
+                "sgp_boost"
+              ]
+            }
+          },
+          {
+            "description": "current (the default) returns promotions that have started and not ended; all returns every promotion the book lists, ended and scheduled ones too.",
+            "in": "query",
+            "name": "active",
+            "schema": {
+              "type": "string",
+              "x-extensible-enum": [
+                "all",
+                "current"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PromosResponse"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "summary": "Returns the current promotions and odds boosts of the sportsbooks we carry them for (DraftKings promotions, Bally Bet odds boosts), one entry each with the book, title, copy, images, the states it runs in, dates, terms and a link, normalized in name only.",
+        "tags": [
+          "Sportsbooks and coverage"
+        ],
+        "x-owls-access": "All paying tiers",
+        "x-owls-sdk-method": "getPromos"
+      }
+    },
+    "/api/v1/promos/books": {
+      "get": {
+        "description": "Returns the books the promotions feed carries, each with its promotion count, when its snapshot was last written, its age and its status.\n\nstatus is ok, stale (the snapshot is older than staleAfterSeconds) or no-data (nothing stored for the book yet).",
+        "operationId": "getPromoBooks",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PromoBooksResponse"
+                }
+              }
+            },
+            "description": "OK"
+          }
+        },
+        "summary": "Returns the books the promotions feed carries, each with its promotion count, when its snapshot was last written, its age and its status.",
+        "tags": [
+          "Sportsbooks and coverage"
+        ],
+        "x-owls-access": "All paying tiers",
+        "x-owls-sdk-method": "getPromoBooks"
+      }
+    },
     "/api/v1/prophetx/odds": {
       "get": {
-        "description": "Returns raw ProphetX exchange markets for one or more sports, with a deep link added to each event and to each outcome.\n\nProphetX fields pass through unchanged. event_link (per event) and outcome_link (per outcome, only when the ids needed for a working link are present) are added.\n\n503 when the ProphetX feed is unavailable; retry shortly.",
+        "description": "Returns raw ProphetX exchange markets for one or more sports, with a deep link added to each event and to each outcome.\n\nProphetX fields pass through unchanged. event_link (per event) and outcome_link (per outcome, only when the ids needed for a working link are present) are added.\n\nEach market carries one field of ours, owls: { lastUpdate, source }. lastUpdate is when we last read that price from ProphetX, whether or not it changed; source is push (a live push) or rest (our REST refresh). ProphetX's own fields are never changed. An event's lastUpdate is its newest market read.\n\nEach <marketKey> is {market_id}:{line}. For a market with a named line, line is the number its line name ends in (a spread is keyed by the home side: \"Fixed home -3.5\" is 223:-3.5, whichever side last moved); otherwise it is the market's line field. Since 2026-11-18 a pushed spread uses this key too; before, a push could file one line under the opposite sign as well. A key that is no longer listed has been withdrawn.\n\nmeta.freshness.source is live when ProphetX pushes price changes to us and the board has been verified for at least one full REST pass (pushes flowing broadly, with our REST refresh re-reading the games); partial when pushes flow but the board is not yet verified (for example right after a restart, or while our REST refresh cannot read); rest when prices come only from our REST refresh, which reads each game about every refreshCycleSeconds; unknown when the feed does not report its state. live does not mean every market is pushed: some markets may only be refreshed by REST, so check each market's owls.source and owls.lastUpdate. ageSeconds is how old the prices are: live or unknown, since the data was written; partial or rest, since the oldest price returned was read. stale is true for partial and rest; for live and unknown it is true when ageSeconds is over 30. refreshedBy counts the returned markets by how they were last read. snapshotAgeSeconds is the time since the data was written, whatever the source.\n\n503 when the ProphetX feed is unavailable; retry shortly.",
         "operationId": "getProphetxOdds",
         "parameters": [
           {
@@ -22047,7 +23567,10 @@
                 "extra_base_hits",
                 "extra_points_made",
                 "field_goals_made",
+                "first_basket_scorer",
                 "first_goal_scorer",
+                "first_reception_yards",
+                "first_rush_yards",
                 "first_touchdown_scorer",
                 "fouls_committed",
                 "games_won",
@@ -22421,7 +23944,10 @@
                 "extra_base_hits",
                 "extra_points_made",
                 "field_goals_made",
+                "first_basket_scorer",
                 "first_goal_scorer",
+                "first_reception_yards",
+                "first_rush_yards",
                 "first_touchdown_scorer",
                 "fouls_committed",
                 "games_won",
@@ -22607,7 +24133,10 @@
                 "extra_base_hits",
                 "extra_points_made",
                 "field_goals_made",
+                "first_basket_scorer",
                 "first_goal_scorer",
+                "first_reception_yards",
+                "first_rush_yards",
                 "first_touchdown_scorer",
                 "fouls_committed",
                 "games_won",
@@ -22778,7 +24307,10 @@
                 "extra_base_hits",
                 "extra_points_made",
                 "field_goals_made",
+                "first_basket_scorer",
                 "first_goal_scorer",
+                "first_reception_yards",
+                "first_rush_yards",
                 "first_touchdown_scorer",
                 "fouls_committed",
                 "games_won",
@@ -23083,7 +24615,10 @@
                 "extra_base_hits",
                 "extra_points_made",
                 "field_goals_made",
+                "first_basket_scorer",
                 "first_goal_scorer",
+                "first_reception_yards",
+                "first_rush_yards",
                 "first_touchdown_scorer",
                 "fouls_committed",
                 "games_won",
@@ -23251,7 +24786,7 @@
     },
     "/api/v1/{sport}/realtime": {
       "get": {
-        "description": "Returns real-time Pinnacle odds for a sport. For the esports keys (cs2, lol, valorant, dota2) the response is the Pinnacle wire format unchanged and league is required; every other sport returns the normalized realtime event shape.\n\nmeta.source names the real-time feed that answered; meta.available is false and meta.freshness.stale is true whenever the response is empty.\n\nmeta.feed.lastDataAgeSeconds is the time since this sport last produced any data, or null if it never has; it is the field to watch for a feed that has stopped. For a feed that is running but hearing nothing from Pinnacle, watch meta.feed.upstreamAgeSeconds.\n\nmeta.feed.upstreamAgeSeconds is the time since Pinnacle last sent anything for this sport, and meta.feed.resubscribing is true while the feed is subscribing again after a reconnect, when some leagues can be silent. lastDataAgeSeconds stays low while Pinnacle is quiet, because the board is rewritten on a schedule either way; upstreamAgeSeconds keeps growing. Both are null when unknown, which includes every response whose meta.source is not pinnacle and the moments before the feed has received anything since it started.\n\nmeta.feed.stalled is true when the board has an event in play (phase live) and Pinnacle has sent nothing for this sport for longer than its normal quiet spells during play (5 minutes for NFL and college football, 8 for soccer and MLB, 12 for tennis and WNBA, 18 for NHL and every other sport): prices can be out of date even though the board was rewritten seconds ago. It is false on a board with nothing in play, however quiet, and null when upstreamAgeSeconds is null or the events carry no phase. It does not change meta.freshness.stale. The pinnacle-realtime WebSocket event carries the same field in its feed object.\n\nEach event carries status and isLive and may carry phase: scheduled (not started), live (in play, betting open), suspended (in play, betting paused for now; its markets carry suspended: true) or closed (betting over for good; the event is sent that way for a few minutes, then removed). phase can gain values, so treat an unknown one like a missing field. When phase is present, isLive is true while in-play betting on the match is running. Without phase, isLive can be false on a match that is in progress, so check status as well, and read phase first whenever it is present.\n\nOn soccer, NBA, NCAAB, NFL, NCAAF, NHL and MLB, an event in play may also carry score: {home, away}, the score as Pinnacle last sent it with its live lines, so it can change in the same update as the prices. It is absent before kickoff and when Pinnacle has not sent one, and can drop off once the event is closed; it is not a final result (GET /api/v1/scores/live has results).\n\nA main market (moneyline, spread, total or team total) that Pinnacle takes down while the rest of the match stays open also carries suspended: true, and loses it when Pinnacle offers it again or its period ends. On a spread or total the flag is on the main line only; its alternateLines are not flagged one by one, so read each rung's last_seen for those.\n\nWhen meta.source is pinnacle, each event also carries lastUpdate and seenAt (epoch milliseconds) and freshness: { lastUpdate, ageSeconds, stale, refreshedAt, refreshedAgeSeconds }. freshness.lastUpdate is the price change the event's freshness is measured from and ageSeconds its age; refreshedAt is the last time the feed confirmed a price on the event, changed or not, and refreshedAgeSeconds its age. stale is true when the event reads as in play and ageSeconds is over 30 or unknown; pre-match prices can sit unchanged for hours and are not flagged. The event-level lastUpdate can be older than the newest price on an in-play event, so for the age of one market read that market's last_update.\n\nmarkets[].last_update is when that market's price last changed, and last_seen, where present, when the feed last confirmed it. That holds for the main lines: h2h, spreads, totals, team_totals, total_games, and their corner, first_half_ and set versions. On special_ markets folded from a sub-matchup, on btts markets and on the other markets, last_update moves with the whole matchup or sub-matchup rather than the single market, so do not read it as that market's own age.\n\nWhen Pinnacle offers Both Teams To Score twice on a soccer match (pre-match and in-play), the event carries one btts (and one btts_1st_half): the in-play copy from the scheduled kickoff on, the pre-match copy before it.\n\nEach alternateLines rung (point and price) may carry its own last_seen, when the feed last confirmed that rung. Pinnacle does not resend every rung in every message, so a rung whose last_seen is well behind its market's is a hint that Pinnacle has taken it down, not proof.\n\nmeta.stream is { epoch, seq }, the position on the pinnacle-realtime stream that this response matches, or null when the response cannot be aligned with the stream. To follow pinnacle-realtime without gaps, wait up to 25 seconds for a frame whose stream.checkpoint is true (call at once if the frames carry no stream), then call this endpoint. If meta.stream is null, replace your board with data, apply every frame, and call again after 10, 20, 40 seconds and so on, up to every 5 minutes. If its epoch differs from the checkpoint's, or its seq is lower than the checkpoint's, call again at the next checkpoint. Otherwise replace your board with data and apply only frames with a seq above meta.stream.seq, in order; a skipped seq or a new epoch after that means calling again. The pinnacle-realtime event description has the full procedure.\n\nWhen meta.stream is set, data is the board at that position after the league filter and the filters this endpoint applies to every response (confirmed finished events, events too old to still be live, duplicates), so an empty data array means no event matches, not a missing feed.\n\nmeta.freshness.droppedAsFinished and droppedAsStale count events removed because they were confirmed finished or their start time is too far past to still be live.\n\nEsports rows each carry their own freshness; the top-level freshness is the freshest served event and stale is true only when no served event is fresh.\n\nThe SDK exposes the esports keys through getEsportsRealtime / get_esports_realtime, which enforce the league parameter.\n\nSoccer women's and youth leagues: Pinnacle names the clubs as in the senior league and puts Women or the age only in the league label. The team names here carry that marker (Liverpool Women, Uzbekistan U23), and so does every outcome label that names a team, such as Draw No Bet, Double Chance (Draw Or Uzbekistan U23) and progression outrights. The v2 Pinnacle endpoints keep Pinnacle's own names.",
+        "description": "Returns real-time Pinnacle odds for a sport. For the esports keys (cs2, lol, valorant, dota2) the response is the Pinnacle wire format unchanged and league is required; every other sport returns the normalized realtime event shape.\n\nmeta.source names the real-time feed that answered; meta.available is false and meta.freshness.stale is true whenever the response is empty.\n\nmeta.feed.lastDataAgeSeconds is the time since this sport last produced any data, or null if it never has; it is the field to watch for a feed that has stopped. For a feed that is running but hearing nothing from Pinnacle, watch meta.feed.upstreamAgeSeconds.\n\nmeta.feed.upstreamAgeSeconds is the time since Pinnacle last sent anything for this sport, and meta.feed.resubscribing is true while the feed is subscribing again after a reconnect, when some leagues can be silent. lastDataAgeSeconds stays low while Pinnacle is quiet, because the board is rewritten on a schedule either way; upstreamAgeSeconds keeps growing. Both are null when unknown, which includes every response whose meta.source is not pinnacle and the moments before the feed has received anything since it started.\n\nmeta.feed.stalled is true when the board has an event in play (phase live) and Pinnacle has sent nothing for this sport for longer than its normal quiet spells during play (5 minutes for NFL and college football, 8 for soccer and MLB, 12 for tennis and WNBA, 18 for NHL and every other sport): prices can be out of date even though the board was rewritten seconds ago. It is false on a board with nothing in play, however quiet, and null when upstreamAgeSeconds is null or the events carry no phase. It does not change meta.freshness.stale. The pinnacle-realtime WebSocket event carries the same field in its feed object.\n\nEach event carries status and isLive and may carry phase: scheduled (not started), live (in play, betting open), suspended (in play, betting paused for now; its markets carry suspended: true) or closed (betting over for good; the event is sent that way for a few minutes, then removed). phase can gain values, so treat an unknown one like a missing field. When phase is present, isLive is true while in-play betting on the match is running. Without phase, isLive can be false on a match that is in progress, so check status as well, and read phase first whenever it is present.\n\nOn soccer, NBA, NCAAB, NFL, NCAAF, NHL and MLB, an event in play may also carry score: {home, away}, the score as Pinnacle last sent it with its live lines, so it can change in the same update as the prices. It is absent before kickoff and when Pinnacle has not sent one, and can drop off once the event is closed; it is not a final result (GET /api/v1/scores/live has results).\n\nA main market (moneyline, spread, total or team total) that Pinnacle takes down while the rest of the match stays open also carries suspended: true, and loses it when Pinnacle offers it again or its period ends. On a spread or total the flag is on the main line only; its alternateLines are not flagged one by one, so read each rung's last_seen for those.\n\nA main line of a game's pre-match listing once Pinnacle has moved the game to its in-play lines (the market's own cutoff and the game's start have passed and the listing is not the in-play one) is not served: Pinnacle keeps listing it open at its last pre-match price for the whole game, but it is not a price you can take. Until the in-play line reaches the feed the event is not served rather than served at that price (an event in play with nothing but such lines is absent, not empty), and after a feed restart no such line is created from the listing.\n\nWhen meta.source is pinnacle, each event also carries lastUpdate and seenAt (epoch milliseconds) and freshness: { lastUpdate, ageSeconds, stale, refreshedAt, refreshedAgeSeconds }. freshness.lastUpdate is the price change the event's freshness is measured from and ageSeconds its age; refreshedAt is the last time the feed confirmed a price on the event, changed or not, and refreshedAgeSeconds its age. stale is true when the event reads as in play and ageSeconds is over 30 or unknown; pre-match prices can sit unchanged for hours and are not flagged. The event-level lastUpdate can be older than the newest price on an in-play event, so for the age of one market read that market's last_update.\n\nmarkets[].last_update is when that market's price last changed, and last_seen, where present, when the feed last confirmed it. That holds for the main lines: h2h, spreads, totals, team_totals, total_games, and their corner, first_half_ and set versions. On special_ markets folded from a sub-matchup, on btts markets and on the other markets, last_update moves with the whole matchup or sub-matchup rather than the single market, so do not read it as that market's own age.\n\nWhen Pinnacle offers Both Teams To Score twice on a soccer match (pre-match and in-play), the event carries one btts (and one btts_1st_half): the in-play copy from the scheduled kickoff on, the pre-match copy before it.\n\nEach alternateLines rung (point and price) may carry its own last_seen, when the feed last confirmed that rung. Pinnacle does not resend every rung in every message, so a rung whose last_seen is well behind its market's is a hint that Pinnacle has taken it down, not proof.\n\nmeta.stream is { epoch, seq }, the position on the pinnacle-realtime stream that this response matches, or null when the response cannot be aligned with the stream. To follow pinnacle-realtime without gaps, wait up to 25 seconds for a frame whose stream.checkpoint is true (call at once if the frames carry no stream), then call this endpoint. If meta.stream is null, replace your board with data, apply every frame, and call again after 10, 20, 40 seconds and so on, up to every 5 minutes. If its epoch differs from the checkpoint's, or its seq is lower than the checkpoint's, call again at the next checkpoint. Otherwise replace your board with data and apply only frames with a seq above meta.stream.seq, in order; a skipped seq or a new epoch after that means calling again. The pinnacle-realtime event description has the full procedure.\n\nWhen meta.stream is set, data is the board at that position after the league filter and the filters this endpoint applies to every response (confirmed finished events, events too old to still be live, duplicates), so an empty data array means no event matches, not a missing feed.\n\nmeta.freshness.droppedAsFinished and droppedAsStale count events removed because they were confirmed finished or their start time is too far past to still be live.\n\nEsports rows each carry their own freshness; the top-level freshness is the freshest served event and stale is true only when no served event is fresh.\n\nThe SDK exposes the esports keys through getEsportsRealtime / get_esports_realtime, which enforce the league parameter.\n\nSoccer women's and youth leagues: Pinnacle names the clubs as in the senior league and puts Women or the age only in the league label. The team names here carry that marker (Liverpool Women, Uzbekistan U23), and so does every outcome label that names a team, such as Draw No Bet, Double Chance (Draw Or Uzbekistan U23) and progression outrights. The v2 Pinnacle endpoints keep Pinnacle's own names.",
         "operationId": "getRealtime",
         "parameters": [
           {
@@ -23521,7 +25056,7 @@
     },
     "/api/v1/{sport}/sgp/build": {
       "post": {
-        "description": "Prices a same game parlay on the book named in book (FanDuel, DraftKings, Hard Rock, BetRivers, Bally Bet, BetMGM and Caesars): resolves each leg to that book's own selection for one game and returns that book's own correlation-adjusted same game parlay price for exactly those legs, verified leg by leg, not a naive multiplication of the singles.\n\nThe price is the named book's own same game parlay price for exactly the legs sent, at the lines they resolved to, verified leg by leg: it is returned only when the book's answer confirms all of that; otherwise the call fails rather than returning a price. On a 200, sgp.isSGM is always true. A book whose pricing misbehaves may be paused: its builds are then a 503 SGP_BOOK_DISABLED until it is switched back on, and the other books are unaffected.\n\nA resolved leg carries the book's own ids: fdSelection { marketId, selectionId } on FanDuel, bookSelection { marketId, selectionId } on every other book (DraftKings: its market id and selection id; Hard Rock: its market id and selection id, both strings of digits; BetRivers and Bally Bet: the book's offer id and outcome id, both strings of digits; BetMGM: marketId v1:<fixture>:<market> or v2:<fixture>:<market>, which names the BetMGM platform, fixture and market the pick is sent with, and selectionId its option id; on NHL, marketId sc:<fixture>:<builder id> and selectionId the option string BetMGM's bet builder lists for it; Caesars: its market id and selection id, both UUIDs). Only one of the two is present on a leg.\n\nFanDuel prices are FanDuel's own bet-slip price, quoted from FanDuel's New Jersey sportsbook. FanDuel runs separate markets in other states and in Ontario, so a slip placed there can show a different parlay price for the same legs. The price also moves with the market, so compare it only with a slip taken at the time in meta.pricedAt.\n\nfdSelection.marketId is FanDuel New Jersey's id for that market. FanDuel issues a different marketId in every other state and in Ontario, while selectionId is the same everywhere, so to place a leg outside New Jersey use your region's marketId for that selectionId.\n\nmeta.timestamp and meta.resolvedAt are the same instant: when the legs were resolved against the book's catalog, BEFORE pricing. meta.catalogAgeMs is the MINIMUM age that catalog data already had then; the true age can be higher. meta.priceRequestedAt is when the price request went out and meta.pricedAt is when the book's answer came back, both on our server's clock. Each can read slightly LATER than the real moment, by the time the answer took to reach our server (typically under 100 ms). If that timing detail is unavailable, priceRequestedAt is when pricing started (earlier than the request) and pricedAt is when the answer reached our server, so the two still enclose the quote. pricedAt is never earlier than priceRequestedAt and is the quote time to use. They are present on every 200, and on a refused 422 or a no-price 503 only when the book returned a response. catalogAgeMs is omitted when the age is unknown.\n\n422 with reasonCode \"unresolved\" (code repeats it) when any leg cannot be resolved on the book, including a selection the book has suspended; the legs array says which leg and why. Nothing was priced.\n\n422 also when two legs resolve to the same selection on the book, and on FanDuel for player props whose line is carried only in the selection name, because FanDuel does not confirm that line in its price response. These are refused before pricing.\n\nOn FanDuel, alternate N-or-more strikeout rungs are priced, but its price response identifies the rung by its selection only and does not confirm its line. A 200 that includes one carries meta.lineUnverified: true and meta.lineUnverifiedLegs, the indexes of those legs in your legs array. On BetMGM NHL, the price response names no leg at all, so every NHL leg is listed there. Both keys are absent when every line was confirmed, and never appear on a DraftKings, Hard Rock, BetRivers, Bally Bet or Caesars build, or a BetMGM NFL or NBA build, because each confirms every line.\n\nPlayer prop coverage is not uniform across books, sports and categories. The categories a player_prop leg can use on FanDuel, per sport: mlb: strikeouts, hits, total-bases, home-runs, rbis, runs, stolen-bases, singles, doubles, triples, hits-runs-rbis. nba: points, rebounds, assists, threes, and accepted: steals, blocks. wnba: points, rebounds, and accepted: assists, threes, steals, blocks. nfl: touchdowns, passing_yards, rushing_yards, receiving_yards, receptions, passing_tds, and accepted: first_touchdown_scorer. ncaaf: touchdowns, passing_yards, rushing_yards, receiving_yards, receptions, passing_tds. nhl: goals, hockey_points, hockey_assists, shots_on_goal, first_goal_scorer. ncaab, soccer and tennis have no player prop categories. On every book, an accepted category prices when the book posts that market for the player in the game, and the leg is refused before pricing, with the reason in legs[].reason, when it has not; a player_prop leg outside the book's list is refused with a 422 and a specific reason before pricing, and so is a game-leg type outside the book's game legs. Football, basketball and hockey categories use the /props category names (receptions, points, hockey_points; for NHL, points and assists are accepted too), except basketball threes, which /props calls threes_made; baseball categories use the builder's MLB names (strikeouts, total-bases). Game legs per sport: mlb, nba, wnba, nfl, ncaaf and ncaab: moneyline, spread and total; nhl: moneyline, spread, total and team_total; total also for one period (period P1, P2 or P3); soccer and tennis: moneyline only.\n\nSpread and total legs price at the book's main line. On NHL, Hard Rock, FanDuel, Bally Bet and, before the game, DraftKings also price an alternate puck line or total they list: send the point you want, and a point the book does not list is refused naming the lines it lists. team_total legs price on Hard Rock and FanDuel NHL only. Every other book and sport refuses an alternate point (Hard Rock, DraftKings, BetMGM, BetRivers and Bally Bet name their main line in the reason; FanDuel outside NHL names only the point it could not find), and refuses a team_total leg as a leg type it does not price. Alternate lines and team_total legs can be switched off: while they are, an alternate point is refused naming the book's main line (FanDuel's names only the point), and a team_total leg is a 400 as an unknown leg type.\n\nA leg with a period (P1, P2 or P3, NHL) prices on Hard Rock, and on FanDuel for a period total only: on Hard Rock a period moneyline is that period's 3-way result (a team, or Tie for a tied period), and a period spread or total prices at a line Hard Rock lists for that period (before the game, Hard Rock lists a total and a spread for the 1st period); FanDuel prices a period total at its 1st period main total or at an alternate total it lists for that period, and refuses a period moneyline or spread. Every other book refuses a leg with a period as unsupported; no book ever prices it as the full game. Period legs can be switched off, and while they are, a leg with a period is refused the same way. There is no regulation-time leg: Hard Rock does not combine its regulation result with other legs. A period that is not P1, P2 or P3, a period on a sport other than NHL, and a period on a team_total or player_prop leg are a 400.\n\nfair: true (MVP and Hall of Fame plans) adds fair, our estimate of the parlay's price built from de-vigged leg probabilities. It is never the book's price: sgp is unchanged, and fair.estimate is always true. Each leg's probability is our Fair v1 fair: for moneylines, spreads and totals the fair /api/v1/{sport}/fair serves (a spread or total only at that fair's own number, never a whole number), for player props the fair /api/v1/{sport}/props/ev scores against (x.5 lines). Each leg's source says whether Pinnacle anchored it or, for a moneyline, at least three books agreed; booksDisagree flags a leg other books price differently. The legs' probabilities are multiplied and adjusted by how the book itself priced these legs together: basis.correlationFactor is the product of the book's single prices divided by its parlay price. That factor also keeps the book's parlay surcharge over its singles (basis.marginAdjusted is false), so the estimate removes the singles' vig, not that surcharge. fair.price is null, with fair.why, when any leg has no fair (coverage.missingLegs and each leg's why say which, for example a line off the fair's number or a fair board too old to use), when the book returned no single price for a leg (BetMGM NHL returns none) or a factor outside 0.25 to 4, once the game has started, or when the fair could not be worked out in time. fair.independent is the same legs treated as unrelated. fair is added to priced 200s only. On a Rookie plan, fair: true is a 403 with code SGP_TIER_REQUIRED, sent before anything is priced and not counted against any limit; a 503 with code SGP_FEATURE_DISABLED means the fair price is not switched on yet.\n\nDraftKings prices are DraftKings' own same game parlay pricing, quoted from DraftKings New York (DraftKings runs separate markets in other states); the betslip may differ during a price move, so compare only with a slip taken at the time in meta.pricedAt. A resolved DraftKings leg carries bookSelection: { marketId, selectionId }, DraftKings' own ids; the eventId is DraftKings' numeric event id from /sgp/events?book=draftkings. Every spread, total and player-prop line is confirmed against DraftKings' selection data at pricing time; a line DraftKings has moved since you resolved it is a 422 line-not-echoed or line-mismatch (re-resolve and resend). DraftKings drops legs it will not combine (for example a moneyline together with the same team's spread) and prices the rest; the builder never serves that partial price: it is a 422 bet-failure whose failureCodes carry DraftKings' removal reasons in upper snake case (INCOMPATIBLE_SELECTIONS, REDUNDANT_SELECTION_REMOVED).\n\nDraftKings prices a different set of player props from FanDuel. The categories a player_prop leg can use on DraftKings, per sport: nfl: passing_yards, receiving_yards, and accepted: receptions, rushing_yards, longest_reception, rush_attempts, pass_attempts, pass_completions, interceptions, pass_rush_yards, passing_tds, longest_rush, rush_rec_yards. mlb: accepted: doubles, rbis, runs, hits, walks, hits-runs-rbis, singles, total-bases, stolen-bases, strikeouts, hits-allowed, earned-runs, walks-allowed. nba: points, rebounds, assists, threes_made, steals, blocks, pts_rebs_asts, pts_rebs, pts_asts, rebs_asts. nhl: goals, hockey_points, hockey_assists, shots_on_goal, saves, blocked_shots. ncaaf has no player prop categories. Football and basketball categories use the /props category names (passing_yards, receptions, points, threes_made, pts_rebs_asts; threes is accepted for threes_made), hockey categories use the /props NHL names (hockey_points, hockey_assists, shots_on_goal, saves, blocked_shots, goals), and baseball categories use the builder's MLB names (strikeouts, total-bases). DraftKings player props are priced as two-sided over/unders at the player's main line; the yes-only markets priced are NHL goals (the anytime goal scorer, taken as over 0.5) and NBA, NFL, NHL and MLB N-or-more rungs of a listed over/under category, before the game starts and, on NBA, NFL and NHL, in play (on DraftKings' live ladder): an over leg at N - 0.5 that is not the player's main line prices the N+ rung (over 24.5 is 25+ points, over 89.5 is 90+ receiving yards), with no under side. Other yes-only markets such as anytime touchdown, and NCAAF N-or-more rungs, are refused. Game legs per sport: nfl, ncaaf, mlb, nba and nhl: moneyline, spread and total.\n\nHard Rock prices are Hard Rock Bet's own bet-slip price, quoted on its Arizona book (channel ARIZONA_ONLINE): eventId and the ids in bookSelection are the ones the Hard Rock Arizona feed (state az) serves, and a slip in another state can show a different price for the same legs. sgp.decimal is Hard Rock's own parlay price; sgp.american is that decimal expressed in American odds, rounded to a whole number the way the Hard Rock app displays it. Hard Rock game legs price at the main line, except on NHL, where an alternate puck line or total Hard Rock lists also prices, and a team_total leg prices each team's own total (full game, including overtime) at a line Hard Rock lists for that team. On NHL, Hard Rock also prices period legs: the 3-way result of the 1st, 2nd or 3rd period, and a period total or spread at a line it lists. Hard Rock confirms every line in its price response, so no Hard Rock leg is ever priced with lineUnverified. Hard Rock does not combine a moneyline with the same team's spread, or both sides of one total: it drops the leg rather than refusing the slip, and the builder never serves that partial price: the build is a 422 bet-failure with failureCodes INVALID_SELECTION.\n\nHard Rock prices its own set of player props. The categories a player_prop leg can use on Hard Rock, per sport: nfl: receptions, passing_yards, and accepted: receiving_yards, rushing_yards, passing_tds, interceptions, pass_completions, pass_attempts, rush_rec_yards, touchdowns. mlb: accepted: strikeouts, hits, total-bases, rbis, home-runs, hits-runs-rbis. nhl: accepted: goals, hockey_assists, hockey_points, shots_on_goal, saves, goals_against, power_play_points, blocked_shots. ncaaf and nba have no player prop categories. Football categories use the /props category names (receptions, passing_yards), hockey categories use the /props NHL names (goals, shots_on_goal, hockey_points) plus blocked_shots, and baseball categories use the builder's MLB names (strikeouts, total-bases). A Hard Rock player_prop leg prices at a line Hard Rock lists for that player, including any alternate lines it publishes; a line it does not list is refused with the lines that exist, and a player name that matches more than one player is refused. touchdowns on Hard Rock is the anytime touchdown market, taken as over 0.5, and NHL goals at 0.5 is the anytime goal scorer market. Game legs per sport: nfl, ncaaf, mlb and nba: moneyline, spread and total; nhl: moneyline, spread, total and team_total; moneyline, spread and total also for one period (period P1, P2 or P3).\n\nBetRivers and Bally Bet prices are each book's own same game parlay price for exactly the legs sent, quoted from BetRivers Pennsylvania and Bally Bet New Jersey; a slip in another state can show a different price, and prices move, so compare only with a slip taken at the time in meta.pricedAt. Both list and price pregame games only. eventId is the book's numeric event id from /sgp/events?book=betrivers or ?book=ballybet, and a resolved leg carries bookSelection { marketId, selectionId }, the book's own offer and outcome ids. Game legs price at the main line, except on Bally Bet NHL, where an alternate puck line or total Bally Bet lists for same game parlays also prices (BetRivers prices main lines only). Each book confirms every leg's line and status in its price response, so a line it has moved since you resolved it is a 422 line-mismatch (re-resolve and resend). A combination the book will not price (for example both moneylines, or both sides of one total) is a 422 bet-failure with failureCodes COMBINATION_NOT_SUPPORTED; a leg it will not put in a same game parlay is a 422 leg-failure with failureCodes INVALID_OUTCOMES.\n\nBetRivers prices its own set of player props. The categories a player_prop leg can use on BetRivers, per sport: nfl: interceptions, and accepted: passing_yards, rushing_yards, receiving_yards, pass_attempts, passing_tds, pass_rush_yards, rush_rec_yards. nba: points, rebounds, assists, threes_made, pts_rebs_asts, pts_rebs, pts_asts, rebs_asts, steals, blocks, and accepted: steals_blocks. nhl: shots_on_goal, goals, hockey_points, hockey_assists. ncaaf and mlb have no player prop categories. Categories use the /props category names (passing_yards, interceptions, points, threes_made; hockey: shots_on_goal, goals, hockey_points, hockey_assists). A BetRivers player_prop leg prices at the line BetRivers posts for that player and side in the game; another line is refused naming the lines that exist, and a side BetRivers does not post is refused. On NBA and NHL, an over leg at N - 0.5 that is not the posted line prices the N+ rung (over 19.5 is 20+ points; NHL goals, hockey_points and hockey_assists: rungs only, over 0.5 is 1+), with no under side. On NFL, yes-only and N-or-more markets are not offered. Game legs per sport: nfl, ncaaf, mlb, nba and nhl: moneyline, spread and total.\n\nBally Bet prices its own set of player props. The categories a player_prop leg can use on Bally Bet, per sport: nfl: interceptions, and accepted: passing_yards, rushing_yards, receiving_yards, pass_attempts, passing_tds, pass_rush_yards, rush_rec_yards. nba: points, assists, pts_rebs_asts, steals, blocks, steals_blocks, and accepted: rebounds, threes_made, pts_rebs, pts_asts, rebs_asts. nhl: shots_on_goal, goals, and accepted: hockey_points, hockey_assists. ncaaf and mlb have no player prop categories. Categories use the /props category names (passing_yards, interceptions, points, threes_made; hockey: shots_on_goal, goals, hockey_points, hockey_assists). A Bally Bet player_prop leg prices at the line Bally Bet posts for that player and side in the game; another line is refused naming the lines that exist, and a side Bally Bet does not post is refused. On NBA and NHL, an over leg at N - 0.5 that is not the posted line prices the N+ rung (over 19.5 is 20+ points; NHL goals, hockey_points and hockey_assists: rungs only, over 0.5 is 1+), with no under side. On NFL, yes-only and N-or-more markets are not offered. Game legs per sport: nfl, ncaaf, mlb, nba and nhl: moneyline, spread and total.\n\nBetMGM prices are BetMGM's own same game parlay price for exactly the legs sent, quoted from BetMGM New Jersey; a slip in another state can show a different price, and prices move, so compare only with a slip taken at the time in meta.pricedAt. BetMGM prices NFL, NBA and NHL, pregame games only. eventId is BetMGM's fixture id from /sgp/events?book=betmgm. Game legs price at the main line only (the spread and total BetMGM lists closest to balanced, the rule /odds uses; when two rungs are equally close, a leg at either rung's line prices, where /odds shows the first listed): an alternate spread or total is refused with the main line. On NFL and NBA, BetMGM's price response repeats every leg's line, status and single price, so a line it has moved since you resolved it is a 422 line-mismatch (re-resolve and resend). NHL is priced through BetMGM's other bet builder: each leg is sent as the option that builder lists for the game, and its price response is one price that names no leg and carries no single, so on NHL legs[].single is null and every leg is in meta.lineUnverifiedLegs; NHL player props are N-or-more rungs (side over at N - 0.5), with no under side. On NHL, a combination the builder will not price (Over with Under of one total) is a 422 bet-failure with failureCodes ZERO_PROBABILITY, or REDUNDANT_LEG when it names the leg it would drop. On NFL and NBA, both sides of one total are a 422 bet-failure with failureCodes ZERO_PROBABILITY; a moneyline with the same team's spread is a 422 bet-failure with failureCodes REDUNDANT_LEG (BetMGM would price the other leg alone, and the builder never serves that partial price); a leg BetMGM's price engine reports no trading data for is a 422 leg-failure with failureCodes NO_TRADING_DATA.\n\nBetMGM prices its own set of player props. The categories a player_prop leg can use on BetMGM, per sport: nfl: receptions, and accepted: passing_yards, rushing_yards, receiving_yards, passing_tds, pass_completions, rush_attempts, longest_reception, pass_rush_yards, rush_rec_yards. nba: points, and accepted: rebounds, assists, threes_made. nhl: accepted: hockey_points, hockey_assists, shots_on_goal, goals. Categories use the /props category names (passing_yards, interceptions, points, threes_made; hockey: shots_on_goal, goals, hockey_points, hockey_assists). A BetMGM player_prop leg prices at the line BetMGM posts for that player and side in the game; another line is refused naming the lines that exist, and a side BetMGM does not post is refused. Yes-only and N-or-more markets are not offered as player_prop legs. Game legs per sport: nfl, nba and nhl: moneyline, spread and total.\n\nCaesars prices are Caesars' own same game parlay price for exactly the legs sent, quoted from Caesars Colorado (other states can differ; compare with a slip taken at meta.pricedAt). NFL, NCAAF, NBA and NHL, pregame only; eventId is Caesars' event id (a UUID) from /sgp/events?book=caesars. Game legs price at the line /odds shows for Caesars; another point is refused naming it. Caesars' answer repeats every leg's line: a moved line is a 422 line-mismatch. A leg Caesars will not combine is a 422 leg-failure with failureCodes LEG_EXCLUDED, never a partial price.\n\nCaesars prices its own set of player props. The categories a player_prop leg can use on Caesars, per sport: nba: points, and accepted: rebounds, assists, threes_made, pts_rebs_asts, pts_rebs, pts_asts, rebs_asts. nhl: shots_on_goal, and accepted: hockey_points, hockey_assists. nfl: receptions, and accepted: passing_yards, rushing_yards, receiving_yards, passing_tds, pass_completions, pass_attempts, rush_attempts, interceptions, pass_rush_yards, longest_reception, longest_rush, longest_completion, field_goals_made, extra_points_made, kicking_points. ncaaf: accepted: passing_yards, rushing_yards, receiving_yards, receptions, passing_tds. Categories use the /props category names (passing_yards, interceptions, points, threes_made; hockey: shots_on_goal, goals, hockey_points, hockey_assists). A Caesars player_prop leg prices at the line Caesars posts for that player and side in the game; another line is refused naming the lines that exist, and a side Caesars does not post is refused. Yes-only and N-or-more markets are not offered as player_prop legs. Game legs per sport: nba, nhl, nfl and ncaaf: moneyline, spread and total.\n\nOn FanDuel, NBA and WNBA player_prop legs price the player's full-game over/under line. Quarter and alternate lines are not used, so a line that exists only as a quarter or alternate line is refused with the full-game lines that do exist.\n\nA refused player_prop leg names the category you sent and, for a betting-name alias, the props category it stands for. The aliases: anytime_touchdown, anytime-touchdown, anytime_td, anytime-td, atd and touchdown_scorer for touchdowns; first_td and first-td for first_touchdown_scorer.\n\nBatter props on FanDuel are yes/no N-or-more markets, exposed as the over side of N-0.5 (over 0.5 = 1+). They have no under side.\n\nNFL touchdowns and first_touchdown_scorer are yes/no touchdown-scorer markets on FanDuel, exposed the same way: touchdowns over 0.5 is the anytime touchdown scorer, over 1.5 is 2 or more, over 2.5 is 3 or more; first_touchdown_scorer takes over 0.5. They have no under side. NFL passing_yards, rushing_yards, receiving_yards, receptions and passing_tds legs price FanDuel's main line for that player; alternate lines are not used, so a line that exists only on an alternate ladder is refused with the main line that does exist.\n\nAnytime touchdown is priced on FanDuel as touchdowns over 0.5. Hard Rock accepts touchdowns over 0.5 as its anytime touchdown market, not yet verified on a priced parlay. DraftKings does not price it yet: a touchdowns or first_touchdown_scorer leg sent to DraftKings is refused with a 422 before pricing, like every yes-only market except NHL goals (the anytime goal scorer) and, before the game starts, the NBA, NFL, NHL and MLB N-or-more rungs of a listed over/under category.\n\nBuilds can be limited per API key per minute, separately from your plan rate limit. Over that limit the call returns 429 { error, code: \"SGP_RATE_LIMIT\", limit, resetAt } with a Retry-After header, and the refused build does not count against your plan quota. A malformed body, an unsupported or disabled book, and a request refused by your plan rate limit or concurrent request limit do not count toward the per-minute build limit. Every other build does, including one refused afterwards: an invalid eventId (400), a game not found (404), an unresolvable leg (422), a refused parlay (422 with a reasonCode), no price (503 with reasonCode no-price) or SGP_BUSY (503).\n\nA book outside supportedBooks is a 400 with code SGP_BOOK_UNSUPPORTED and supportedBooks, the books the builder prices. A supported book that does not price the requested sport is a 400 with code SGP_BOOK_SPORT_UNSUPPORTED and sports, the sports it does price.\n\n503 means retry later: code SGP_BUSY when pricing capacity is reached (Retry-After: 2), SGP_BOOK_DISABLED when pricing for the requested book is paused (Retry-After: 60; a book whose pricing misbehaves may be paused this way, and a new book may be enabled for selected keys before general availability), and SGP_RATE_LIMIT_UNAVAILABLE when the build limit could not be checked. A 503 with reasonCode no-price (code no-price, Retry-After: 2) means the book produced no usable answer, to the price request or to the read of the game's markets before it: retry later. A 503 without a code is a temporary outage on our side (for example pricing, the rate limit system or subscription verification): back off and retry. The rate limit case carries limit: \"system\".\n\nA build that reached pricing and returned no price is a 422 or a 503 with the same body; the status says whether to resend. 422 means the book judged the slip and refused it, or its answer did not confirm your legs as sent: the request was valid but cannot be priced as specified, so do not resend the same body unchanged. Its reasonCode is one of duplicate-selection, resp-code, leg-failure, bet-failure, bet-failure-shape, no-sgm-combination, ambiguous-combination, combined-odds-missing, single-missing, single-duplicate, single-odds-missing, runner-odds-missing, runner-odds-duplicate, runner-odds-inconsistent, not-placeable, line-not-echoed, line-mismatch, line-unexpected, line-unverifiable. 503 with reasonCode no-price (and Retry-After: 2) means no usable answer came back at all: the price request failed, timed out or was answered with something other than a price. Retry later. code repeats reasonCode on both (the SDKs expose it as the error's code), so branch on reasonCode first: no-price to retry, unresolved to fix the legs, anything else to change the slip. 502 is not used by this endpoint.\n\nOn a refused 422, reasonCode is line-mismatch when the book priced a leg at a different line than requested (re-resolve and resend), bet-failure or leg-failure when the book rejected the parlay or dropped a leg from it (the book's own codes are in failureCodes: FanDuel for example SELECTION_NOT_FOUND, DraftKings INCOMPATIBLE_SELECTIONS or REDUNDANT_SELECTION_REMOVED, Hard Rock INVALID_SELECTION, BetRivers and Bally Bet COMBINATION_NOT_SUPPORTED or INVALID_OUTCOMES, BetMGM ZERO_PROBABILITY, REDUNDANT_LEG or NO_TRADING_DATA), not-placeable when the book is not accepting bets on these legs (for example a suspended market), or another acceptance code when the book's response did not confirm exactly these legs. For line-mismatch and the other line-* codes, legIndex is the leg in your request and lineEchoed is the line the book priced, exactly as it sent it (null when it sent none). message is human-readable prose; match on reasonCode, legIndex, lineEchoed and failureCodes, not on message.",
+        "description": "Prices a same game parlay on the book named in book (FanDuel, DraftKings, Hard Rock, BetRivers, Bally Bet, BetMGM and Caesars): resolves each leg to that book's own selection for one game and returns that book's own correlation-adjusted same game parlay price for exactly those legs, verified leg by leg, not a naive multiplication of the singles.\n\nThe price is the named book's own same game parlay price for exactly the legs sent, at the lines they resolved to, verified leg by leg: it is returned only when the book's answer confirms all of that; otherwise the call fails rather than returning a price. On a 200, sgp.isSGM is always true. A book whose pricing misbehaves may be paused: its builds are then a 503 SGP_BOOK_DISABLED until it is switched back on, and the other books are unaffected.\n\nA resolved leg carries the book's own ids: fdSelection { marketId, selectionId } on FanDuel, bookSelection { marketId, selectionId } on every other book (DraftKings: its market id and selection id; Hard Rock: its market id and selection id, both strings of digits; BetRivers and Bally Bet: the book's offer id and outcome id, both strings of digits; BetMGM: marketId v1:<fixture>:<market> or v2:<fixture>:<market>, which names the BetMGM platform, fixture and market the pick is sent with, and selectionId its option id; on NHL, marketId sc:<fixture>:<builder id> and selectionId the option string BetMGM's bet builder lists for it; Caesars: its market id and selection id, both UUIDs). Only one of the two is present on a leg.\n\nFanDuel prices are FanDuel's own bet-slip price, quoted from FanDuel's New Jersey sportsbook. FanDuel runs separate markets in other states and in Ontario, so a slip placed there can show a different parlay price for the same legs. The price also moves with the market, so compare it only with a slip taken at the time in meta.pricedAt.\n\nfdSelection.marketId is FanDuel New Jersey's id for that market. FanDuel issues a different marketId in every other state and in Ontario, while selectionId is the same everywhere, so to place a leg outside New Jersey use your region's marketId for that selectionId.\n\nmeta.timestamp and meta.resolvedAt are the same instant: when the legs were resolved against the book's catalog, BEFORE pricing. meta.catalogAgeMs is the MINIMUM age that catalog data already had then; the true age can be higher. meta.priceRequestedAt is when the price request went out and meta.pricedAt is when the book's answer came back, both on our server's clock. Each can read slightly LATER than the real moment, by the time the answer took to reach our server (typically under 100 ms). If that timing detail is unavailable, priceRequestedAt is when pricing started (earlier than the request) and pricedAt is when the answer reached our server, so the two still enclose the quote. pricedAt is never earlier than priceRequestedAt and is the quote time to use. They are present on every 200, and on a refused 422 or a no-price 503 only when the book returned a response. catalogAgeMs is omitted when the age is unknown.\n\n422 with reasonCode \"unresolved\" (code repeats it) when any leg cannot be resolved on the book, including a selection the book has suspended; the legs array says which leg and why. Nothing was priced.\n\n422 also when two legs resolve to the same selection on the book, and on FanDuel for an over/under player prop whose line is carried only in the selection name, because that selection does not fix the line and FanDuel does not confirm it in its price response. These are refused before pricing.\n\nOn BetMGM NHL, the price response names no leg at all, so a 200 carries meta.lineUnverified: true and meta.lineUnverifiedLegs, the indexes of every leg in your legs array. Both keys are absent when every line was confirmed, and never appear on a FanDuel, DraftKings, Hard Rock, BetRivers, Bally Bet or Caesars build, or a BetMGM NFL or NBA build, because each confirms every line (FanDuel an N-or-more rung by its selection, which names that one rung).\n\nPlayer prop coverage is not uniform across books, sports and categories. The categories a player_prop leg can use on FanDuel, per sport: mlb: strikeouts, hits, total-bases, home-runs, rbis, runs, stolen-bases, singles, doubles, triples, hits-runs-rbis. nba: points, rebounds, assists, threes, and accepted: steals, blocks. wnba: points, rebounds, and accepted: assists, threes, steals, blocks. nfl: touchdowns, passing_yards, rushing_yards, receiving_yards, receptions, passing_tds, and accepted: first_touchdown_scorer. ncaaf: touchdowns, passing_yards, rushing_yards, receiving_yards, receptions, passing_tds. nhl: goals, hockey_points, hockey_assists, shots_on_goal, first_goal_scorer. ncaab, soccer and tennis have no player prop categories. On every book, an accepted category prices when the book posts that market for the player in the game, and the leg is refused before pricing, with the reason in legs[].reason, when it has not; a player_prop leg outside the book's list is refused with a 422 and a specific reason before pricing, and so is a game-leg type outside the book's game legs. Football, basketball and hockey categories use the /props category names (receptions, points, hockey_points; for NHL, points and assists are accepted too), except basketball threes, which /props calls threes_made; baseball categories use the builder's MLB names (strikeouts, total-bases). Game legs per sport: mlb, nba, wnba, nfl, ncaaf and ncaab: moneyline, spread and total; nhl: moneyline, spread, total and team_total; total also for one period (period P1, P2 or P3); soccer and tennis: moneyline only.\n\nSpread and total legs price at the book's main line. On NHL, Hard Rock, FanDuel, Bally Bet and, before the game, DraftKings also price an alternate puck line or total they list: send the point you want, and a point the book does not list is refused naming the lines it lists. team_total legs price on Hard Rock and FanDuel NHL only. Every other book and sport refuses an alternate point (Hard Rock, DraftKings, BetMGM, BetRivers and Bally Bet name their main line in the reason; FanDuel outside NHL names only the point it could not find), and refuses a team_total leg as a leg type it does not price. Alternate lines and team_total legs can be switched off: while they are, an alternate point is refused naming the book's main line (FanDuel's names only the point), and a team_total leg is a 400 as an unknown leg type.\n\nA leg with a period (P1, P2 or P3, NHL) prices on Hard Rock, and on FanDuel for a period total only: on Hard Rock a period moneyline is that period's 3-way result (a team, or Tie for a tied period), and a period spread or total prices at a line Hard Rock lists for that period (before the game, Hard Rock lists a total and a spread for the 1st period); FanDuel prices a period total at its 1st period main total or at an alternate total it lists for that period, and refuses a period moneyline or spread. Every other book refuses a leg with a period as unsupported; no book ever prices it as the full game. Period legs can be switched off, and while they are, a leg with a period is refused the same way. There is no regulation-time leg: Hard Rock does not combine its regulation result with other legs. A period that is not P1, P2 or P3, a period on a sport other than NHL, and a period on a team_total or player_prop leg are a 400.\n\nfair: true (MVP and Hall of Fame plans) adds fair, our estimate of the parlay's price built from de-vigged leg probabilities. It is never the book's price: sgp is unchanged, and fair.estimate is always true. Each leg's probability is our Fair v1 fair: for moneylines, spreads and totals the fair /api/v1/{sport}/fair serves (a spread or total only at that fair's own number, never a whole number), for player props the fair /api/v1/{sport}/props/ev scores against (x.5 lines). Each leg's source says whether Pinnacle anchored it or, for a moneyline, at least three books agreed; booksDisagree flags a leg other books price differently. The legs' probabilities are multiplied and adjusted by how the book itself priced these legs together: basis.correlationFactor is the product of the book's single prices divided by its parlay price. That factor also keeps the book's parlay surcharge over its singles (basis.marginAdjusted is false), so the estimate removes the singles' vig, not that surcharge. fair.price is null, with fair.why, when any leg has no fair (coverage.missingLegs and each leg's why say which, for example a line off the fair's number or a fair board too old to use), when the book returned no single price for a leg (BetMGM NHL returns none) or a factor outside 0.25 to 4, once the game has started, or when the fair could not be worked out in time. fair.independent is the same legs treated as unrelated. fair is added to priced 200s only. On a Rookie plan, fair: true is a 403 with code SGP_TIER_REQUIRED, sent before anything is priced and not counted against any limit; a 503 with code SGP_FEATURE_DISABLED means the fair price is not switched on yet.\n\nDraftKings prices are DraftKings' own same game parlay pricing, quoted from DraftKings New York (DraftKings runs separate markets in other states); the betslip may differ during a price move, so compare only with a slip taken at the time in meta.pricedAt. A resolved DraftKings leg carries bookSelection: { marketId, selectionId }, DraftKings' own ids; the eventId is DraftKings' numeric event id from /sgp/events?book=draftkings. Every spread, total and player-prop line is confirmed against DraftKings' selection data at pricing time; a line DraftKings has moved since you resolved it is a 422 line-not-echoed or line-mismatch (re-resolve and resend). DraftKings drops legs it will not combine (for example a moneyline together with the same team's spread) and prices the rest; the builder never serves that partial price: it is a 422 bet-failure whose failureCodes carry DraftKings' removal reasons in upper snake case (INCOMPATIBLE_SELECTIONS, REDUNDANT_SELECTION_REMOVED).\n\nDraftKings prices a different set of player props from FanDuel. The categories a player_prop leg can use on DraftKings, per sport: nfl: passing_yards, receiving_yards, and accepted: receptions, rushing_yards, longest_reception, rush_attempts, pass_attempts, pass_completions, interceptions, pass_rush_yards, passing_tds, longest_rush, rush_rec_yards. mlb: accepted: doubles, rbis, runs, hits, walks, hits-runs-rbis, singles, total-bases, stolen-bases, strikeouts, hits-allowed, earned-runs, walks-allowed. nba: points, rebounds, assists, threes_made, steals, blocks, pts_rebs_asts, pts_rebs, pts_asts, rebs_asts. nhl: goals, hockey_points, hockey_assists, shots_on_goal, saves, blocked_shots. ncaaf has no player prop categories. Football and basketball categories use the /props category names (passing_yards, receptions, points, threes_made, pts_rebs_asts; threes is accepted for threes_made), hockey categories use the /props NHL names (hockey_points, hockey_assists, shots_on_goal, saves, blocked_shots, goals), and baseball categories use the builder's MLB names (strikeouts, total-bases). DraftKings player props are priced as two-sided over/unders at the player's main line; the yes-only markets priced are NHL goals (the anytime goal scorer, taken as over 0.5) and NBA, NFL, NHL and MLB N-or-more rungs of a listed over/under category, before the game starts and, on NBA, NFL and NHL, in play (on DraftKings' live ladder): an over leg at N - 0.5 that is not the player's main line prices the N+ rung (over 24.5 is 25+ points, over 89.5 is 90+ receiving yards), with no under side. Other yes-only markets such as anytime touchdown, and NCAAF N-or-more rungs, are refused. Game legs per sport: nfl, ncaaf, mlb, nba and nhl: moneyline, spread and total.\n\nHard Rock prices are Hard Rock Bet's own bet-slip price, quoted on its Arizona book (channel ARIZONA_ONLINE): eventId and the ids in bookSelection are the ones the Hard Rock Arizona feed (state az) serves, and a slip in another state can show a different price for the same legs. sgp.decimal is Hard Rock's own parlay price; sgp.american is that decimal expressed in American odds, rounded to a whole number the way the Hard Rock app displays it. Hard Rock game legs price at the main line, except on NHL, where an alternate puck line or total Hard Rock lists also prices, and a team_total leg prices each team's own total (full game, including overtime) at a line Hard Rock lists for that team. On NHL, Hard Rock also prices period legs: the 3-way result of the 1st, 2nd or 3rd period, and a period total or spread at a line it lists. Hard Rock confirms every line in its price response, so no Hard Rock leg is ever priced with lineUnverified. Hard Rock does not combine a moneyline with the same team's spread, or both sides of one total: it drops the leg rather than refusing the slip, and the builder never serves that partial price: the build is a 422 bet-failure with failureCodes INVALID_SELECTION.\n\nHard Rock prices its own set of player props. The categories a player_prop leg can use on Hard Rock, per sport: nfl: receptions, passing_yards, and accepted: receiving_yards, rushing_yards, passing_tds, interceptions, pass_completions, pass_attempts, rush_rec_yards, touchdowns. mlb: accepted: strikeouts, hits, total-bases, rbis, home-runs, hits-runs-rbis. nhl: accepted: goals, hockey_assists, hockey_points, shots_on_goal, saves, goals_against, power_play_points, blocked_shots. ncaaf and nba have no player prop categories. Football categories use the /props category names (receptions, passing_yards), hockey categories use the /props NHL names (goals, shots_on_goal, hockey_points) plus blocked_shots, and baseball categories use the builder's MLB names (strikeouts, total-bases). A Hard Rock player_prop leg prices at a line Hard Rock lists for that player, including any alternate lines it publishes; a line it does not list is refused with the lines that exist, and a player name that matches more than one player is refused. touchdowns on Hard Rock is the anytime touchdown market, taken as over 0.5, and NHL goals at 0.5 is the anytime goal scorer market. Game legs per sport: nfl, ncaaf, mlb and nba: moneyline, spread and total; nhl: moneyline, spread, total and team_total; moneyline, spread and total also for one period (period P1, P2 or P3).\n\nBetRivers and Bally Bet prices are each book's own same game parlay price for exactly the legs sent, quoted from BetRivers Pennsylvania and Bally Bet New Jersey; a slip in another state can show a different price, and prices move, so compare only with a slip taken at the time in meta.pricedAt. Both list and price pregame games only. eventId is the book's numeric event id from /sgp/events?book=betrivers or ?book=ballybet, and a resolved leg carries bookSelection { marketId, selectionId }, the book's own offer and outcome ids. Game legs price at the main line, except on Bally Bet NHL, where an alternate puck line or total Bally Bet lists for same game parlays also prices (BetRivers prices main lines only). Each book confirms every leg's line and status in its price response, so a line it has moved since you resolved it is a 422 line-mismatch (re-resolve and resend). A combination the book will not price (for example both moneylines, or both sides of one total) is a 422 bet-failure with failureCodes COMBINATION_NOT_SUPPORTED; a leg it will not put in a same game parlay is a 422 leg-failure with failureCodes INVALID_OUTCOMES.\n\nBetRivers prices its own set of player props. The categories a player_prop leg can use on BetRivers, per sport: nfl: passing_yards, rushing_yards, receiving_yards, interceptions, passing_tds, pass_rush_yards, rush_rec_yards, receptions, touchdowns, and accepted: pass_attempts. nba: points, rebounds, assists, threes_made, pts_rebs_asts, pts_rebs, pts_asts, rebs_asts, steals, blocks, and accepted: steals_blocks. nhl: shots_on_goal, goals, hockey_points, hockey_assists. ncaaf and mlb have no player prop categories. Categories use the /props category names (passing_yards, interceptions, points, threes_made; hockey: shots_on_goal, goals, hockey_points, hockey_assists). A BetRivers player_prop leg prices at the line BetRivers posts for that player and side in the game; another line is refused naming the lines that exist, and a side BetRivers does not post is refused. On NFL (passing_yards, rushing_yards, receiving_yards, receptions, passing_tds, pass_rush_yards, rush_rec_yards and touchdowns), NBA (points, rebounds, assists, threes_made, pts_rebs_asts, pts_rebs, pts_asts, rebs_asts, steals, blocks and steals_blocks) and NHL (goals, hockey_points and hockey_assists), an over leg at N - 0.5 that is not the posted line prices the N+ rung (over 19.5 is 20+ points; NFL receptions and touchdowns; NHL goals, hockey_points and hockey_assists: rungs only), with no under side. Game legs per sport: nfl, ncaaf, mlb, nba and nhl: moneyline, spread and total.\n\nBally Bet prices its own set of player props. The categories a player_prop leg can use on Bally Bet, per sport: nfl: rushing_yards, receiving_yards, interceptions, passing_tds, and accepted: passing_yards, pass_attempts, pass_rush_yards, rush_rec_yards, receptions, touchdowns. nba: points, assists, pts_rebs_asts, steals, blocks, steals_blocks, and accepted: rebounds, threes_made, pts_rebs, pts_asts, rebs_asts. nhl: shots_on_goal, goals, and accepted: hockey_points, hockey_assists. ncaaf and mlb have no player prop categories. Categories use the /props category names (passing_yards, interceptions, points, threes_made; hockey: shots_on_goal, goals, hockey_points, hockey_assists). A Bally Bet player_prop leg prices at the line Bally Bet posts for that player and side in the game; another line is refused naming the lines that exist, and a side Bally Bet does not post is refused. On NFL (passing_yards, rushing_yards, receiving_yards, receptions, passing_tds, pass_rush_yards, rush_rec_yards and touchdowns), NBA (points, rebounds, assists, threes_made, pts_rebs_asts, pts_rebs, pts_asts, rebs_asts, steals, blocks and steals_blocks) and NHL (goals, hockey_points and hockey_assists), an over leg at N - 0.5 that is not the posted line prices the N+ rung (over 19.5 is 20+ points; NFL receptions and touchdowns; NHL goals, hockey_points and hockey_assists: rungs only), with no under side. Game legs per sport: nfl, ncaaf, mlb, nba and nhl: moneyline, spread and total.\n\nBetMGM prices are BetMGM's own same game parlay price for exactly the legs sent, quoted from BetMGM New Jersey; a slip in another state can show a different price, and prices move, so compare only with a slip taken at the time in meta.pricedAt. BetMGM prices NFL, NBA and NHL, pregame games only. eventId is BetMGM's fixture id from /sgp/events?book=betmgm. Game legs price at the main line only (the spread and total BetMGM lists closest to balanced, the rule /odds uses; when two rungs are equally close, a leg at either rung's line prices, where /odds shows the first listed): an alternate spread or total is refused with the main line. On NFL and NBA, BetMGM's price response repeats every leg's line, status and single price, so a line it has moved since you resolved it is a 422 line-mismatch (re-resolve and resend). NHL is priced through BetMGM's other bet builder: each leg is sent as the option that builder lists for the game, and its price response is one price that names no leg and carries no single, so on NHL legs[].single is null and every leg is in meta.lineUnverifiedLegs; NHL player props are N-or-more rungs (side over at N - 0.5), with no under side. On NHL, a combination the builder will not price (Over with Under of one total) is a 422 bet-failure with failureCodes ZERO_PROBABILITY, or REDUNDANT_LEG when it names the leg it would drop. On NFL and NBA, both sides of one total are a 422 bet-failure with failureCodes ZERO_PROBABILITY; a moneyline with the same team's spread is a 422 bet-failure with failureCodes REDUNDANT_LEG (BetMGM would price the other leg alone, and the builder never serves that partial price); a leg BetMGM's price engine reports no trading data for is a 422 leg-failure with failureCodes NO_TRADING_DATA.\n\nBetMGM prices its own set of player props. The categories a player_prop leg can use on BetMGM, per sport: nfl: rushing_yards, receiving_yards, receptions, rush_attempts, rush_rec_yards, and accepted: passing_yards, passing_tds, pass_completions, longest_reception, pass_rush_yards. nba: points, and accepted: rebounds, assists, threes_made. nhl: accepted: hockey_points, hockey_assists, shots_on_goal, goals. Categories use the /props category names (passing_yards, interceptions, points, threes_made; hockey: shots_on_goal, goals, hockey_points, hockey_assists). A BetMGM player_prop leg prices at the line BetMGM posts for that player and side in the game; another line is refused naming the lines that exist, and a side BetMGM does not post is refused. On NFL (passing_yards, rushing_yards, receiving_yards, passing_tds, pass_completions, rush_attempts, pass_rush_yards and rush_rec_yards) and NHL (hockey_points, hockey_assists, shots_on_goal and goals), an over leg at N - 0.5 that is not the posted line prices the N+ rung (over 19.5 is 20+ points; NHL hockey_points, hockey_assists, shots_on_goal and goals: rungs only), with no under side. On NBA, yes-only and N-or-more markets are not offered. Game legs per sport: nfl, nba and nhl: moneyline, spread and total.\n\nCaesars prices are Caesars' own same game parlay price for exactly the legs sent, quoted from Caesars Colorado (other states can differ; compare with a slip taken at meta.pricedAt). NFL, NCAAF, NBA and NHL, pregame only; eventId is Caesars' event id (a UUID) from /sgp/events?book=caesars. Game legs price at the line /odds shows for Caesars; another point is refused naming it. Caesars' answer repeats every leg's line: a moved line is a 422 line-mismatch. A leg Caesars will not combine is a 422 leg-failure with failureCodes LEG_EXCLUDED, never a partial price.\n\nCaesars prices its own set of player props. The categories a player_prop leg can use on Caesars, per sport: nba: points, and accepted: rebounds, assists, threes_made, pts_rebs_asts, pts_rebs, pts_asts, rebs_asts. nhl: shots_on_goal, and accepted: hockey_points, hockey_assists. nfl: receptions, and accepted: passing_yards, rushing_yards, receiving_yards, passing_tds, pass_completions, pass_attempts, rush_attempts, interceptions, pass_rush_yards, longest_reception, longest_rush, longest_completion, field_goals_made, extra_points_made, kicking_points. ncaaf: accepted: passing_yards, rushing_yards, receiving_yards, receptions, passing_tds. Categories use the /props category names (passing_yards, interceptions, points, threes_made; hockey: shots_on_goal, goals, hockey_points, hockey_assists). A Caesars player_prop leg prices at the line Caesars posts for that player and side in the game; another line is refused naming the lines that exist, and a side Caesars does not post is refused. Yes-only and N-or-more markets are not offered as player_prop legs. Game legs per sport: nba, nhl, nfl and ncaaf: moneyline, spread and total.\n\nOn FanDuel, NBA and WNBA player_prop legs price the player's full-game over/under line. Quarter and alternate lines are not used, so a line that exists only as a quarter or alternate line is refused with the full-game lines that do exist.\n\nA refused player_prop leg names the category you sent and, for a betting-name alias, the props category it stands for. The aliases: anytime_touchdown, anytime-touchdown, anytime_td, anytime-td, atd and touchdown_scorer for touchdowns; first_td and first-td for first_touchdown_scorer.\n\nBatter props on FanDuel are yes/no N-or-more markets, exposed as the over side of N-0.5 (over 0.5 = 1+). They have no under side.\n\nNFL touchdowns and first_touchdown_scorer are yes/no touchdown-scorer markets on FanDuel, exposed the same way: touchdowns over 0.5 is the anytime touchdown scorer, over 1.5 is 2 or more, over 2.5 is 3 or more; first_touchdown_scorer takes over 0.5. They have no under side. NFL passing_yards, rushing_yards, receiving_yards, receptions and passing_tds legs price FanDuel's main line for that player, and on the over side FanDuel's alternate N-or-more lines: over N - 0.5 is N+ (receiving_yards over 59.5 is 60+ yards), with no under side. A line FanDuel lists on neither is refused with the lines that exist.\n\nAnytime touchdown is priced on FanDuel as touchdowns over 0.5, and on BetRivers as touchdowns over 0.5 (its Touchdown Scorer market; over 1.5 and 2.5 are 2+ and 3+); Bally Bet accepts it the same way, not yet verified on a priced parlay. Hard Rock accepts touchdowns over 0.5 as its anytime touchdown market, not yet verified on a priced parlay. DraftKings does not price it yet: a touchdowns or first_touchdown_scorer leg sent to DraftKings is refused with a 422 before pricing, like every yes-only market except NHL goals (the anytime goal scorer) and, before the game starts, the NBA, NFL, NHL and MLB N-or-more rungs of a listed over/under category.\n\nBuilds can be limited per API key per minute, separately from your plan rate limit. Over that limit the call returns 429 { error, code: \"SGP_RATE_LIMIT\", limit, resetAt } with a Retry-After header, and the refused build does not count against your plan quota. A malformed body, an unsupported or disabled book, and a request refused by your plan rate limit or concurrent request limit do not count toward the per-minute build limit. Every other build does, including one refused afterwards: an invalid eventId (400), a game not found (404), an unresolvable leg (422), a refused parlay (422 with a reasonCode), no price (503 with reasonCode no-price) or SGP_BUSY (503).\n\nA book outside supportedBooks is a 400 with code SGP_BOOK_UNSUPPORTED and supportedBooks, the books the builder prices. A supported book that does not price the requested sport is a 400 with code SGP_BOOK_SPORT_UNSUPPORTED and sports, the sports it does price.\n\n503 means retry later: code SGP_BUSY when pricing capacity is reached (Retry-After: 2), SGP_BOOK_DISABLED when pricing for the requested book is paused (Retry-After: 60; a book whose pricing misbehaves may be paused this way, and a new book may be enabled for selected keys before general availability), and SGP_RATE_LIMIT_UNAVAILABLE when the build limit could not be checked. A 503 with reasonCode no-price (code no-price, Retry-After: 2) means the book produced no usable answer, to the price request or to the read of the game's markets before it: retry later. A 503 without a code is a temporary outage on our side (for example pricing, the rate limit system or subscription verification): back off and retry. The rate limit case carries limit: \"system\".\n\nA build that reached pricing and returned no price is a 422 or a 503 with the same body; the status says whether to resend. 422 means the book judged the slip and refused it, or its answer did not confirm your legs as sent: the request was valid but cannot be priced as specified, so do not resend the same body unchanged. Its reasonCode is one of duplicate-selection, resp-code, leg-failure, bet-failure, bet-failure-shape, no-sgm-combination, ambiguous-combination, combined-odds-missing, single-missing, single-duplicate, single-odds-missing, runner-odds-missing, runner-odds-duplicate, runner-odds-inconsistent, not-placeable, line-not-echoed, line-mismatch, line-unexpected, line-unverifiable. 503 with reasonCode no-price (and Retry-After: 2) means no usable answer came back at all: the price request failed, timed out or was answered with something other than a price. Retry later. code repeats reasonCode on both (the SDKs expose it as the error's code), so branch on reasonCode first: no-price to retry, unresolved to fix the legs, anything else to change the slip. 502 is not used by this endpoint.\n\nOn a refused 422, reasonCode is line-mismatch when the book priced a leg at a different line than requested (re-resolve and resend), bet-failure or leg-failure when the book rejected the parlay or dropped a leg from it (the book's own codes are in failureCodes: FanDuel for example SELECTION_NOT_FOUND, DraftKings INCOMPATIBLE_SELECTIONS or REDUNDANT_SELECTION_REMOVED, Hard Rock INVALID_SELECTION, BetRivers and Bally Bet COMBINATION_NOT_SUPPORTED or INVALID_OUTCOMES, BetMGM ZERO_PROBABILITY, REDUNDANT_LEG or NO_TRADING_DATA), not-placeable when the book is not accepting bets on these legs (for example a suspended market), or another acceptance code when the book's response did not confirm exactly these legs. For line-mismatch and the other line-* codes, legIndex is the leg in your request and lineEchoed is the line the book priced, exactly as it sent it (null when it sent none). message is human-readable prose; match on reasonCode, legIndex, lineEchoed and failureCodes, not on message.",
         "operationId": "buildSgp",
         "parameters": [
           {
@@ -24505,7 +26040,7 @@
     },
     "/api/v2/{book}/{sport}": {
       "get": {
-        "description": "Returns a sportsbook's native markets for a sport exactly as the source publishes them: no mapping, no team normalization, no merging. Each entry in data is one raw market blob keyed by the source's own market id.\n\nmarketIds narrows data to the listed market ids and prefixes (main,props-* or props-9524; case does not matter). Only those entries are returned, dated in meta.ageSeconds and hashed into the ETag, so a caller of one family keeps its 304s while another family moves. meta.marketIds echoes the filter and meta.marketsFilteredOut counts the entries left out. When the stored board exists but nothing matches, data is empty with meta.cached true and the status and age of the board's primary entries (those outside a family with its own freshness threshold, such as DraftKings game-* and props-*), so it is not mistaken for an outage; if none of those is left (for example only DraftKings game-* and props-* are stored), meta.status is no-data. An entry that is neither an id (letters, digits, - or _) nor a prefix ending in * is a 400. bet365, hardrock, mybookie, stake, thunderpick, underdog and underdogpredict ignore marketIds and always return their whole board.\n\nDraftKings nba, nfl, nhl, mlb, ncaab and ncaaf hold main (the league page: game lines), live (the live feed snapshot, when it fits) and one props-<subcategoryId> entry per player-prop subcategory; nba, nfl and ncaaf also hold one game-<subcategoryId> entry per game-market subcategory: 1st half, 1st quarter, team totals, for football alternate spread and alternate total, and for the NBA the game leaders (game-16471 Most Points, game-16472 Most Rebounds, game-16473 Most Assists, game-16474 Most Threes, game-16475 Most Points + Rebounds + Assists: one market per game whose selections are the players, as DraftKings prices them). game-* entries are in the default response, refresh about every 30 seconds, are REST only and are judged against their own 90 second threshold. A default request's meta.status is judged by main and live: a game-* entry kept through a failed refresh does not turn it stale (meta.marketAges shows its age), and when main and live are both gone it reads stale. A marketIds request that includes game-* is judged by those entries too. Each props-* entry is DraftKings' response for that subcategory as received (parsed and re-serialized, not mapped), with its events, markets and selections. props-* entries refresh about every 3 to 5 minutes and are REST only (no draftkings-v2-update message). They are left out unless marketIds asks for them; meta.defaultExcluded then gives their count and the marketIds value that includes them. They are judged fresh against their own 480 second threshold, so they do not turn meta.status stale; meta.marketAges gives each returned entry's age in seconds. When one subcategory's request fails, its previous entry is kept for a cycle; if it reaches its 10 minute lifetime first, a request that includes it reads meta.status partial until the entry is cleared, at the latest on the next cycle.\n\nFanDuel nba, nhl, nfl and ncaaf also hold extra-<eventId>-<tab> entries: event-page tabs stored only for the games that list them, such as the in-play Live SGP and Featured tabs, player threes, combos and defense (NBA), and points and assists, game props and live player props (NHL). They have the same shape as the {eventId}-<tab> entries. They are left out unless marketIds asks for them (extra-* or *); meta.defaultExcluded then gives their count. They are REST only: fanduel-v2-update does not carry them. A tab appears once its game lists it and it carries a market none of the game's {eventId}-<tab> entries carries (within about one refresh), and disappears when FanDuel takes it down or it no longer adds one. The {eventId}-<tab> entries are unchanged.\n\nmeta.status is ok, stale, partial or no-data. It flips to stale once ageSeconds passes the book's own freshness threshold, which is set to that book's refresh cadence. Entries in a family with its own threshold (DraftKings game-* and props-*) are judged against that threshold instead, and only when the request asked for them.\n\nSend If-None-Match with the ETag response header, quoted exactly as received (a leading W/ is fine), to receive 304 when nothing changed. The body etag is the same value without quotes, so a bare etag never matches. A 304 on /api/v2 does not count toward your monthly quota; it still counts toward your per-minute limit and appears in your usage log. A key that has used up its monthly quota gets 429 even when the request would have been a 304.\n\nmeta.cached is false only when there is no stored board to serve (no-data, and partial-miss on the books that report it). It is not a freshness signal: read meta.ageSeconds and meta.status for that.\n\nFor a multi-league sport without league, most books return 400 with a hint to the /leagues index. Books flagged mergeWhenUnspecified instead return a merged board with league null, a leagues index attributing every market to its competition, and meta.merged true; if the merge had to truncate, meta.status is partial, meta.truncated says what was omitted, and meta.omittedIds lists the first 100 omitted market ids, to fetch with marketIds (50 per request) or by passing league.\n\nA few books key data by event rather than by market, so one entry holds a whole game. Each book's sport set, single-league sports and league rules are in the v2Books entries of this manifest.\n\nThe SDKs expose one method per book: get<Book>V2 in TypeScript and get_<book>_v2 in Python.\n\nThe stake board is the exception to the meta shape above: it serves meta { source, cached, status, timestamp, ageSeconds, hash, now } on every response, with data as an array of fixtures. On no-data and partial-miss, timestamp, ageSeconds and hash are null because there is no board to date, and now is the response clock; never read freshness from a null timestamp.\n\nOn stake ice-hockey and basketball, a fixture also carries swish when Stake prices player props for it: Stake's player props (ice hockey: shots on goal, goals, assists, points, hits, plus minus, power play points, blocked shots, and goalie saves once Stake prices them; NBA: points, rebounds, assists, points+assists+rebounds, threes made, double-double, triple-double and first scorer) as { id, status, startTime, players: [{ id, name, position, markets: [{ id, stat: { name }, lines: [{ id, name, line, over, under, balanced, suspended }] }] }] }, over and under in decimal odds. A market lists every line Stake offers: balanced true marks Stake's main line and the others are its alternate lines. Markets with no line are left out, and a game in progress has no swish block because Stake pulls player props once it starts.\n\npropbuilder (Prop Builder) holds one entry per game and market family, family first: game-<gameId> (the game record with home, away, startTime and entries, the ids stored for that game), gfm-<gameId>-<statistic>-<hash> (one game-market group), ou-<gameId>-<statistic>-<hash> (Over/Under lines for one statistic), ss-<gameId>-<statistic>-<hash> (an N+ milestone ladder), ppd-<gameId> (Player Doubles) and h2h-<gameId> (player vs player). marketIds=ou-* returns every Over/Under entry, and game-<gameId>,ou-<gameId>-*,ss-<gameId>-*,gfm-<gameId>-*,ppd-<gameId>,h2h-<gameId> returns one game. gameId is the board's own game id, not the eventId of the /api/v1 endpoints. Odds are decimal, and a market's oddsOverride replaces odds when it is greater than 1. Games are listed until they start, and a market the board suspends or withdraws leaves its entry, as on the board itself. The board sells the game markets (gfm) as parlay legs only, and a leg's price is not the price of a parlay. Several sportsbooks embed this board, and its prices were identical on every site we compared. propbuilder-v2-update pushes changed entries within seconds: load this board on every connect, then apply the messages.\n\nbovada holds one entry per event, keyed by Bovada's own event id: the whole Bovada event as Bovada publishes it, with its markets. bovada-v2-update pushes the entries that changed, in batches each second, each in full under the same marketId, plus removedIds for events that left the board: load this board on every connect, then replace entries as messages arrive and delete the removed ones. When the board stops refreshing, its events age out of this response with no removal message: reload the board when meta.status reads stale.\n\nfanatics (Fanatics Sportsbook, not the prediction market) holds one entry per game, keyed by Fanatics' event id: { id, name, startTime, live (true while Fanatics offers in-game betting on it), homeTeam, awayTeam, markets }, teams as { name, abbreviation, nickname }, with every market Fanatics prices for it (moneyline, the full spread and total ladders, team totals, halves and quarters, player milestone props). Each market is { name, bets }, and each bet { id, marketId, name, side, line: { label, value }, status, american, decimal } in Fanatics' own ids: id is the selection id and marketId the market id, so one market of a ladder can hold several Fanatics market ids; side is HOME, AWAY, DRAW, YES or NO where the market has sides; line.label is the line as shown (+3.5, 48, 10+) and line.value its number without the sign (3.5; on correct-score markets read label). Moneyline is two-way in US sports and three-way (with a DRAW side) in soccer; Moneyline 3-Way is the regulation three-way for nba, nhl and ncaaf; Half Time Result is two-way in nfl and ncaaf and three-way in soccer. Only priced selections are listed. A game appears once Fanatics prices it, and while Fanatics prices nothing on it (a suspension) it stays listed with markets [] for up to 30 minutes. Prices are read about every 10 seconds; meta.ageSeconds is the time since the read that last confirmed the game, because the feed carries no change timestamp. nba, nfl, nhl, mlb, ncaaf and ncaab are single-league; soccer is keyed by competition (mls) and merges without league. Changes are pushed on the fanatics-v2-update WebSocket event, in batches each second, each entry a whole game.\n\npick6 (DraftKings Pick6) is a pick'em board, not a sportsbook: there are no odds, only More/Less picks on players' stat lines, each side with a multiplier. Entries are Pick6's own responses, verbatim: pickgroups is the sport's pick-group list (pickGroups with each pickGroupId, its start times and the games in gameSet.competitionIds, plus competitions), and cards-{pickGroupId}-{pickCategoryId} is one category's board (Points, Rebounds, Kills, ...). In a cards entry, pickCardByPickableId holds one card per player: entities names the player (dkId, looked up in entityInfoByDkId) and the games (compIds, in competitionById), and activePickableMarkets lists the lines, each with its stat (pickSixMarketId, named in pickSixMarketById), targetValue (the line), isPaused, isLive and activeSelections: statLinePropositionId 1 is More and 2 is Less (names in pickSixMarketById[].propositionNameById), each with its standingsMultiplier. Most lines offer More only: activeSelections lists the sides a line offers. promoPickTypeId is 1 on every line read so far; the other ids are the promotions named in promotionalPickConfigurationsByPromotionTypeId (Gimme Pick, Stat Slice, Power Up). Every sport is single-league; marketIds=cards-* returns every category without the pick-group list, and cards-{pickGroupId}-* one pick group. The board is read about every 60 seconds; meta.ageSeconds is the age of the oldest entry returned, counted from the read that returned it, and meta.status reads stale after 240 seconds. A sport leaves the list when Pick6 offers no picks in it. REST only.\n\nunderdogpredict (Underdog Predict) is Underdog's prediction-markets board, not its pick'em board (that is underdog): event contracts with a price on each side. The response has the same shape as underdog: count is the number of lines, and data holds over_under_lines (one per contract line; options[] are its sides, each priced in odds.prediction as american, decimal and probability), games, solo_games, appearances and players, every object as Underdog sends it, plus providers, which names the venue a line's provider_id points to (nadex, shown as Crypto.com, on every line when the book was added in November 2026). Lines are game contracts (moneyline, 3-way moneyline, spread, total, quarter and half lines, both teams to score) and season futures. meta is { source, cached, status, timestamp, ageSeconds, hash, now }, and status turns stale after 30 s. REST only.\n\nfanaticsmarkets holds one entry per event (the event as Fanatics Markets publishes it, each outcome with its Nadex symbol and probability) and, for every event and market group with a live order book, a books-<eventId>-<group> entry (group: moneyline, spread, over_and_under and so on). books entries are left out unless marketIds asks for them (books-* for all, or marketIds=*). A books entry is { eventId, group, books: { <symbol>: { yes: { bids, asks }, no: { bids, asks }, asOf, live } } }, prices 0 to 1 and sizes in contracts. It is rewritten the moment a book moves on Fanatics Markets; when its group has no book left or the event leaves the board, it is deleted. Over WebSocket the books come on their own event, fanaticsmarkets-books-v2-update, only when you subscribe with books: true next to your fanaticsmarkets sports (v2: { fanaticsmarkets: { nfl: '*', books: true } }); fanaticsmarkets-v2-update keeps carrying the events alone. Each message arrives within about a second of the move and carries books entries (kind books), either whole (replace the entry) or with patch true, carrying only the books that changed (merge them by symbol; null means that book is gone); a deleted entry arrives in removedIds, and about once a minute a group carries ids, the full list of that league's books entries (drop any other entry of that league; other leagues are not affected). To sync: subscribe, hold the messages, load the books entries over REST (?marketIds=books-* with league), then apply what you held. For every message, keep per symbol the book with the later asOf (on a tie, take the message); a null removes the symbol. On a patch for an entry you do not hold, and after every reconnect, load it again over REST. Every entry is also sent whole about every 10 minutes, and once more shortly after a restart on our side. asOf is the time that book last CHANGED on Fanatics Markets, not when we read it: a quiet book keeps an old asOf while still current. live true means the book is held on our open subscription; live false means it is the last state we hold and is not confirmed: our subscription dropped or is reconnecting, or an update arrived for it that we could not apply (it turns true again with the next full book). meta.marketAges gives each entry's age: for a books entry, the seconds since we last confirmed it (at most about 30 while every book in it is live; it keeps growing while one is not); for an event, the seconds since its last refresh (a few minutes). The books response is stale once any books entry is 90 seconds old. The orderbook inside an event entry is a copy taken at the event's refresh, with live as of that refresh (false while our subscription is down, or after an update for it that we could not apply: it is then the last book we hold); read the books entries for live depth.",
+        "description": "Returns a sportsbook's native markets for a sport exactly as the source publishes them: no mapping, no team normalization, no merging. Each entry in data is one raw market blob keyed by the source's own market id.\n\nmarketIds narrows data to the listed market ids and prefixes (main,props-* or props-9524; case does not matter). Only those entries are returned, dated in meta.ageSeconds and hashed into the ETag, so a caller of one family keeps its 304s while another family moves. meta.marketIds echoes the filter and meta.marketsFilteredOut counts the entries left out. When the stored board exists but nothing matches, data is empty with meta.cached true and the status and age of the board's primary entries (those outside a family with its own freshness threshold, such as DraftKings game-* and props-*), so it is not mistaken for an outage; if none of those is left (for example only DraftKings game-* and props-* are stored), meta.status is no-data. An entry that is neither an id (letters, digits, - or _) nor a prefix ending in * is a 400. hardrock, mybookie, stake, thunderpick, underdog and underdogpredict ignore marketIds and always return their whole board. bet365 and bet365us honour it since 2026-11-25 with a smaller contract: exact ids, prefixes ending in *, or * for everything; an entry that matches nothing is ignored rather than a 400, and the response carries no meta.marketIds echo. Without marketIds, bet365 soccer leaves its per-game Bet Builder entries (betbuilder-<fixtureId>: the game's per-player markets) out and reports how many in meta.defaultExcluded; ask for them with marketIds=betbuilder-* (REST only, never on the WebSocket). mybookie also reports meta.discoveryAt (ISO) and meta.discoveryAgeSeconds, when its game list was last refreshed from MyBookie; both are absent on a no-data or partial-miss response and on a board written before 2026-11-23, and both are null when the list has never been refreshed. A list older than 45 minutes reads meta.status stale even while prices keep arriving for the games on it, because a new slate is missing from it. Since 2026-11-24 mybookie also reports meta.pricesAt (ISO) and meta.pricesAgeSeconds, the newest moment any price on the board was pushed by MyBookie or confirmed from its site over the games still to start, null when none of them holds a price, and absent (like discoveryAt) on a no-data or partial-miss response, on a board written before 2026-11-24, and once no listed game is still to start; prices older than 45 minutes read meta.status stale too. The main lines (moneyline, spread, total) are refreshed from MyBookie's site about every 10 minutes when its push feed is quiet: a market whose price the site changed carries source \"page\" (one the site merely agreed with is left as pushed), and when the push feed carried one side of it, the other side comes from the site as a row with null opid and Spanish/Portuguese names; one the push feed never described carries source \"page-built\" with no fav, ghl or ghs and null opid and Spanish/Portuguese names on every row; a main line the push feed never described and the site no longer shows is dropped. Since 2026-11-28 a game whose board looks stale (a main the push feed never carried, or two rungs of one ladder priced in an order a book cannot offer) has its whole ladder re-read from MyBookie's site, a few games every cycle: a market the site re-priced carries source \"ladder\", a full-game alternate spread or total the push feed never described carries source \"ladder-built\" (same nulls as \"page-built\"), and a full-game spread or total the site no longer offers is served closed (gma false, every row odd null and os false, source \"ladder\") rather than at its last price. A player market whose game's page has been read carries playerName, statisticTitle and marketName (\"Baker Mayfield\", \"Passing yards (incl. overtime)\"), taken from the section the page lists it under by its exact market id; a market the page does not name stays without them (NFL and NCAAF player over/unders are read for this, a few games every 5 minutes, so on a busy slate a name can follow the market by an hour or more, and after a restart on our side names are read again the same way). mybookie soccer covers the major leagues only (Premier League, La Liga, Serie A, Bundesliga, Ligue 1, MLS, Liga MX, Champions League, Europa League; each game's leagueId says which), and its three-way moneyline is never refreshed from the site.\n\nDraftKings nba, nfl, nhl, mlb, ncaab and ncaaf hold main (the league page: game lines), live (the live feed snapshot, when it fits) and one props-<subcategoryId> entry per player-prop subcategory; nba, nfl and ncaaf also hold one game-<subcategoryId> entry per game-market subcategory: 1st half, 1st quarter, team totals, for football alternate spread and alternate total, for the NFL game-9319 (Total Touchdowns, Total Touchdowns - Exact and the touchdown yardage markets) and game-17056 (Total Field Goals Made, and per half), for college football game-9319, and for the NBA the game leaders (game-16471 Most Points, game-16472 Most Rebounds, game-16473 Most Assists, game-16474 Most Threes, game-16475 Most Points + Rebounds + Assists) and the first scorers (game-16305 1st Points Scorer, the first basket; game-16324 1st Scorer Type, each player by 2-point, 3-point or free throw; game-14280 each team's First Field Goal Scorer): one market per game (per team for 14280) whose selections are the players, as DraftKings prices them. The NBA props-* entries include the 1st quarter player milestones (props-16551 points, props-16552 assists, props-16553 rebounds). game-* entries are in the default response, refresh about every 30 seconds, are REST only and are judged against their own 90 second threshold. A default request's meta.status is judged by main and live: a game-* entry kept through a failed refresh does not turn it stale (meta.marketAges shows its age), and when main and live are both gone it reads stale. A marketIds request that includes game-* is judged by those entries too. Each props-* entry is DraftKings' response for that subcategory as received (parsed and re-serialized, not mapped), with its events, markets and selections. props-* entries refresh about every 3 to 5 minutes and are REST only (no draftkings-v2-update message). They are left out unless marketIds asks for them; meta.defaultExcluded then gives their count and the marketIds value that includes them. They are judged fresh against their own 480 second threshold, so they do not turn meta.status stale; meta.marketAges gives each returned entry's age in seconds. When one subcategory's request fails, its previous entry is kept for a cycle; if it reaches its 10 minute lifetime first, a request that includes it reads meta.status partial until the entry is cleared, at the latest on the next cycle. DraftKings soccer holds one entry per subcategory of the league: the subcategories this board has always carried (game lines, halves, cards, corners, specials) under their DraftKings subcategoryId, and every other tab of the league page (both teams to score, draw no bet, team totals, goalscorers, shots, correct score and the rest) as tab-<subcategoryId>. The tab-* entries are left out of a default response like props-* (meta.defaultExcluded says so): ask with marketIds=tab-* or marketIds=*. They refresh about every 10 minutes and are judged against their own 900 second threshold.\n\nFanDuel nba, nhl, nfl and ncaaf also hold extra-<eventId>-<tab> entries: event-page tabs stored only for the games that list them, such as the in-play Live SGP and Featured tabs, player threes, combos and defense (NBA), points and assists, game props and live player props (NHL), quarter props, player yards by quarter (NFL), and in-play TD scorer props (NCAAF). They have the same shape as the {eventId}-<tab> entries. They are left out unless marketIds asks for them (extra-* or *); meta.defaultExcluded then gives their count. They are REST only: fanduel-v2-update does not carry them. A tab appears once its game lists it and it carries a market none of the game's {eventId}-<tab> entries carries (within about one refresh), and disappears when FanDuel takes it down or it no longer adds one. The {eventId}-<tab> entries are unchanged.\n\nmeta.status is ok, stale, partial or no-data. It flips to stale once ageSeconds passes the book's own freshness threshold, which is set to that book's refresh cadence. Entries in a family with its own threshold (DraftKings game-* and props-*) are judged against that threshold instead, and only when the request asked for them. A bet365 or bet365us board other than soccer reads stale when its game lines bucket (mainlines on nba, game-lines elsewhere) is gone while a bucket other than the in-play live-* ones holds a price and a game the game lines last listed has not started; ageSeconds still dates what shipped.\n\nSend If-None-Match with the ETag response header, quoted exactly as received (a leading W/ is fine), to receive 304 when nothing changed. The body etag is the same value without quotes, so a bare etag never matches. A 304 on /api/v2 does not count toward your monthly quota; it still counts toward your per-minute limit and appears in your usage log. A key that has used up its monthly quota gets 429 even when the request would have been a 304.\n\nmeta.cached is false only when there is no stored board to serve (no-data, and partial-miss on the books that report it). It is not a freshness signal: read meta.ageSeconds and meta.status for that.\n\nFor a multi-league sport without league, most books return 400 with a hint to the /leagues index. Books flagged mergeWhenUnspecified instead return a merged board with league null, a leagues index attributing every market to its competition, and meta.merged true; if the merge had to truncate, meta.status is partial, meta.truncated says what was omitted, and meta.omittedIds lists the first 100 omitted market ids, to fetch with marketIds (50 per request) or by passing league.\n\nA few books key data by event rather than by market, so one entry holds a whole game. Each book's sport set, single-league sports and league rules are in the v2Books entries of this manifest.\n\nThe SDKs expose one method per book: get<Book>V2 in TypeScript and get_<book>_v2 in Python.\n\nThe stake board is the exception to the meta shape above: it serves meta { source, cached, status, timestamp, ageSeconds, hash, now } on every response, with data as an array of fixtures. On no-data and partial-miss, timestamp, ageSeconds and hash are null because there is no board to date, and now is the response clock; never read freshness from a null timestamp.\n\nOn stake ice-hockey and basketball, a fixture also carries swish when Stake prices player props for it: Stake's player props (ice hockey: shots on goal, goals, assists, points, hits, plus minus, power play points, blocked shots, and goalie saves once Stake prices them; NBA: points, rebounds, assists, points+assists+rebounds, threes made, double-double, triple-double and first scorer) as { id, status, startTime, players: [{ id, name, position, markets: [{ id, stat: { name }, lines: [{ id, name, line, over, under, balanced, suspended }] }] }] }, over and under in decimal odds. A market lists every line Stake offers: balanced true marks Stake's main line and the others are its alternate lines. Markets with no line are left out, and a game in progress has no swish block because Stake pulls player props once it starts.\n\npropbuilder (Prop Builder) holds one entry per game and market family, family first: game-<gameId> (the game record with home, away, startTime and entries, the ids stored for that game), gfm-<gameId>-<statistic>-<hash> (one game-market group), ou-<gameId>-<statistic>-<hash> (Over/Under lines for one statistic), ss-<gameId>-<statistic>-<hash> (an N+ milestone ladder), ppd-<gameId> (Player Doubles) and h2h-<gameId> (player vs player). marketIds=ou-* returns every Over/Under entry, and game-<gameId>,ou-<gameId>-*,ss-<gameId>-*,gfm-<gameId>-*,ppd-<gameId>,h2h-<gameId> returns one game. gameId is the board's own game id, not the eventId of the /api/v1 endpoints. Odds are decimal, and a market's oddsOverride replaces odds when it is greater than 1. Games are listed until they start, and a market the board suspends or withdraws leaves its entry, as on the board itself. The board sells the game markets (gfm) as parlay legs only, and a leg's price is not the price of a parlay. Several sportsbooks embed this board, and its prices were identical on every site we compared. propbuilder-v2-update pushes changed entries within seconds: load this board on every connect, then apply the messages.\n\nbovada holds one entry per event, keyed by Bovada's own event id: the whole Bovada event as Bovada publishes it, with its markets. bovada-v2-update pushes the entries that changed, in batches each second, each in full under the same marketId, plus removedIds for events that left the board: load this board on every connect, then replace entries as messages arrive and delete the removed ones. When the board stops refreshing, its events age out of this response with no removal message: reload the board when meta.status reads stale.\n\nfanatics (Fanatics Sportsbook, not the prediction market) holds one entry per game, keyed by Fanatics' event id: { id, name, startTime, live (true while Fanatics offers in-game betting on it), homeTeam, awayTeam, markets }, teams as { name, abbreviation, nickname }, with every market Fanatics prices for it (moneyline, the full spread and total ladders, team totals, halves and quarters, player milestone props). Each market is { name, bets }, and each bet { id, marketId, name, side, line: { label, value }, status, american, decimal } in Fanatics' own ids: id is the selection id and marketId the market id, so one market of a ladder can hold several Fanatics market ids; side is HOME, AWAY, DRAW, YES or NO where the market has sides; line.label is the line as shown (+3.5, 48, 10+) and line.value its number without the sign (3.5; on correct-score markets read label). Moneyline is two-way in US sports and three-way (with a DRAW side) in soccer; Moneyline 3-Way is the regulation three-way for nba, nhl and ncaaf; Half Time Result is two-way in nfl and ncaaf and three-way in soccer. Only priced selections are listed. A game appears once Fanatics prices it, and while Fanatics prices nothing on it (a suspension) it stays listed with markets [] for up to 30 minutes. Prices are read about every 10 seconds; meta.ageSeconds is the time since the read that last confirmed the game, because the feed carries no change timestamp. nba, nfl, nhl, mlb, ncaaf and ncaab are single-league; soccer is keyed by competition (mls) and merges without league. Changes are pushed on the fanatics-v2-update WebSocket event, in batches each second, each entry a whole game.\n\npick6 (DraftKings Pick6) is a pick'em board, not a sportsbook: there are no odds, only More/Less picks on players' stat lines, each side with a multiplier. Entries are Pick6's own responses, verbatim: pickgroups is the sport's pick-group list (pickGroups with each pickGroupId, its start times and the games in gameSet.competitionIds, plus competitions), and cards-{pickGroupId}-{pickCategoryId} is one category's board (Points, Rebounds, Kills, ...). In a cards entry, pickCardByPickableId holds one card per player: entities names the player (dkId, looked up in entityInfoByDkId) and the games (compIds, in competitionById), and activePickableMarkets lists the lines, each with its stat (pickSixMarketId, named in pickSixMarketById), targetValue (the line), isPaused, isLive and activeSelections: statLinePropositionId 1 is More and 2 is Less (names in pickSixMarketById[].propositionNameById), each with its standingsMultiplier. Most lines offer More only: activeSelections lists the sides a line offers. promoPickTypeId is 1 on every line read so far; the other ids are the promotions named in promotionalPickConfigurationsByPromotionTypeId (Gimme Pick, Stat Slice, Power Up). Every sport is single-league; marketIds=cards-* returns every category without the pick-group list, and cards-{pickGroupId}-* one pick group. The board is read about every 60 seconds; meta.ageSeconds is the age of the oldest entry returned, counted from the read that returned it, and meta.status reads stale after 240 seconds. A sport leaves the list when Pick6 offers no picks in it. REST only.\n\nunderdogpredict (Underdog Predict) is Underdog's prediction-markets board, not its pick'em board (that is underdog): event contracts with a price on each side. The response has the same shape as underdog: count is the number of lines, and data holds over_under_lines (one per contract line; options[] are its sides, each priced in odds.prediction as american, decimal and probability), games, solo_games, appearances and players, every object as Underdog sends it, plus providers, which names the venue a line's provider_id points to (nadex, shown as Crypto.com, on every line when the book was added in November 2026). Lines are game contracts (moneyline, 3-way moneyline, spread, total, quarter and half lines, both teams to score) and season futures. meta is { source, cached, status, timestamp, ageSeconds, hash, now }, and status turns stale after 30 s. REST only.\n\nsxbet (SX Bet) is a peer-to-peer exchange: prices are implied probabilities, not odds. data holds two entries per SX event, keyed by SX's event id lower-cased: <id> is the catalog ({ eventId, sport, league: { key, name, sxLeagueId }, fixture, markets, liveScore }, markets being SX's own rows, each binary with outcomeOneName, outcomeTwoName, marketHash, type and, on spreads and totals, line and mainLine) and odds-<id> is { eventId, bestOdds, oddsAt }. An event has no odds-<id> entry until its first price is read, and a market with no row in bestOdds has not been priced yet. bestOdds maps a marketHash to SX's best price level on each side, outcomeOne and outcomeTwo, each { percentageOdds, size } or null when no order rests on that side. Both numbers are strings in the MAKER's frame: percentageOdds is the implied probability of the makers' own outcome x 1e20, size the makers' total stake at that price in USDC base units (6 decimals). To back outcome one, take the orders resting on outcomeTwo: your implied probability is 1 - outcomeTwo.percentageOdds / 1e20, decimal odds 1 divided by it, and you can stake up to size x (1e20 - percentageOdds) / percentageOdds base units against it (the reverse for outcome two). Example: outcomeTwo { percentageOdds: \"59000000000000000000\", size: \"5698520000\" } offers outcome one at 0.41, decimal 2.44, American +144, for up to 3,959.98 USDC. oddsAt is when we last applied a price change for the event (epoch ms, our clock): a quiet event keeps an old oddsAt while its prices are still current, so read freshness from meta.ageSeconds and meta.status. sxbet-v2-update pushes changed catalog and odds-<id> entries, each whole, plus removedIds.\n\nfanaticsmarkets holds one entry per event (the event as Fanatics Markets publishes it, each outcome with its Nadex symbol and probability) and, for every event and market group with a live order book, a books-<eventId>-<group> entry (group: moneyline, spread, over_and_under and so on). books entries are left out unless marketIds asks for them (books-* for all, or marketIds=*). A books entry is { eventId, group, books: { <symbol>: { yes: { bids, asks }, no: { bids, asks }, asOf, live } } }, prices 0 to 1 and sizes in contracts. It is rewritten the moment a book moves on Fanatics Markets; when its group has no book left or the event leaves the board, it is deleted. Over WebSocket the books come on their own event, fanaticsmarkets-books-v2-update, only when you subscribe with books: true next to your fanaticsmarkets sports (v2: { fanaticsmarkets: { nfl: '*', books: true } }); fanaticsmarkets-v2-update keeps carrying the events alone. Each message arrives within about a second of the move and carries books entries (kind books), either whole (replace the entry) or with patch true, carrying only the books that changed (merge them by symbol; null means that book is gone); a deleted entry arrives in removedIds, and about once a minute a group carries ids, the full list of that league's books entries (drop any other entry of that league; other leagues are not affected). To sync: subscribe, hold the messages, load the books entries over REST (?marketIds=books-* with league), then apply what you held. For every message, keep per symbol the book with the later asOf (on a tie, take the message); a null removes the symbol. On a patch for an entry you do not hold, and after every reconnect, load it again over REST. Every entry is also sent whole about every 10 minutes, and once more shortly after a restart on our side. asOf is the time that book last CHANGED on Fanatics Markets, not when we read it: a quiet book keeps an old asOf while still current. live true means the book is held on our open subscription; live false means it is the last state we hold and is not confirmed: our subscription dropped or is reconnecting, or an update arrived for it that we could not apply (it turns true again with the next full book). meta.marketAges gives each entry's age: for a books entry, the seconds since we last confirmed it (at most about 30 while every book in it is live; it keeps growing while one is not); for an event, the seconds since its last refresh (a few minutes). The books response is stale once any books entry is 90 seconds old. The orderbook inside an event entry is a copy taken at the event's refresh, with live as of that refresh (false while our subscription is down, or after an update for it that we could not apply: it is then the last book we hold); read the books entries for live depth.",
         "operationId": "getV2",
         "parameters": [
           {
@@ -24543,6 +26078,7 @@
                 "propbuilder",
                 "rebet",
                 "stake",
+                "sxbet",
                 "thescore",
                 "thunderpick",
                 "tippmixpro",
@@ -24634,6 +26170,7 @@
                 "polymarketus",
                 "propbuilder",
                 "rebet",
+                "sxbet",
                 "thescore",
                 "tippmixpro",
                 "versus"
@@ -24687,6 +26224,9 @@
       "name": "EV / value bets"
     },
     {
+      "name": "Getting started"
+    },
+    {
       "name": "Hard Rock Bet (v2)"
     },
     {
@@ -24718,6 +26258,9 @@
     },
     {
       "name": "Source API (v2)"
+    },
+    {
+      "name": "Sportsbooks and coverage"
     },
     {
       "name": "Stake (v2)"
@@ -25239,10 +26782,12 @@
       "sports": [
         "mlb",
         "nba",
+        "ncaab",
         "ncaaf",
         "nfl",
         "nhl",
-        "soccer"
+        "soccer",
+        "tennis"
       ],
       "wsEvent": "bet365-v2-update"
     },
@@ -25251,10 +26796,12 @@
       "sports": [
         "mlb",
         "nba",
+        "ncaab",
         "ncaaf",
         "nfl",
         "nhl",
-        "soccer"
+        "soccer",
+        "tennis"
       ],
       "wsEvent": "bet365us-v2-update"
     },
@@ -25263,6 +26810,7 @@
       "sports": [
         "mlb",
         "nba",
+        "ncaab",
         "ncaaf",
         "nfl",
         "nhl",
@@ -25536,6 +27084,7 @@
         "mlb",
         "mma",
         "nba",
+        "ncaab",
         "ncaaf",
         "nfl",
         "nhl",
@@ -25579,7 +27128,9 @@
         "ncaab",
         "ncaaf",
         "nfl",
-        "nhl"
+        "nhl",
+        "soccer",
+        "tennis"
       ],
       "wsEvent": "mybookie-v2-update"
     },
@@ -25670,6 +27221,7 @@
         "mlb",
         "mma",
         "nba",
+        "ncaab",
         "ncaaf",
         "nfl",
         "nhl",
@@ -25751,6 +27303,17 @@
         "tennis"
       ],
       "wsEvent": null
+    },
+    {
+      "book": "sxbet",
+      "sports": [
+        "nba",
+        "ncaab",
+        "ncaaf",
+        "nfl",
+        "soccer"
+      ],
+      "wsEvent": "sxbet-v2-update"
     },
     {
       "book": "thescore",

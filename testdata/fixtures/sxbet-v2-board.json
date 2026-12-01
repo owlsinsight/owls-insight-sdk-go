@@ -1,0 +1,128 @@
+{
+  "success": true,
+  "sport": "soccer",
+  "league": "english-premier-league-29",
+  "marketCount": 2,
+  "data": {
+    "l20985438": {
+      "eventId": "L20985438",
+      "sport": "soccer",
+      "league": {
+        "key": "english-premier-league-29",
+        "name": "English Premier League",
+        "sxLeagueId": 29
+      },
+      "fixture": {
+        "leagueId": 29,
+        "leagueLabel": "English Premier League",
+        "sportId": 5,
+        "eventId": "L20985438",
+        "provider": "LSPORT",
+        "status": 1,
+        "participantOneId": "4",
+        "participantOneName": "Chelsea",
+        "participantTwoId": "981",
+        "participantTwoName": "Crystal Palace",
+        "startDate": "2026-12-02T19:30:00.000Z"
+      },
+      "markets": [
+        {
+          "status": "ACTIVE",
+          "marketHash": "0x4bac489019bfb7f52deb06eba49aa8efd01446dda93f340020618a2c7dc6f8c5",
+          "outcomeOneName": "Chelsea -0.25",
+          "outcomeTwoName": "Crystal Palace +0.25",
+          "outcomeVoidName": "NO_GAME_OR_EVEN",
+          "teamOneName": "Chelsea",
+          "teamTwoName": "Crystal Palace",
+          "type": 3,
+          "gameTime": 1796239800,
+          "line": -0.25,
+          "sportXeventId": "L20985438",
+          "liveEnabled": true,
+          "sportLabel": "Soccer",
+          "sportId": 5,
+          "tradingModes": [
+            "CLOB"
+          ],
+          "leagueId": 29,
+          "leagueLabel": "English Premier League",
+          "group1": "English Premier League",
+          "chainVersion": "SXR",
+          "isQuarterLineMarket": true,
+          "hasVolume": false,
+          "binaryOnly": false,
+          "participantOneId": 4,
+          "participantTwoId": 981,
+          "mainLine": false,
+          "__type": "Market"
+        },
+        {
+          "status": "ACTIVE",
+          "marketHash": "0xf58418d56de411a1a3522a5104278d3aa133baf8bd3c13ddb92b87ba351f69c4",
+          "outcomeOneName": "Chelsea -0.75",
+          "outcomeTwoName": "Crystal Palace +0.75",
+          "outcomeVoidName": "NO_GAME_OR_EVEN",
+          "teamOneName": "Chelsea",
+          "teamTwoName": "Crystal Palace",
+          "type": 3,
+          "gameTime": 1796239800,
+          "line": -0.75,
+          "sportXeventId": "L20985438",
+          "liveEnabled": true,
+          "sportLabel": "Soccer",
+          "sportId": 5,
+          "tradingModes": [
+            "CLOB"
+          ],
+          "leagueId": 29,
+          "leagueLabel": "English Premier League",
+          "group1": "English Premier League",
+          "chainVersion": "SXR",
+          "isQuarterLineMarket": true,
+          "hasVolume": false,
+          "binaryOnly": false,
+          "participantOneId": 4,
+          "participantTwoId": 981,
+          "mainLine": false,
+          "__type": "Market"
+        }
+      ],
+      "liveScore": null
+    },
+    "odds-l20985438": {
+      "eventId": "L20985438",
+      "bestOdds": {
+        "0x4bac489019bfb7f52deb06eba49aa8efd01446dda93f340020618a2c7dc6f8c5": {
+          "marketHash": "0x4bac489019bfb7f52deb06eba49aa8efd01446dda93f340020618a2c7dc6f8c5",
+          "outcomeOne": {
+            "percentageOdds": "66375000000000000000",
+            "size": "25000000"
+          },
+          "outcomeTwo": {
+            "percentageOdds": "29000000000000000000",
+            "size": "25000000"
+          }
+        },
+        "0xf58418d56de411a1a3522a5104278d3aa133baf8bd3c13ddb92b87ba351f69c4": {
+          "marketHash": "0xf58418d56de411a1a3522a5104278d3aa133baf8bd3c13ddb92b87ba351f69c4",
+          "outcomeOne": {
+            "percentageOdds": "54500000000000000000",
+            "size": "598901098"
+          },
+          "outcomeTwo": {
+            "percentageOdds": "43500000000000000000",
+            "size": "499942035"
+          }
+        }
+      },
+      "oddsAt": 1796164224183
+    }
+  },
+  "meta": {
+    "source": "sxbet-v2",
+    "cached": true,
+    "status": "ok",
+    "ageSeconds": 45,
+    "timestamp": "2026-12-01T22:30:20.000Z"
+  }
+}

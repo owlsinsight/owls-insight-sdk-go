@@ -28,6 +28,14 @@ const (
 	// map[string]map[string]any{"fanaticsmarkets": {"nfl": "*", "books": true}}.
 	// The events alone stay on V2EventName("fanaticsmarkets").
 	EventFanaticsMarketsBooksV2Update = "fanaticsmarkets-books-v2-update"
+	// EventMyBookieMarketsV2Update is MyBookie's changed-markets stream, payload
+	// MyBookieV2MarketsUpdate: per sport, at most every 5 seconds and only when
+	// something changed, each changed game with only its new or changed markets,
+	// each whole. Opt in with "changedMarketsOnly": true next to the sports of the
+	// mybookie v2 subscription, for example
+	// map[string]map[string]any{"mybookie": {"nba": "*", "changedMarketsOnly": true}};
+	// it then replaces V2EventName("mybookie") for those sports.
+	EventMyBookieMarketsV2Update = "mybookie-markets-v2-update"
 	// EventSubscribed acknowledges subscribe and update-subscription with the
 	// subscription in force.
 	EventSubscribed = "subscribed"
@@ -65,7 +73,7 @@ var (
 		"draftkings", "fanduel", "bet365", "mybookie", "kalshi", "polymarket", "thunderpick",
 		"pinnacle", "versus", "betonline", "lowvig", "betrivers", "fanaticsmarkets", "betus",
 		"bet105", "4casters", "tippmixpro", "ballybet", "propbuilder", "bovada", "fanatics",
-		"thescore", "fliff", "onyxodds", "rebet", "bet365us",
+		"thescore", "fliff", "onyxodds", "rebet", "bet365us", "sxbet",
 	}
 )
 
@@ -76,6 +84,7 @@ func knownEvents() map[string]bool {
 		EventOddsUpdate, EventEsportsUpdate, EventPinnacleRealtime, EventPinnacleRealtimeSync,
 		EventPS3838Realtime, EventServerHeartbeat, EventServerNotice, EventProphetXUpdate,
 		EventOneXBetUpdate, EventScoresUpdate, EventPlaysUpdate, EventFanaticsMarketsBooksV2Update,
+		EventMyBookieMarketsV2Update,
 		EventSubscribed, EventError,
 	} {
 		known[n] = true

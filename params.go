@@ -628,3 +628,97 @@ func (p SgpHistoryParams) query() url.Values {
 	setInt(q, "limit", p.Limit)
 	return q
 }
+
+// BooksParams filters GetBooks. Every field is optional.
+type BooksParams struct {
+	// State is a two-letter US state code (any case) or DC: only the venues a
+	// customer in that state can use. An unknown state is a 400.
+	State string
+	// Kind keeps one kind of venue: "sportsbook", "exchange",
+	// "prediction_market", "pickem" or "sweepstakes". An unknown kind is a 400.
+	Kind string
+}
+
+func (p *BooksParams) query() url.Values {
+	q := url.Values{}
+	if p == nil {
+		return q
+	}
+	setStr(q, "state", p.State)
+	setStr(q, "kind", p.Kind)
+	return q
+}
+
+// PromosParams filters GetPromos. Every field is optional.
+type PromosParams struct {
+	// Books are the book keys ("draftkings", "ballybet"). Empty means every book
+	// with promotions; an unknown key is a 400 listing the valid ones.
+	Books []string
+	// State is a two-letter US state code (or DC, or ON for Ontario): the
+	// promotions offered there, including those the book does not limit (States
+	// empty).
+	State string
+	// Sport is our sport key (nba, nfl, ...): only promotions tied to it.
+	Sport string
+	// Type is one kind of promotion ("odds_boost", "profit_boost", "bonus_bets",
+	// ...; the spec's PromoType lists them).
+	Type string
+	// Active is "current" (the server's default: started and not ended) or "all"
+	// (ended and scheduled ones too).
+	Active string
+}
+
+func (p *PromosParams) query() url.Values {
+	q := url.Values{}
+	if p == nil {
+		return q
+	}
+	setList(q, "book", p.Books)
+	setStr(q, "state", p.State)
+	setStr(q, "sport", p.Sport)
+	setStr(q, "type", p.Type)
+	setStr(q, "active", p.Active)
+	return q
+}
+
+// ParlayLeg is one leg of a cross-game parlay (CompareParlay): the game it is on
+// (Sport and OUR EventID for it, as GetOdds gives it:
+// {sport}:{Away}@{Home}-{YYYYMMDD}) and a full-game leg, in the shape SgpLeg
+// takes. Every leg must be on a different game.
+//
+//   - Type "moneyline": Selection is the team as /odds names it, or "Draw" /
+//     "Tie" for a soccer draw (case does not matter).
+//   - Type "spread": Selection is the team and Point the point (the book's main
+//     line or an alternate line it lists).
+//   - Type "total": Selection is "over" or "under" and Point the total.
+//   - Type "player_prop": Player (as /props lists them; a partial name that
+//     matches more than one player is a 422 PARLAY_PLAYER_AMBIGUOUS), Category
+//     (a category /props lists, same spelling; a betting-name alias such as
+//     anytime_touchdown is folded to it), Side ("over" or "under") and Line. A
+//     book's "N+" market is the over of N - 0.5: an anytime touchdown is
+//     touchdowns, over, 0.5. Only on sports with a /props board.
+//
+// There are no team_total or period legs.
+type ParlayLeg struct {
+	Sport     string   `json:"sport"`
+	EventID   string   `json:"eventId"`
+	Type      string   `json:"type"`
+	Selection string   `json:"selection,omitempty"`
+	Point     *float64 `json:"point,omitempty"`
+	Player    string   `json:"player,omitempty"`
+	Category  string   `json:"category,omitempty"`
+	Side      string   `json:"side,omitempty"`
+	Line      *float64 `json:"line,omitempty"`
+}
+
+// ParlayCompareParams is the body of CompareParlay.
+type ParlayCompareParams struct {
+	// Legs holds 2 to 12 legs, each on a different game.
+	Legs []ParlayLeg `json:"legs"`
+	// Books are the /odds book names to answer ("draftkings", "fanduel",
+	// "betmgm", "caesars", "pinnacle", ...). Empty means every sportsbook with a
+	// price on any leg; the exchanges (kalshi, polymarket, novig) are left out,
+	// and bet365's props rows are read only when it is named. A book named here
+	// is answered whatever it carries.
+	Books []string `json:"books,omitempty"`
+}

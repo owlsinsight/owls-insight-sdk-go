@@ -706,6 +706,71 @@ func (c *Client) GetStakeBets(ctx context.Context) (*StakeBetsResponse, error) {
 	return getInto[StakeBetsResponse](ctx, c, "/api/v2/stake/bets", nil)
 }
 
+// GetBooks returns the catalog of venues the API serves (sportsbooks, exchanges,
+// prediction markets, pick'em boards, sweepstakes books), with the US states each
+// one is available in. All paying tiers.
+//
+// p.State (a USPS code in any case, or DC) keeps the venues a customer in that
+// state can use, applying each row's availability model for you; p.Kind keeps
+// one kind. An unknown state or kind is a 400. Read Availability.States through
+// Availability.Model: "states" lists where a venue is live, "exclusions" lists
+// where it is NOT available, "none" means no US state. Key is the book key the
+// rest of the API uses (OddsParams.Books, the book of GetV2), and Surfaces says
+// where the API carries it. The table is maintained by hand: VerifiedAt per row,
+// Meta.ReviewedAt for the whole table.
+func (c *Client) GetBooks(ctx context.Context, p *BooksParams) (*BooksResponse, error) {
+	return getInto[BooksResponse](ctx, c, "/api/v1/books", p.query())
+}
+
+// GetPromos returns the current promotions and odds boosts of the books the feed
+// carries (DraftKings promotions, Bally Bet odds boosts), one entry each, as the
+// book published them. All paying tiers. An odds boost (Type "odds_boost")
+// carries Boost: the boosted American Price and the WasPrice before it. Empty
+// States means the book did not limit it. Meta.Books gives each book's snapshot
+// age and status (ok, stale, no-data). It is a promotions feed, not a betting
+// surface.
+func (c *Client) GetPromos(ctx context.Context, p *PromosParams) (*PromosResponse, error) {
+	return getInto[PromosResponse](ctx, c, "/api/v1/promos", p.query())
+}
+
+// GetPromoBooks returns the books the promotions feed carries, each with its
+// promotion count, snapshot age and status.
+func (c *Client) GetPromoBooks(ctx context.Context) (*PromoBooksResponse, error) {
+	return getInto[PromoBooksResponse](ctx, c, "/api/v1/promos/books", nil)
+}
+
+// CompareParlay prices a standard parlay, legs from DIFFERENT games, on every book
+// at once (MVP and Hall of Fame). Nothing is asked of any book: a sportsbook
+// prices a cross-game parlay as the product of each leg's own price, so every book
+// is priced from our own /odds and /props boards, at once, and the call costs no
+// SGP build. Legs that share a game are a same game parlay and are refused
+// (PARLAY_SAME_GAME): send those to CompareSgp.
+//
+// Books lists every book answered, best first: Status "priced" books carry every
+// leg (Parlay is the product of their decimal prices, 4 decimals), "missing-leg"
+// books do not (MissingLegs holds the indexes of the legs they have no price
+// for; Legs[i] is nil there). New statuses can appear: treat one you do not know
+// as no price. Best is the highest decimal price among the priced books, nil when
+// none carries every leg. Meta.Board says when each board was read; a stale
+// board is still priced.
+//
+// Refusals are [*APIError] values whose Code is one of the PARLAY_* codes and
+// whose Details is the body (it names the legs or games at fault):
+// PARLAY_INVALID (400, a malformed body: Message says which field),
+// PARLAY_SAME_GAME (422, Details' games groups the legs by game),
+// PARLAY_EVENT_NOT_FOUND, PARLAY_EVENT_OVER, PARLAY_PLAYER_AMBIGUOUS and
+// PARLAY_LEG_UNMATCHED (422, Details' legs). PARLAY_INVALID, PARLAY_SAME_GAME and
+// PARLAY_PLAYER_AMBIGUOUS need a different request; the other three can clear as
+// the boards change. A 403 SGP_TIER_REQUIRED means the plan is below MVP; a 503
+// SGP_FEATURE_DISABLED that cross-game pricing is not switched on (RetryAfter
+// 60 s); a 429 is the plan's request limit (the call counts as one request, no
+// SGP build limit applies); a code-less 503 (SERVICE_BUSY): retry later.
+//
+// It is a POST and is never retried.
+func (c *Client) CompareParlay(ctx context.Context, p ParlayCompareParams) (*ParlayCompareResponse, error) {
+	return sendInto[ParlayCompareResponse](ctx, c, http.MethodPost, "/api/v1/parlay/compare", p)
+}
+
 // ── Same Game Parlay ────────────────────────────────────────
 
 // GetSgpEvents lists the events a book can price parlays for: fanduel (the

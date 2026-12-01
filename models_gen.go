@@ -632,6 +632,42 @@ type BetusV2BookSubscription struct {
 // Book defines model for Book.
 type Book = string
 
+// BookAvailability Where in the US a venue is available, read through `model`.
+type BookAvailability struct {
+	Model *string `json:"model,omitempty"`
+
+	// Other Jurisdictions outside the 50 states and DC where the brand also runs (`ON` for
+	// Ontario, `PR` for Puerto Rico). Always an array, empty when there are none.
+	Other []string `json:"other,omitempty"`
+
+	// States USPS codes (plus DC), sorted: the live states under `states`, the blocked states
+	// under `exclusions`, empty under `none`.
+	States []string `json:"states,omitempty"`
+}
+
+// BookCatalogEntry One venue in the book catalog (RestClient.getBooks).
+type BookCatalogEntry struct {
+	// Availability Where in the US a venue is available, read through `model`.
+	Availability *BookAvailability `json:"availability,omitempty"`
+
+	// Key The book key used everywhere else in the API: the books query of /odds, the {book} segment of /api/v2.
+	Key       *string `json:"key,omitempty"`
+	Kind      *string `json:"kind,omitempty"`
+	Licensing *string `json:"licensing,omitempty"`
+
+	// Name Display name; the key itself when the API has no label for it.
+	Name *string `json:"name,omitempty"`
+
+	// Notes One line a customer can show: what the venue is, and anything odd about its availability.
+	Notes *string `json:"notes,omitempty"`
+
+	// Surfaces Where the API carries the venue.
+	Surfaces *BookSurfaces `json:"surfaces,omitempty"`
+
+	// VerifiedAt Date (YYYY-MM-DD) this row's state list was last checked against the venue or a regulator.
+	VerifiedAt *string `json:"verifiedAt,omitempty"`
+}
+
 // BookProps defines model for BookProps.
 type BookProps struct {
 	EventLink  *string      `json:"event_link,omitempty"`
@@ -659,6 +695,19 @@ type BookStatusData struct {
 	Stale      *bool    `json:"stale,omitempty"`
 }
 
+// BookSurfaces Where the API carries the venue.
+type BookSurfaces struct {
+	// Endpoint The path template of a feed of its own outside those two (`/api/v1/prophetx/odds`,
+	// `/api/v1/1xbet/{sport}`), else null.
+	Endpoint *string `json:"endpoint,omitempty"`
+
+	// Odds In the merged /api/v1/{sport}/odds board for at least one sport.
+	Odds *bool `json:"odds,omitempty"`
+
+	// V2 Has its own /api/v2/{book}/{sport} feed.
+	V2 *bool `json:"v2,omitempty"`
+}
+
 // Bookmaker defines model for Bookmaker.
 type Bookmaker struct {
 	// EventLink Deep link to event page on sportsbook website (REST only, stripped from WebSocket).
@@ -668,6 +717,31 @@ type Bookmaker struct {
 	LastUpdate  *string  `json:"last_update,omitempty"`
 	Markets     []Market `json:"markets,omitempty"`
 	Title       *string  `json:"title,omitempty"`
+}
+
+// BooksMeta defines model for BooksMeta.
+type BooksMeta struct {
+	// Kind The `kind` filter applied, lower-cased, or null.
+	Kind *string `json:"kind,omitempty"`
+
+	// ReviewedAt Date (YYYY-MM-DD) the whole table was last gone over.
+	ReviewedAt *string `json:"reviewedAt,omitempty"`
+
+	// State The `state` filter applied, upper-cased (`"NJ"`), or null.
+	State     *string `json:"state,omitempty"`
+	Timestamp *string `json:"timestamp,omitempty"`
+}
+
+// BooksResponse Response from GET /api/v1/books: the venues the API serves, alphabetical by key,
+// with the US states each one is available in. A hand-maintained table, not a feed:
+// it says where a venue is available to the end user, not which jurisdiction our feed
+// for it reads from.
+type BooksResponse struct {
+	// Count Rows in `data`, after the filters.
+	Count   *float64           `json:"count,omitempty"`
+	Data    []BookCatalogEntry `json:"data,omitempty"`
+	Meta    *BooksMeta         `json:"meta,omitempty"`
+	Success *bool              `json:"success,omitempty"`
 }
 
 // BovadaV2BookSubscription Per-sport filter for `v2: { bovada: {...} }`. Every sport is one league: pass `'*'`.
@@ -1318,6 +1392,8 @@ type EVLineEvent struct {
 	EventID          *string  `json:"eventId,omitempty"`
 
 	// Fair The fair per side before the margin, and how it was formed (always Pinnacle on spreads and totals).
+	// `anchor`: `"realtime"` when Pinnacle's realtime main line anchored it, `"odds"` when the /odds Pinnacle
+	// line did.
 	Fair *struct {
 		Anchor  *string  `json:"anchor,omitempty"`
 		Away    *float64 `json:"away,omitempty"`
@@ -2958,6 +3034,12 @@ type KalshiV2BookSubscription struct {
 	// `/leagues` REST endpoint.
 	Nba *V2LeagueFilter `json:"nba,omitempty"`
 
+	// Ncaab Per-sport league filter for v2 WebSocket subscriptions. Use `'*'` to
+	// receive every league for that sport, or an array of league keys to
+	// filter to a specific set. League keys come from the corresponding
+	// `/leagues` REST endpoint.
+	Ncaab *V2LeagueFilter `json:"ncaab,omitempty"`
+
 	// Ncaaf Per-sport league filter for v2 WebSocket subscriptions. Use `'*'` to
 	// receive every league for that sport, or an array of league keys to
 	// filter to a specific set. League keys come from the corresponding
@@ -3306,6 +3388,10 @@ type MatchStatsResponse struct {
 // MyBookie is single-league per sport (mlb, nba, nhl, nfl, ncaab, ncaaf) -
 // pass `'*'`.
 type MyBookieV2BookSubscription struct {
+	// ChangedMarketsOnly `true` sends `mybookie-markets-v2-update` (each changed game with only its changed markets)
+	// INSTEAD of `mybookie-v2-update` for the sports in this subscription. Only `true` turns it on.
+	ChangedMarketsOnly *bool `json:"changedMarketsOnly,omitempty"`
+
 	// Mlb Per-sport league filter for v2 WebSocket subscriptions. Use `'*'` to
 	// receive every league for that sport, or an array of league keys to
 	// filter to a specific set. League keys come from the corresponding
@@ -3785,6 +3871,164 @@ type Outcome struct {
 	// Treat the id as a correlation key in that case, not as link material.
 	SelectionID *json.RawMessage `json:"selectionId,omitempty"`
 }
+
+// ParlayBook One book in a ParlayCompareResponse.
+type ParlayBook struct {
+	Book *string `json:"book,omitempty"`
+
+	// Legs In leg order; `null` where the book has no price for the leg.
+	Legs []*ParlayLegPrice `json:"legs,omitempty"`
+
+	// MissingLegs With `missing-leg`: the indexes of the legs the book has no price for.
+	MissingLegs []float64 `json:"missingLegs,omitempty"`
+
+	// Parlay With `priced`: the product of the legs' decimal prices (4 decimals), as
+	// American odds and as an implied probability.
+	Parlay *struct {
+		American           *float64 `json:"american,omitempty"`
+		Decimal            *float64 `json:"decimal,omitempty"`
+		ImpliedProbability *float64 `json:"impliedProbability,omitempty"`
+	} `json:"parlay,omitempty"`
+
+	// Status What a book got: `priced` (it carries every leg; `parlay` is the product) or
+	// `missing-leg` (it has no price for the legs in `missingLegs`). New statuses can
+	// appear: treat the ones you do not know as "no price".
+	Status *ParlayBookStatus `json:"status,omitempty"`
+}
+
+// ParlayBookStatus What a book got: `priced` (it carries every leg; `parlay` is the product) or
+// `missing-leg` (it has no price for the legs in `missingLegs`). New statuses can
+// appear: treat the ones you do not know as "no price".
+type ParlayBookStatus = string
+
+// ParlayCompareMeta `meta` of a ParlayCompareResponse.
+type ParlayCompareMeta struct {
+	// Board The boards the prices came from: `odds` per sport with a leg, `props` per
+	// sport with a `player_prop` leg (`null` when there was none).
+	Board *struct {
+		Odds  map[string]ParlayOddsBoardMeta  `json:"odds,omitempty"`
+		Props map[string]ParlayPropsBoardMeta `json:"props,omitempty"`
+	} `json:"board,omitempty"`
+
+	// BooksAsked The `books` sent (lower-cased, deduplicated), or `null` when every
+	// sportsbook carrying a leg was answered.
+	BooksAsked []string `json:"booksAsked,omitempty"`
+
+	// BooksPriced Books with `status: "priced"`.
+	BooksPriced *float64 `json:"booksPriced,omitempty"`
+
+	// Legs Legs sent.
+	Legs *float64 `json:"legs,omitempty"`
+
+	// Pricing How the number was made, in words: each book's parlay is the product of its
+	// own price for every leg, up to the book's rounding and caps.
+	Pricing   *string `json:"pricing,omitempty"`
+	Timestamp *string `json:"timestamp,omitempty"`
+}
+
+// ParlayCompareResponse Response from `POST /api/v1/parlay/compare`.
+type ParlayCompareResponse struct {
+	// Best The highest decimal price among the books that carry every leg, or `null`
+	// when none does.
+	Best *struct {
+		American *float64 `json:"american,omitempty"`
+		Book     *string  `json:"book,omitempty"`
+		Decimal  *float64 `json:"decimal,omitempty"`
+	} `json:"best,omitempty"`
+
+	// Books Best first: the books that price every leg, then the books missing a leg.
+	Books []ParlayBook `json:"books,omitempty"`
+
+	// Legs The legs, in order, each with the game it matched.
+	Legs []ParlayResponseLeg `json:"legs,omitempty"`
+
+	// Meta `meta` of a ParlayCompareResponse.
+	Meta    *ParlayCompareMeta `json:"meta,omitempty"`
+	Success *bool              `json:"success,omitempty"`
+}
+
+// ParlayLegEvent The game a leg was matched to on our board.
+type ParlayLegEvent struct {
+	Away         *string `json:"away,omitempty"`
+	CommenceTime *string `json:"commenceTime,omitempty"`
+	Home         *string `json:"home,omitempty"`
+
+	// Status The game's status on `/odds` (`"scheduled"`, `"live"`, ...); on a
+	// `player_prop` leg whose game `/odds` does not list, `"live"` or
+	// `"scheduled"` from `/props`; `null` only on a game leg whose board gives
+	// none. A final, cancelled or postponed game is a 422 `PARLAY_EVENT_OVER`,
+	// so it never appears here.
+	Status *string `json:"status,omitempty"`
+}
+
+// ParlayLegPrice A leg's price at one book, as the board lists it.
+type ParlayLegPrice struct {
+	American *float64 `json:"american,omitempty"`
+	Decimal  *float64 `json:"decimal,omitempty"`
+
+	// LastUpdate When the board last saw this price move (the market's stamp on `/odds`,
+	// else the book's; the prop's on `/props`), or `null` when it carries none.
+	LastUpdate *string `json:"lastUpdate,omitempty"`
+
+	// Matched What was matched at the book: the outcome and point, or the player,
+	// category and line.
+	Matched *string `json:"matched,omitempty"`
+}
+
+// ParlayOddsBoardMeta When one sport's odds board was read.
+type ParlayOddsBoardMeta struct {
+	// Full `true` when the board with alternate lines was read (what
+	// `/odds?alternates=true` serves); `false` when only the main lines were.
+	Full *bool `json:"full,omitempty"`
+
+	// Stale `true` when `/odds` would call that board stale (over 90 s old, or none).
+	// A stale board is still priced.
+	Stale *bool `json:"stale,omitempty"`
+
+	// Timestamp When the `/odds` board for the sport was last written, or `null` when there
+	// was none.
+	Timestamp *string `json:"timestamp,omitempty"`
+}
+
+// ParlayPropSport The sports with a `/props` board: a `player_prop` leg on any other sport is a 400.
+type ParlayPropSport = string
+
+// ParlayPropsBoardMeta When one sport's props board was merged, and how fresh each props book answered is.
+type ParlayPropsBoardMeta struct {
+	// Books Per props book answered, the freshness `/props` reports as `meta.books`: when
+	// that book's feed last published, how long ago, and `ok` / `stale` / `no-data`.
+	Books map[string]struct {
+		AgeSeconds *float64 `json:"ageSeconds,omitempty"`
+		LastUpdate *string  `json:"lastUpdate,omitempty"`
+		Status     *string  `json:"status,omitempty"`
+	} `json:"books,omitempty"`
+
+	// MergedAt When the merged `/props` board for the sport was built.
+	MergedAt *string `json:"mergedAt,omitempty"`
+}
+
+// ParlayResponseLeg A leg as the response echoes it: its index, the leg as read (a prop `category`
+// folded to the name `/props` lists) and the game it matched. The leg fields set
+// are those of its `type`, as on ParlayLeg.
+type ParlayResponseLeg struct {
+	Category *string `json:"category,omitempty"`
+
+	// Event The game a leg was matched to on our board.
+	Event     *ParlayLegEvent `json:"event,omitempty"`
+	EventID   *string         `json:"eventId,omitempty"`
+	Index     *float64        `json:"index,omitempty"`
+	Line      *float64        `json:"line,omitempty"`
+	Player    *string         `json:"player,omitempty"`
+	Point     *float64        `json:"point,omitempty"`
+	Selection *string         `json:"selection,omitempty"`
+	Side      *string         `json:"side,omitempty"`
+	Sport     *string         `json:"sport,omitempty"`
+	Type      *string         `json:"type,omitempty"`
+}
+
+// ParlaySport The sports a cross-game parlay leg can be on: the sports on the merged `/odds`
+// board and the `/props` board. No esports and no MMA (their boards are elsewhere).
+type ParlaySport = string
 
 // PinnacleRealtimeSyncPayload Payload of the `pinnacle-realtime-sync` event: a stream position, removals, or both,
 // for a sport that has no events to send. It never carries events. Sent on the same
@@ -4287,6 +4531,12 @@ type PolymarketV2BookSubscription struct {
 	// `/leagues` REST endpoint.
 	Nba *V2LeagueFilter `json:"nba,omitempty"`
 
+	// Ncaab Per-sport league filter for v2 WebSocket subscriptions. Use `'*'` to
+	// receive every league for that sport, or an array of league keys to
+	// filter to a specific set. League keys come from the corresponding
+	// `/leagues` REST endpoint.
+	Ncaab *V2LeagueFilter `json:"ncaab,omitempty"`
+
 	// Ncaaf Per-sport league filter for v2 WebSocket subscriptions. Use `'*'` to
 	// receive every league for that sport, or an array of league keys to
 	// filter to a specific set. League keys come from the corresponding
@@ -4352,6 +4602,105 @@ type PolymarketV2BookSubscription struct {
 	// filter to a specific set. League keys come from the corresponding
 	// `/leagues` REST endpoint.
 	Wnba *V2LeagueFilter `json:"wnba,omitempty"`
+}
+
+// Promo One promotion or odds boost, as the book published it (normalized in name only).
+type Promo struct {
+	Book *string `json:"book,omitempty"`
+
+	// Boost Present on an odds boost (`type: "odds_boost"`), else null.
+	Boost       *PromoBoost `json:"boost,omitempty"`
+	Description *string     `json:"description,omitempty"`
+	Detail      *string     `json:"detail,omitempty"`
+	EndsAt      *string     `json:"endsAt,omitempty"`
+	Featured    *bool       `json:"featured,omitempty"`
+
+	// ID `{book}:{the book's own id}`, stable across reads.
+	ID        *string `json:"id,omitempty"`
+	Image     *string `json:"image,omitempty"`
+	ImageCard *string `json:"imageCard,omitempty"`
+	Link      *string `json:"link,omitempty"`
+
+	// OptIn true when the customer has to opt in at the book; null when the book does not say.
+	OptIn *bool `json:"optIn,omitempty"`
+
+	// Source The book's own identifiers (`targeted: true` when the book aims it at a customer segment).
+	Source map[string]interface{} `json:"source,omitempty"`
+
+	// Sport Our sport key when tied to one, else null.
+	Sport      *string `json:"sport,omitempty"`
+	SportGroup *string `json:"sportGroup,omitempty"`
+	StartsAt   *string `json:"startsAt,omitempty"`
+
+	// States Codes the book limits it to; `[]` = not limited (every state the book operates in), never "no state".
+	States []string `json:"states,omitempty"`
+	Tags   []string `json:"tags,omitempty"`
+	Terms  *string  `json:"terms,omitempty"`
+	Title  *string  `json:"title,omitempty"`
+
+	// Type Promotion kinds, one vocabulary across books (read from the book's own label and wording).
+	Type *PromoType `json:"type,omitempty"`
+
+	// TypeLabel The book's own label for the kind ("Bally Boosts", "Bet and Get").
+	TypeLabel *string `json:"typeLabel,omitempty"`
+}
+
+// PromoBookStatus One book's promotions snapshot: `count` is its whole snapshot, `matched` what this request kept.
+type PromoBookStatus struct {
+	AgeSeconds *float64 `json:"ageSeconds,omitempty"`
+	Book       *string  `json:"book,omitempty"`
+	Count      *float64 `json:"count,omitempty"`
+	Matched    *float64 `json:"matched,omitempty"`
+	Name       *string  `json:"name,omitempty"`
+
+	// Status `stale` past `staleAfterSeconds`; `no-data` when nothing is stored (count 0, never an error).
+	Status    *string `json:"status,omitempty"`
+	UpdatedAt *string `json:"updatedAt,omitempty"`
+}
+
+// PromoBooksResponse defines model for PromoBooksResponse.
+type PromoBooksResponse struct {
+	Count *float64          `json:"count,omitempty"`
+	Data  []PromoBookStatus `json:"data,omitempty"`
+	Meta  *struct {
+		StaleAfterSeconds *float64 `json:"staleAfterSeconds,omitempty"`
+		Timestamp         *string  `json:"timestamp,omitempty"`
+	} `json:"meta,omitempty"`
+	Success *bool `json:"success,omitempty"`
+}
+
+// PromoBoost The price side of an odds boost.
+type PromoBoost struct {
+	// ClosesAt When the book stops taking the boost (ISO), when stated.
+	ClosesAt *string `json:"closesAt,omitempty"`
+
+	// Market The boosted selection as the book words it.
+	Market *string `json:"market,omitempty"`
+
+	// Price The boosted price, American.
+	Price *float64 `json:"price,omitempty"`
+
+	// WasPrice The price before the boost, American, when the book states it.
+	WasPrice *float64 `json:"wasPrice,omitempty"`
+}
+
+// PromoType Promotion kinds, one vocabulary across books (read from the book's own label and wording).
+type PromoType = string
+
+// PromosResponse defines model for PromosResponse.
+type PromosResponse struct {
+	Count *float64 `json:"count,omitempty"`
+	Data  []Promo  `json:"data,omitempty"`
+	Meta  *struct {
+		Active            *string           `json:"active,omitempty"`
+		Books             []PromoBookStatus `json:"books,omitempty"`
+		Sport             *string           `json:"sport,omitempty"`
+		StaleAfterSeconds *float64          `json:"staleAfterSeconds,omitempty"`
+		State             *string           `json:"state,omitempty"`
+		Timestamp         *string           `json:"timestamp,omitempty"`
+		Type              *PromoType        `json:"type,omitempty"`
+	} `json:"meta,omitempty"`
+	Success *bool `json:"success,omitempty"`
 }
 
 // PropAlternateLine defines model for PropAlternateLine.
@@ -4678,7 +5027,10 @@ type ProphetXDeltaPayload struct {
 		Competitors []ProphetXCompetitor `json:"competitors,omitempty"`
 		EventID     *float64             `json:"eventId,omitempty"`
 
-		// Markets Changed markets only, keyed by `"{market_id}:{line}"`. See ProphetXMarket.
+		// Markets Changed markets only, keyed by `"{market_id}:{line}"`, each carrying
+		// `owls`. A message NEVER removes a market: one ProphetX withdrew, or one
+		// filed under a key that changed, stays in your copy until you re-sync from
+		// `getProphetxOdds()`.
 		Markets   map[string]ProphetXMarket `json:"markets,omitempty"`
 		Name      *string                   `json:"name,omitempty"`
 		Scheduled *string                   `json:"scheduled,omitempty"`
@@ -4689,6 +5041,10 @@ type ProphetXDeltaPayload struct {
 		Status     *string `json:"status,omitempty"`
 		Tournament *string `json:"tournament,omitempty"`
 	} `json:"events,omitempty"`
+
+	// Feed The feed's state, carried on each `prophetx-update` message as `feed`.
+	// Absent from messages sent by a receiver older than 2026-11-18.
+	Feed *ProphetXFeedBlock `json:"feed,omitempty"`
 
 	// Kind `game` = main game lines (moneyline/spread/total). `prop` = player/team props.
 	Kind *ProphetXKind `json:"kind,omitempty"`
@@ -4717,11 +5073,79 @@ type ProphetXEventData struct {
 	// of `ProphetXEvent` in the nba-odds-app source of truth.
 	Event *ProphetXRawEvent `json:"event,omitempty"`
 
-	// LastUpdate ISO timestamp of the last ingest for this event.
+	// LastUpdate The newest market read in this event, ISO (its newest `owls.lastUpdate`); before any read, when the event was listed.
 	LastUpdate *string `json:"lastUpdate,omitempty"`
 
-	// Markets Keyed by `"{market_id}:{line}"`. See ProphetXMarket for the shape.
+	// Markets Keyed by `"{market_id}:{line}"` (pushed spreads and totals use the same
+	// key form as every other market). See ProphetXMarket for the shape.
 	Markets map[string]ProphetXMarket `json:"markets,omitempty"`
+}
+
+// ProphetXFeedBlock The feed's state, carried on each `prophetx-update` message as `feed`.
+// Absent from messages sent by a receiver older than 2026-11-18.
+type ProphetXFeedBlock struct {
+	// LastLiveEventAt ISO time of the last live price event; null when none came since the receiver started.
+	LastLiveEventAt *string `json:"lastLiveEventAt,omitempty"`
+
+	// Mode How the feed behind `meta.freshness.source` and `prophetx-update`'s `feed.mode`
+	// keeps prices current.
+	// - `live`: ProphetX pushes price changes to us and the board has been verified
+	//   for at least one full REST pass. It does NOT mean every market is pushed:
+	//   some markets may only be refreshed by REST, so check each market's
+	//   `owls.source` and `owls.lastUpdate`.
+	// - `partial`: pushes flow, but the board is not verified yet (for example right
+	//   after a restart).
+	// - `rest`: prices come only from our REST refresh, which reads each game about
+	//   every `refreshCycleSeconds`.
+	Mode *ProphetXFeedMode `json:"mode,omitempty"`
+
+	// RestCycleSeconds Seconds one REST pass over every listed game last took: how far behind a REST-read price can be. Null when not measured.
+	RestCycleSeconds *float64 `json:"restCycleSeconds,omitempty"`
+}
+
+// ProphetXFeedMode How the feed behind `meta.freshness.source` and `prophetx-update`'s `feed.mode`
+// keeps prices current.
+//   - `live`: ProphetX pushes price changes to us and the board has been verified
+//     for at least one full REST pass. It does NOT mean every market is pushed:
+//     some markets may only be refreshed by REST, so check each market's
+//     `owls.source` and `owls.lastUpdate`.
+//   - `partial`: pushes flow, but the board is not verified yet (for example right
+//     after a restart).
+//   - `rest`: prices come only from our REST refresh, which reads each game about
+//     every `refreshCycleSeconds`.
+type ProphetXFeedMode = string
+
+// ProphetXFreshness `meta.freshness` of the ProphetX odds response, built from the feed state and
+// the `owls` stamps of the markets returned. (Before 2026-11-18 it was only the
+// age of the stored snapshot, which is rewritten every few seconds whatever the
+// prices are, so it could read fresh on prices that were minutes old.)
+type ProphetXFreshness struct {
+	// AgeSeconds How old the prices are, in seconds. `live` or `unknown`: since the data was
+	// written. `partial` or `rest`: since the OLDEST price returned was read.
+	AgeSeconds *float64 `json:"ageSeconds,omitempty"`
+
+	// LastLiveEventAt The last live price event, ISO; null when none since the receiver started, or not reported.
+	LastLiveEventAt *string `json:"lastLiveEventAt,omitempty"`
+
+	// RefreshCycleSeconds Seconds one REST pass over every game takes: how far behind a REST-read price can be. Null when not reported.
+	RefreshCycleSeconds *float64 `json:"refreshCycleSeconds,omitempty"`
+
+	// RefreshedBy Counts of the returned markets by how each was last read (their `owls.source`).
+	RefreshedBy *struct {
+		Push *float64 `json:"push,omitempty"`
+		Rest *float64 `json:"rest,omitempty"`
+	} `json:"refreshedBy,omitempty"`
+
+	// SnapshotAgeSeconds Seconds since the data was written, whatever the source (what `ageSeconds` meant before 2026-11-18).
+	SnapshotAgeSeconds *float64 `json:"snapshotAgeSeconds,omitempty"`
+
+	// Source What the prices rest on: `live`, `partial` or `rest` as ProphetXFeedMode
+	// describes, or `unknown` when the feed does not report its state. `live` is a
+	// statement about the feed, not a promise that every market was pushed.
+	Source *string `json:"source,omitempty"`
+
+	// Stale True for `partial` and `rest`; for `live` and `unknown`, true when `ageSeconds` is over 30.
+	Stale *bool `json:"stale,omitempty"`
 }
 
 // ProphetXKind `game` = main game lines (moneyline/spread/total). `prop` = player/team props.
@@ -4753,7 +5177,14 @@ type ProphetXMarket struct {
 	// Outcomes Absent on delta-shaped entries, where the labels sit under
 	// `marketLines[0].outcomes` instead - prophetxOutcomes resolves it.
 	Outcomes []ProphetXOutcome `json:"outcomes,omitempty"`
-	RefIds   []string          `json:"ref_ids,omitempty"`
+
+	// Owls Our own per-market field, `owls`: when and how WE last read this market's
+	// price. It sits under one reserved name so it can never overwrite a ProphetX
+	// field (ProphetX's own fields are never changed). Served on REST and on
+	// `prophetx-update` since 2026-11-18. On REST it appears on a market only after
+	// the receiver has read that market once, so treat it as optional.
+	Owls   *ProphetXOwlsStamp `json:"owls,omitempty"`
+	RefIds []string           `json:"ref_ids,omitempty"`
 
 	// Selections Sides, each levels-best-first or null. NULL AT THE TOP LEVEL on
 	// delta-shaped spread/total entries - read `marketLines[0].selections`
@@ -4797,11 +5228,13 @@ type ProphetXOddsMeta struct {
 	Bookmaker *string `json:"bookmaker,omitempty"`
 
 	// Exchange Always `true` for ProphetX - indicates this is a betting exchange, not a traditional book.
-	Exchange  *bool `json:"exchange,omitempty"`
-	Freshness *struct {
-		AgeSeconds *float64 `json:"ageSeconds,omitempty"`
-		Stale      *bool    `json:"stale,omitempty"`
-	} `json:"freshness,omitempty"`
+	Exchange *bool `json:"exchange,omitempty"`
+
+	// Freshness `meta.freshness` of the ProphetX odds response, built from the feed state and
+	// the `owls` stamps of the markets returned. (Before 2026-11-18 it was only the
+	// age of the stored snapshot, which is rewritten every few seconds whatever the
+	// prices are, so it could read fresh on prices that were minutes old.)
+	Freshness *ProphetXFreshness `json:"freshness,omitempty"`
 
 	// Kind `game` = main game lines (moneyline/spread/total). `prop` = player/team props.
 	Kind *ProphetXKind `json:"kind,omitempty"`
@@ -4830,6 +5263,26 @@ type ProphetXOutcome struct {
 
 	// OutcomeLink Bet-slip deep link, synthesized by the API when ProphetX gives it the ids.
 	OutcomeLink *string `json:"outcome_link,omitempty"`
+}
+
+// ProphetXOwlsStamp Our own per-market field, `owls`: when and how WE last read this market's
+// price. It sits under one reserved name so it can never overwrite a ProphetX
+// field (ProphetX's own fields are never changed). Served on REST and on
+// `prophetx-update` since 2026-11-18. On REST it appears on a market only after
+// the receiver has read that market once, so treat it as optional.
+type ProphetXOwlsStamp struct {
+	// LastUpdate When we last read this market's price from ProphetX, whether or not the
+	// price changed. The server sends an ISO string; `number` is accepted here
+	// only for tolerance. A repeat read that finds the same price still moves
+	// this forward (the WebSocket does not resend such a market; the REST
+	// endpoint shows the newer value).
+	LastUpdate *string `json:"lastUpdate,omitempty"`
+
+	// Source How that last read came. `push`: ProphetX's live feed told us about the
+	// price. `rest`: our own REST refresh re-read the market, which happens about
+	// once every `meta.freshness.refreshCycleSeconds`, so a `rest` price can be
+	// that much behind the exchange.
+	Source *string `json:"source,omitempty"`
 }
 
 // ProphetXRawEvent Raw ProphetX event metadata. The stable top-level fields are typed
@@ -7084,6 +7537,16 @@ type StatsResponse struct {
 	Success *bool `json:"success,omitempty"`
 }
 
+// SxBetV2BookSubscription Per-sport filter for `v2: { sxbet: {...} }`. nfl, ncaaf, nba and ncaab are one league each: pass
+// `'*'`. soccer: `'*'` or SX league keys from `getSxBetV2Leagues('soccer')`.
+type SxBetV2BookSubscription struct {
+	Nba    *json.RawMessage `json:"nba,omitempty"`
+	Ncaab  *json.RawMessage `json:"ncaab,omitempty"`
+	Ncaaf  *json.RawMessage `json:"ncaaf,omitempty"`
+	Nfl    *json.RawMessage `json:"nfl,omitempty"`
+	Soccer *json.RawMessage `json:"soccer,omitempty"`
+}
+
 // TennisMatchStats defines model for TennisMatchStats.
 type TennisMatchStats struct {
 	Aces                 *TennisStatLine `json:"aces,omitempty"`
@@ -7322,8 +7785,11 @@ type V2Meta struct {
 		MarketIds *string  `json:"marketIds,omitempty"`
 	} `json:"defaultExcluded,omitempty"`
 	DuplicateMarketIdsDropped *float64 `json:"duplicateMarketIdsDropped,omitempty"`
-	LeagueCount               *float64 `json:"leagueCount,omitempty"`
-	LeaguesOmitted            *float64 `json:"leaguesOmitted,omitempty"`
+
+	// Hash MyBookie: the board's hash, as mybookie-markets-v2-update reports it after each message.
+	Hash           *string  `json:"hash,omitempty"`
+	LeagueCount    *float64 `json:"leagueCount,omitempty"`
+	LeaguesOmitted *float64 `json:"leaguesOmitted,omitempty"`
 
 	// MarketAges Seconds since each returned entry was last confirmed, by entry id, when the book sends it.
 	MarketAges map[string]float64 `json:"marketAges,omitempty"`
@@ -7337,8 +7803,11 @@ type V2Meta struct {
 	Merged             *bool    `json:"merged,omitempty"`
 	Source             *string  `json:"source,omitempty"`
 	Status             *string  `json:"status,omitempty"`
-	Timestamp          *string  `json:"timestamp,omitempty"`
-	Truncated          *bool    `json:"truncated,omitempty"`
+
+	// StreamID MyBookie: the changed-markets stream that wrote this board. Apply only the mybookie-markets-v2-update messages with this StreamID (and a later Timestamp). Absent when the board does not name one.
+	StreamID  *string `json:"streamId,omitempty"`
+	Timestamp *string `json:"timestamp,omitempty"`
+	Truncated *bool   `json:"truncated,omitempty"`
 }
 
 // V2OptionAdvisory One entry of ClientSubscription.v2OptionsAdvisory.
@@ -7494,6 +7963,10 @@ type V2Subscription struct {
 
 	// Rebet Per-sport filter for `v2: { rebet: {...} }`.
 	Rebet *RebetV2BookSubscription `json:"rebet,omitempty"`
+
+	// Sxbet Per-sport filter for `v2: { sxbet: {...} }`. nfl, ncaaf, nba and ncaab are one league each: pass
+	// `'*'`. soccer: `'*'` or SX league keys from `getSxBetV2Leagues('soccer')`.
+	Sxbet *SxBetV2BookSubscription `json:"sxbet,omitempty"`
 
 	// Thescore Per-sport filter for `v2: { thescore: {...} }`. mlb, nfl, ncaaf, nba and nhl are one league
 	// each: pass `'*'`. soccer and tennis: `'*'` or competition keys from `getTheScoreV2Leagues`.

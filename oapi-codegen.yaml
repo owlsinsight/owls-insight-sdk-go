@@ -21,6 +21,8 @@ output-options:
     - SgpComboLegInput
     - SgpBatchParams
     - SgpBatchParlay
+    - ParlayCompareParams
+    - ParlayLeg
     - CreateWebhookParams
     - UpdateWebhookParams
     - RotateWebhookSecretParams

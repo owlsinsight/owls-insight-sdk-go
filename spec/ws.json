@@ -62,8 +62,8 @@
   },
   "info": {
     "title": "Owls Insight WebSocket",
-    "version": "0.98.0",
-    "x-owls-manifest-commit": "46779bc2"
+    "version": "0.101.0",
+    "x-owls-manifest-commit": "2c4b9536f"
   },
   "serverEvents": {
     "1xbet-update": {
@@ -348,7 +348,7 @@
     },
     "fanduel-v2-update": {
       "access": "WebSocket access: Hall of Fame, or any paid tier with the WebSocket add-on",
-      "description": "FanDuel Source API (v2) market deltas, one (event, tab) bucket per message, across every FanDuel v2 sport. Alternate lines and player prop tabs are included.",
+      "description": "FanDuel Source API (v2) market deltas, one (event, tab) bucket per message, across every FanDuel v2 sport. Alternate lines and prop tabs are included; extra-* tabs are REST only.",
       "documented": true,
       "payload": {
         "$ref": "openapi.json#/components/schemas/V2Update"
@@ -381,6 +381,14 @@
     "lowvig-v2-update": {
       "access": "WebSocket access: Hall of Fame, or any paid tier with the WebSocket add-on",
       "description": "LowVig Source API (v2) market deltas, live in-play and pregame. LowVig shares BetOnline's upstream, event ids and market ids but prices differently (reduced juice pregame).",
+      "documented": true,
+      "payload": {
+        "$ref": "openapi.json#/components/schemas/V2Update"
+      }
+    },
+    "mybookie-markets-v2-update": {
+      "access": "WebSocket access: Hall of Fame, or any paid tier with the WebSocket add-on",
+      "description": "MyBookie Source API (v2) changed markets only: per sport, each changed game with just its new or changed markets (whole) and removedGmids, plus removedGhids. Opt in with changedMarketsOnly: true. It replaces mybookie-v2-update for the sports subscribed that way; without the option you get mybookie-v2-update as before. One message per sport at most every 5 seconds, only when something changed: {sport, streamId, seq, timestamp, hash, totalCount, count, games, removedGhids}. Each game is {ghid, sport, leagueId, awayTeam, homeTeam, commenceTime, lastUpdateMs, markets, removedGmids}, with full: true when the stream sends that game for the first time (markets then lists every market it has), and dstGameId, dstPlayerProps and dstHeadToHeadProps only when they changed (null: no longer attached). A market is the same object GET /api/v2/mybookie/{sport} serves, keyed by gmid: replace it whole. hash and timestamp are the board's after the message, as GET /api/v2/mybookie/{sport} reports them in meta.hash and meta.timestamp. To sync: subscribe, hold the messages, load GET /api/v2/mybookie/{sport}, then apply the held messages whose streamId equals its meta.streamId and whose timestamp is later than its meta.timestamp. seq goes up by 1 per message for a sport within one streamId; a gap, a message from another streamId, or a reconnect means you may have missed a change: load REST again (two streams run side by side for a minute while we restart).",
       "documented": true,
       "payload": {
         "$ref": "openapi.json#/components/schemas/V2Update"
@@ -468,7 +476,7 @@
     },
     "prophetx-update": {
       "access": "WebSocket access: Hall of Fame, or any paid tier with the WebSocket add-on",
-      "description": "ProphetX sports exchange odds and liquidity deltas, pushed on change.",
+      "description": "ProphetX sports exchange odds and liquidity deltas, sent when a price changes. feed.mode on each message is live while ProphetX pushes price changes to us and the board is verified, partial while pushes flow but it is not verified yet, and rest while prices come only from our REST refresh, which reads each game about every feed.restCycleSeconds. Each market carries owls: { lastUpdate, source }, when and how we read that price (push or rest); even when feed.mode is live, some markets may only be refreshed by REST, which owls.source shows. A market is sent when its price changes: a push or REST read that repeats the price already sent is not sent again (GET /api/v1/prophetx/odds shows its newer owls.lastUpdate). A market can also be sent with an unchanged price when we learn its name and category, which pushes from ProphetX do not carry. A message never removes a market: one ProphetX withdrew, or one filed under a key that changed, stays in your copy until you reconcile with GET /api/v1/prophetx/odds (markets are keyed {market_id}:{line}, as that endpoint describes).",
       "documented": true,
       "payload": {
         "$ref": "openapi.json#/components/schemas/ProphetXDeltaPayload"
@@ -538,6 +546,14 @@
       "documented": false,
       "payload": {
         "$ref": "openapi.json#/components/schemas/ClientSubscription"
+      }
+    },
+    "sxbet-v2-update": {
+      "access": "WebSocket access: Hall of Fame, or any paid tier with the WebSocket add-on",
+      "description": "SX Bet (v2) changed entries, each whole, in batches each second: event catalogs and odds-<id> best prices (maker-frame probabilities, USDC sizes), plus removedIds. Load the REST board first.",
+      "documented": true,
+      "payload": {
+        "$ref": "openapi.json#/components/schemas/V2Update"
       }
     },
     "thescore-v2-update": {

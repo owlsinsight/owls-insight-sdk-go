@@ -4,6 +4,69 @@ All notable changes to this module are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the module uses
 [semantic versioning](https://semver.org/).
 
+## [0.15.0] - 2026-12-01
+
+### Added
+
+- SX Bet v2 (book `sxbet`), a peer-to-peer sports exchange whose binary markets are priced as
+  implied probabilities, through `GetV2`, `GetV2Markets` and `GetV2Leagues`. nfl, ncaaf, nba
+  and ncaab are one league each; soccer is keyed per SX league (`english-premier-league-29`)
+  and the league is required (a 400 without it). `Data` holds two entries per SX event, keyed
+  by SX's event id lower-cased: the catalog (`SxBetEvent`, with `SxBetFixture` and
+  `SxBetMarket`) and `odds-<eventId>` (`SxBetOdds`: `BestOdds[marketHash]` is SX's best
+  level per side, `SxBetBestOdds` and `SxBetLevel`, in the resting MAKER's frame). Stale after
+  180 s.
+  The Go names drop the TypeScript SDK's `V2` (`SxBetV2Event` there) on purpose: they are
+  written by hand, and generated models may later take the `SxBetV2` names.
+  `IsSxBetOddsKey(key)` tells a price entry's key from a catalog entry's.
+- SX Bet price helpers: `SxBetBackPrices(row)` (the price to BACK each outcome, outcome one
+  from the makers resting on outcome two and the reverse), `SxBetBackPrice(level)`,
+  `SxBetProbability` and `SxBetUSDC`. `SxBetPrice` carries `Probability`, `Decimal`, `American`
+  (rounded half up on the exact ratio, with `math/big`) and the most you can stake against the
+  level, `MaxStake` (USDC base units) and `MaxStakeUSDC`. A malformed string is an error (a
+  malformed `Size` too, even beside an out-of-range probability, where the TypeScript helper
+  returns null); no level, or a probability not strictly between 0 and 1e20, is no price
+  (nil).
+- `sxbet-v2-update` in `V2EventName` and the event layer: changed catalog and `odds-*`
+  entries, each whole, in batches each second, with `RemovedIds`. Subscribe with
+  `V2: map[string]map[string]any{"sxbet": {"nfl": "*", "soccer": []string{"english-premier-league-29"}}}`.
+- `GetBooks` (`GET /api/v1/books`, `BooksParams`): every venue the API serves with the US
+  states it is available in, filtered by `State` and `Kind`. All paying plans.
+- `GetPromos` (`GET /api/v1/promos`, `PromosParams`) and `GetPromoBooks`
+  (`GET /api/v1/promos/books`): the current promotions and odds boosts of the books the feed
+  carries (DraftKings promotions, Bally Bet odds boosts), as published. All paying plans.
+- `CompareParlay` (`POST /api/v1/parlay/compare`, MVP and Hall of Fame): a standard parlay of
+  2 to 12 legs from different games, priced on every book from our own `/odds` and `/props`
+  boards. `ParlayCompareParams` and `ParlayLeg` are hand-written (excluded from generation);
+  the response types are generated. Refusals are `*APIError` values with a `PARLAY_*` code
+  and the body in `Details`. Never retried.
+- `EventMyBookieMarketsV2Update` (`mybookie-markets-v2-update`) and `MyBookieV2MarketsUpdate` /
+  `MyBookieV2ChangedGame`: opt in with `"changedMarketsOnly": true` on the mybookie v2
+  subscription to receive each changed game with only its changed markets instead of
+  `mybookie-v2-update`. `V2Meta.StreamID` and `V2Meta.Hash` (MyBookie's board sends them;
+  the Go overlay adds them until the TypeScript SDK's spec declares them) let you follow the
+  documented sync. The vendored `spec/ws.json` names `V2Update` as this event's payload until
+  the TypeScript SDK's spec is corrected: decode it into `MyBookieV2MarketsUpdate`.
+- Generated models: `BooksResponse`, `BookCatalogEntry`, `PromosResponse`, `Promo`,
+  `PromoBoost`, `PromoBooksResponse`, `ParlayCompareResponse` and its parts,
+  `SxBetV2BookSubscription`, `MyBookieV2BookSubscription.ChangedMarketsOnly`, and the ProphetX
+  freshness types (see Changed).
+
+### Changed
+
+- **Breaking:** `ProphetXOddsMeta.Freshness` is now a `*ProphetXFreshness` (it was an
+  anonymous `*struct{AgeSeconds; Stale}`). Code that reads `Freshness.AgeSeconds` and
+  `Freshness.Stale` still compiles; code that builds the old struct (mocks, tests) does not.
+  Its meaning changed in the API on 2026-11-18: `AgeSeconds` is now how old the prices are
+  (since the oldest returned price was read when the feed is `partial` or `rest`), and the
+  stored snapshot's age moved to `SnapshotAgeSeconds`; `Source`, `RefreshedBy`,
+  `LastLiveEventAt` and `RefreshCycleSeconds` are new. Markets carry `Owls`
+  (`ProphetXOwlsStamp`) and `prophetx-update` carries `Feed` (`ProphetXFeedBlock`).
+- The vendored spec is regenerated from the TypeScript SDK's 0.101.0 spec at 6718b75 (which
+  carries 0.99.0 and 0.100.0). It also documents the spread and total fair's `anchor`, `realtime` or
+  `odds`. Prop categories are plain strings here, so the new `first_basket_scorer`,
+  `first_rush_yards` and `first_reception_yards` need no change.
+
 ## [0.14.0] - 2026-11-17
 
 ### Added
