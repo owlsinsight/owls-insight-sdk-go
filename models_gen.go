@@ -1076,6 +1076,21 @@ type ConnectErrorData struct {
 	Retryable *bool `json:"retryable,omitempty"`
 }
 
+// DabbleV2BookSubscription Per-sport filter for `v2: { dabble: {...} }`: `'*'`, or soccer competition keys.
+type DabbleV2BookSubscription struct {
+	Cs2    *json.RawMessage `json:"cs2,omitempty"`
+	Mlb    *json.RawMessage `json:"mlb,omitempty"`
+	Mma    *json.RawMessage `json:"mma,omitempty"`
+	Nba    *json.RawMessage `json:"nba,omitempty"`
+	Ncaab  *json.RawMessage `json:"ncaab,omitempty"`
+	Ncaaf  *json.RawMessage `json:"ncaaf,omitempty"`
+	Nfl    *json.RawMessage `json:"nfl,omitempty"`
+	Nhl    *json.RawMessage `json:"nhl,omitempty"`
+	Soccer *json.RawMessage `json:"soccer,omitempty"`
+	Tennis *json.RawMessage `json:"tennis,omitempty"`
+	Wnba   *json.RawMessage `json:"wnba,omitempty"`
+}
+
 // DayScheduleBuildWindow The days the schedule is built for: three UTC days back to nine ahead.
 type DayScheduleBuildWindow struct {
 	From *string `json:"from,omitempty"`
@@ -3130,6 +3145,92 @@ type LiveMatchStats struct {
 	YellowCards     *HomeAway `json:"yellowCards,omitempty"`
 }
 
+// LivePlayerStatsGame One game in the list returned without `eventId`.
+type LivePlayerStatsGame struct {
+	AsOf        *string  `json:"asOf,omitempty"`
+	Away        *string  `json:"away,omitempty"`
+	EventID     *string  `json:"eventId,omitempty"`
+	Home        *string  `json:"home,omitempty"`
+	PlayerCount *float64 `json:"playerCount,omitempty"`
+	State       *string  `json:"state,omitempty"`
+}
+
+// LivePlayerStatsPlayer One player row of a live box score.
+type LivePlayerStatsPlayer struct {
+	Jersey           *string `json:"jersey,omitempty"`
+	Name             *string `json:"name,omitempty"`
+	NotPlayingReason *string `json:"notPlayingReason,omitempty"`
+
+	// OnCourt Basketball only: on the floor at this read; null otherwise.
+	OnCourt  *bool   `json:"onCourt,omitempty"`
+	Played   *bool   `json:"played,omitempty"`
+	PlayerID *string `json:"playerId,omitempty"`
+	Position *string `json:"position,omitempty"`
+
+	// Role Hockey only: skater or goalie; null otherwise.
+	Role      *string `json:"role,omitempty"`
+	ShortName *string `json:"shortName,omitempty"`
+	Starter   *bool   `json:"starter,omitempty"`
+
+	// Stats Counting stats by name (points, rebounds, goals, timeOnIce, ...); null for a player who has not played.
+	Stats            map[string]interface{} `json:"stats,omitempty"`
+	Team             *string                `json:"team,omitempty"`
+	TeamAbbreviation *string                `json:"teamAbbreviation,omitempty"`
+	TeamName         *string                `json:"teamName,omitempty"`
+}
+
+// LivePlayerStatsResponse `GET /api/v1/{sport}/stats/players` (Rookie and above). With `eventId`: one game's box score
+// (`players`, `game`, `teams`, `meta.asOf` / `changedAt`). Without it: `games`, the games that have
+// live player stats.
+type LivePlayerStatsResponse struct {
+	Away    *string  `json:"away,omitempty"`
+	Count   *float64 `json:"count,omitempty"`
+	EventID *string  `json:"eventId,omitempty"`
+
+	// FeedEventID The league feed's own id for the game (the games list's id, and plays-update's).
+	FeedEventID *string `json:"feedEventId,omitempty"`
+	Game        *struct {
+		Clock  *string  `json:"clock,omitempty"`
+		Detail *string  `json:"detail,omitempty"`
+		Period *float64 `json:"period,omitempty"`
+		Score  *struct {
+			Away *float64 `json:"away,omitempty"`
+			Home *float64 `json:"home,omitempty"`
+		} `json:"score,omitempty"`
+		State *string `json:"state,omitempty"`
+	} `json:"game,omitempty"`
+
+	// Games Without `eventId`.
+	Games []LivePlayerStatsGame `json:"games,omitempty"`
+	Home  *string               `json:"home,omitempty"`
+	Meta  *struct {
+		AgeSeconds        *float64 `json:"ageSeconds,omitempty"`
+		AsOf              *string  `json:"asOf,omitempty"`
+		ChangedAt         *string  `json:"changedAt,omitempty"`
+		Source            *string  `json:"source,omitempty"`
+		SourceAgeSeconds  *float64 `json:"sourceAgeSeconds,omitempty"`
+		StaleAfterSeconds *float64 `json:"staleAfterSeconds,omitempty"`
+		Timestamp         *string  `json:"timestamp,omitempty"`
+	} `json:"meta,omitempty"`
+	Players []LivePlayerStatsPlayer `json:"players,omitempty"`
+	Sport   *string                 `json:"sport,omitempty"`
+	State   *string                 `json:"state,omitempty"`
+	Status  *string                 `json:"status,omitempty"`
+	Success *bool                   `json:"success,omitempty"`
+	Teams   *struct {
+		Away *struct {
+			Abbreviation *string  `json:"abbreviation,omitempty"`
+			Name         *string  `json:"name,omitempty"`
+			Score        *float64 `json:"score,omitempty"`
+		} `json:"away,omitempty"`
+		Home *struct {
+			Abbreviation *string  `json:"abbreviation,omitempty"`
+			Name         *string  `json:"name,omitempty"`
+			Score        *float64 `json:"score,omitempty"`
+		} `json:"home,omitempty"`
+	} `json:"teams,omitempty"`
+}
+
 // LowvigV2BookSubscription defines model for LowvigV2BookSubscription.
 type LowvigV2BookSubscription struct {
 	// Boxing Per-sport league filter for v2 WebSocket subscriptions. Use `'*'` to
@@ -3990,6 +4091,19 @@ type ParlayOddsBoardMeta struct {
 	Timestamp *string `json:"timestamp,omitempty"`
 }
 
+// ParlayPlayV2BookSubscription Per-sport filter for `v2: { parlayplay: {...} }`: `'*'`, or soccer competition keys.
+type ParlayPlayV2BookSubscription struct {
+	Cs2    *json.RawMessage `json:"cs2,omitempty"`
+	Mma    *json.RawMessage `json:"mma,omitempty"`
+	Nba    *json.RawMessage `json:"nba,omitempty"`
+	Ncaab  *json.RawMessage `json:"ncaab,omitempty"`
+	Ncaaf  *json.RawMessage `json:"ncaaf,omitempty"`
+	Nfl    *json.RawMessage `json:"nfl,omitempty"`
+	Nhl    *json.RawMessage `json:"nhl,omitempty"`
+	Soccer *json.RawMessage `json:"soccer,omitempty"`
+	Wnba   *json.RawMessage `json:"wnba,omitempty"`
+}
+
 // ParlayPropSport The sports with a `/props` board: a `player_prop` leg on any other sport is a 400.
 type ParlayPropSport = string
 
@@ -4602,6 +4716,21 @@ type PolymarketV2BookSubscription struct {
 	// filter to a specific set. League keys come from the corresponding
 	// `/leagues` REST endpoint.
 	Wnba *V2LeagueFilter `json:"wnba,omitempty"`
+}
+
+// PrizePicksV2BookSubscription Per-sport filter for `v2: { prizepicks: {...} }`: `'*'`, or soccer competition keys.
+type PrizePicksV2BookSubscription struct {
+	Cs2    *json.RawMessage `json:"cs2,omitempty"`
+	Mlb    *json.RawMessage `json:"mlb,omitempty"`
+	Mma    *json.RawMessage `json:"mma,omitempty"`
+	Nba    *json.RawMessage `json:"nba,omitempty"`
+	Ncaab  *json.RawMessage `json:"ncaab,omitempty"`
+	Ncaaf  *json.RawMessage `json:"ncaaf,omitempty"`
+	Nfl    *json.RawMessage `json:"nfl,omitempty"`
+	Nhl    *json.RawMessage `json:"nhl,omitempty"`
+	Soccer *json.RawMessage `json:"soccer,omitempty"`
+	Tennis *json.RawMessage `json:"tennis,omitempty"`
+	Wnba   *json.RawMessage `json:"wnba,omitempty"`
 }
 
 // Promo One promotion or odds boost, as the book published it (normalized in name only).
@@ -6223,6 +6352,9 @@ type SgpBatchResponse struct {
 	Meta *SgpBatchMeta `json:"meta,omitempty"`
 	Mode *string       `json:"mode,omitempty"`
 
+	// Notices Advance notices for books whose plan minimum starts soon (SgpNotice); absent when none.
+	Notices []SgpNotice `json:"notices,omitempty"`
+
 	// Results One per parlay, in request order.
 	Results []SgpBatchResult `json:"results,omitempty"`
 	Sport   *string          `json:"sport,omitempty"`
@@ -6265,6 +6397,8 @@ type SgpBatchResult struct {
 	// - `ambiguous-event`: two games match (a doubleheader without `-G2`), or the
 	//   book lists this matchup at a different start, so it is a different game.
 	// - `unsupported`: the book does not price this sport or one of the legs (`reason`).
+	// - `tier-required`: your plan is below the book's minimum (FanDuel and bet365 are Hall
+	//   of Fame only, and DraftKings from 2026-12-16).
 	// - `disabled`: that book's pricing is paused.
 	// - `skipped`: `fanduel: "skip"`.
 	//
@@ -6411,6 +6545,11 @@ type SgpBuildMeta struct {
 	// API v2.348.0.
 	ResolvedAt *string `json:"resolvedAt,omitempty"`
 
+	// State A US state (jurisdiction) for SGP pricing: two letters, case-insensitive (the API trims and
+	// lower-cases it, so `"NY"` is `"ny"`; `meta.state` comes back lower-case). DraftKings prices per
+	// state (default `"nj"`); a book that does not vary by state ignores it.
+	State *SgpState `json:"state,omitempty"`
+
 	// Timestamp The same instant as `resolvedAt`: when the legs were resolved, BEFORE
 	// pricing. It is not the quote time; use `pricedAt` for that.
 	Timestamp *string `json:"timestamp,omitempty"`
@@ -6481,6 +6620,9 @@ type SgpBuildResponse struct {
 	//
 	// The fields marked "API v2.348.0" are absent from older API versions.
 	Meta *SgpBuildMeta `json:"meta,omitempty"`
+
+	// Notices On a successful response: advance notices (SgpNotice); absent when there are none.
+	Notices []SgpNotice `json:"notices,omitempty"`
 
 	// Pricing `"<book>-slip"` on a 200 (`"fanduel-slip"`, `"draftkings-slip"`, ...): the
 	// price is that book's own bet-slip answer.
@@ -6638,6 +6780,8 @@ type SgpCompareBook struct {
 	// - `ambiguous-event`: two games match (a doubleheader without `-G2`), or the
 	//   book lists this matchup at a different start, so it is a different game.
 	// - `unsupported`: the book does not price this sport or one of the legs (`reason`).
+	// - `tier-required`: your plan is below the book's minimum (FanDuel and bet365 are Hall
+	//   of Fame only, and DraftKings from 2026-12-16).
 	// - `disabled`: that book's pricing is paused.
 	// - `skipped`: `fanduel: "skip"`.
 	//
@@ -6683,6 +6827,8 @@ type SgpCompareBookResult struct {
 //   - `ambiguous-event`: two games match (a doubleheader without `-G2`), or the
 //     book lists this matchup at a different start, so it is a different game.
 //   - `unsupported`: the book does not price this sport or one of the legs (`reason`).
+//   - `tier-required`: your plan is below the book's minimum (FanDuel and bet365 are Hall
+//     of Fame only, and DraftKings from 2026-12-16).
 //   - `disabled`: that book's pricing is paused.
 //   - `skipped`: `fanduel: "skip"`.
 //
@@ -6736,9 +6882,12 @@ type SgpCompareResponse struct {
 	Legs []SgpLeg `json:"legs,omitempty"`
 
 	// Meta `meta` of a SgpCompareResponse.
-	Meta    *SgpCompareMeta `json:"meta,omitempty"`
-	Sport   *string         `json:"sport,omitempty"`
-	Success *bool           `json:"success,omitempty"`
+	Meta *SgpCompareMeta `json:"meta,omitempty"`
+
+	// Notices Advance notices for books whose plan minimum starts soon (SgpNotice); absent when none.
+	Notices []SgpNotice `json:"notices,omitempty"`
+	Sport   *string     `json:"sport,omitempty"`
+	Success *bool       `json:"success,omitempty"`
 }
 
 // SgpCompareResultMeta `meta` of a book's `result` in a comparison: the build's meta, plus the cache
@@ -6797,6 +6946,11 @@ type SgpCompareResultMeta struct {
 	// API v2.348.0.
 	ResolvedAt *string `json:"resolvedAt,omitempty"`
 
+	// State A US state (jurisdiction) for SGP pricing: two letters, case-insensitive (the API trims and
+	// lower-cases it, so `"NY"` is `"ny"`; `meta.state` comes back lower-case). DraftKings prices per
+	// state (default `"nj"`); a book that does not vary by state ignores it.
+	State *SgpState `json:"state,omitempty"`
+
 	// Timestamp The same instant as `resolvedAt`: when the legs were resolved, BEFORE
 	// pricing. It is not the quote time; use `pricedAt` for that.
 	Timestamp *string `json:"timestamp,omitempty"`
@@ -6833,8 +6987,11 @@ type SgpEventsResponse struct {
 	Meta   *struct {
 		Timestamp *string `json:"timestamp,omitempty"`
 	} `json:"meta,omitempty"`
-	Sport   *string `json:"sport,omitempty"`
-	Success *bool   `json:"success,omitempty"`
+
+	// Notices Advance notices for the named book (see SgpNotice); absent when there are none.
+	Notices []SgpNotice `json:"notices,omitempty"`
+	Sport   *string     `json:"sport,omitempty"`
+	Success *bool       `json:"success,omitempty"`
 }
 
 // SgpFairBlock Our estimate of a same game parlay's price (`fair` on SgpBuildResponse
@@ -6961,6 +7118,12 @@ type SgpFdSelection struct {
 	SelectionID *float64 `json:"selectionId,omitempty"`
 }
 
+// SgpFightMarket The market family of an MMA `fight` leg (FanDuel's same-game-parlay tab for one fight):
+// `moneyline` (the winner), `total_rounds` (over/under, takes `point`), `method` (how the fight
+// ends, e.g. `"Charles Oliveira by KO/TKO"`), `go_distance` (`"Yes"` / `"No"`), `round`
+// (`"Round 2"`).
+type SgpFightMarket = string
+
 // SgpHistoryFair Our fair-price estimate stored with a quote: the decimal price and the
 // correlation factor it used. Only a `buildSgp` quote made with `fair: true`
 // can carry one: `compareSgp`, `compareSgpCombo` and `batchSgp` record their
@@ -6982,10 +7145,13 @@ type SgpHistoryLeg struct {
 	// Description How the book named the selection it priced.
 	Description *string  `json:"description,omitempty"`
 	Line        *float64 `json:"line,omitempty"`
-	Period      *string  `json:"period,omitempty"`
-	Player      *string  `json:"player,omitempty"`
-	Point       *float64 `json:"point,omitempty"`
-	Selection   *string  `json:"selection,omitempty"`
+
+	// Market `fight` legs (MMA): the market family.
+	Market    *string  `json:"market,omitempty"`
+	Period    *string  `json:"period,omitempty"`
+	Player    *string  `json:"player,omitempty"`
+	Point     *float64 `json:"point,omitempty"`
+	Selection *string  `json:"selection,omitempty"`
 
 	// SelectionIds The book's ids for a leg's selection in the price history.
 	SelectionIds *SgpHistorySelectionIds `json:"selection_ids,omitempty"`
@@ -7083,6 +7249,28 @@ type SgpHistorySelectionIds struct {
 	SelectionID *json.RawMessage `json:"selectionId,omitempty"`
 }
 
+// SgpNotice An advance notice on a successful SGP response (`notices`): a book's plan minimum that starts
+// on a date. Today: DraftKings same-game-parlay pricing becomes Hall of Fame only on
+// 2026-12-16T08:00:00Z, so until then a lower plan's DraftKings builds and events, and its
+// compare and batch responses, carry one. Error bodies never carry notices.
+type SgpNotice struct {
+	// Book The book the change applies to (`"draftkings"`).
+	Book *string `json:"book,omitempty"`
+
+	// Code `"SGP_BOOK_TIER_CHANGE"`; new codes can appear.
+	Code *string `json:"code,omitempty"`
+
+	// EffectiveAt ISO 8601: when it takes effect.
+	EffectiveAt *string `json:"effectiveAt,omitempty"`
+
+	// Message Prose, including the books your plan keeps.
+	Message *string `json:"message,omitempty"`
+
+	// RequiredTier The plan the book will require (`"hall_of_fame"`).
+	RequiredTier *string `json:"requiredTier,omitempty"`
+	UpgradeURL   *string `json:"upgradeUrl,omitempty"`
+}
+
 // SgpPeriod One period of an NHL game: the 1st, 2nd or 3rd period. A moneyline, spread or
 // total leg with a `period` prices that period instead of the full game; only
 // Hard Rock prices period legs: on RestClient.buildSgp every other
@@ -7130,11 +7318,33 @@ type SgpResolvedLeg struct {
 	} `json:"single,omitempty"`
 }
 
+// SgpState A US state (jurisdiction) for SGP pricing: two letters, case-insensitive (the API trims and
+// lower-cases it, so `"NY"` is `"ny"`; `meta.state` comes back lower-case). DraftKings prices per
+// state (default `"nj"`); a book that does not vary by state ignores it.
+type SgpState = string
+
 // ShootingSplit defines model for ShootingSplit.
 type ShootingSplit struct {
 	Attempted  *float64 `json:"attempted,omitempty"`
 	Made       *float64 `json:"made,omitempty"`
 	Percentage *float64 `json:"percentage,omitempty"`
+}
+
+// SleeperV2BookSubscription Per-sport filter for `v2: { sleeper: {...} }`: `'*'`, or soccer competition keys.
+type SleeperV2BookSubscription struct {
+	Cs2    *json.RawMessage `json:"cs2,omitempty"`
+	Mma    *json.RawMessage `json:"mma,omitempty"`
+	Nba    *json.RawMessage `json:"nba,omitempty"`
+	Ncaab  *json.RawMessage `json:"ncaab,omitempty"`
+	Ncaaf  *json.RawMessage `json:"ncaaf,omitempty"`
+	Nfl    *json.RawMessage `json:"nfl,omitempty"`
+	Nhl    *json.RawMessage `json:"nhl,omitempty"`
+	Soccer *json.RawMessage `json:"soccer,omitempty"`
+}
+
+// SmarketsV2BookSubscription Per-sport filter for `v2: { smarkets: {...} }`: `'*'`, or competition keys (`{ soccer: ['epl'] }`).
+type SmarketsV2BookSubscription struct {
+	Soccer *json.RawMessage `json:"soccer,omitempty"`
 }
 
 // SoccerPlayDetail Soccer: a play is a match incident (type `Goal`, `Own goal`, `Penalty`, `Yellow Card`,
@@ -7188,6 +7398,18 @@ type SoccerScoreDetail struct {
 		Away *float64 `json:"away,omitempty"`
 		Home *float64 `json:"home,omitempty"`
 	} `json:"regulation,omitempty"`
+}
+
+// SplashV2BookSubscription Per-sport filter for `v2: { splash: {...} }`: `'*'`, or soccer competition keys.
+type SplashV2BookSubscription struct {
+	Mlb    *json.RawMessage `json:"mlb,omitempty"`
+	Nba    *json.RawMessage `json:"nba,omitempty"`
+	Ncaab  *json.RawMessage `json:"ncaab,omitempty"`
+	Ncaaf  *json.RawMessage `json:"ncaaf,omitempty"`
+	Nfl    *json.RawMessage `json:"nfl,omitempty"`
+	Nhl    *json.RawMessage `json:"nhl,omitempty"`
+	Soccer *json.RawMessage `json:"soccer,omitempty"`
+	Wnba   *json.RawMessage `json:"wnba,omitempty"`
 }
 
 // SplitsBookEntry One book's figures for a game. A market the book has not published for the game is
@@ -7891,6 +8113,9 @@ type V2Subscription struct {
 	// Bovada Per-sport filter for `v2: { bovada: {...} }`. Every sport is one league: pass `'*'`.
 	Bovada *BovadaV2BookSubscription `json:"bovada,omitempty"`
 
+	// Dabble Per-sport filter for `v2: { dabble: {...} }`: `'*'`, or soccer competition keys.
+	Dabble *DabbleV2BookSubscription `json:"dabble,omitempty"`
+
 	// Draftkings Per-book subscription shape for DraftKings v2 events.
 	//
 	// Each key is a sport `draftkings-v2-update` carries. Soccer and mma are multi-league
@@ -7939,6 +8164,9 @@ type V2Subscription struct {
 	// one league each: pass `'*'`. The others: `'*'` or league keys from `getOnyxOddsV2Leagues`.
 	Onyxodds *OnyxOddsV2BookSubscription `json:"onyxodds,omitempty"`
 
+	// Parlayplay Per-sport filter for `v2: { parlayplay: {...} }`: `'*'`, or soccer competition keys.
+	Parlayplay *ParlayPlayV2BookSubscription `json:"parlayplay,omitempty"`
+
 	// Pinnacle Per-book subscription shape for Pinnacle v2 events.
 	//
 	// Single-league sports (wnba, nba, mlb, nhl, ncaab, ncaaf, nfl) map 1:1
@@ -7958,11 +8186,23 @@ type V2Subscription struct {
 	// of tag slugs to filter.
 	Polymarket *PolymarketV2BookSubscription `json:"polymarket,omitempty"`
 
+	// Prizepicks Per-sport filter for `v2: { prizepicks: {...} }`: `'*'`, or soccer competition keys.
+	Prizepicks *PrizePicksV2BookSubscription `json:"prizepicks,omitempty"`
+
 	// Propbuilder Per-sport filter for `v2: { propbuilder: {...} }`. Every sport is one league: pass `'*'`.
 	Propbuilder *PropbuilderV2BookSubscription `json:"propbuilder,omitempty"`
 
 	// Rebet Per-sport filter for `v2: { rebet: {...} }`.
 	Rebet *RebetV2BookSubscription `json:"rebet,omitempty"`
+
+	// Sleeper Per-sport filter for `v2: { sleeper: {...} }`: `'*'`, or soccer competition keys.
+	Sleeper *SleeperV2BookSubscription `json:"sleeper,omitempty"`
+
+	// Smarkets Per-sport filter for `v2: { smarkets: {...} }`: `'*'`, or competition keys (`{ soccer: ['epl'] }`).
+	Smarkets *SmarketsV2BookSubscription `json:"smarkets,omitempty"`
+
+	// Splash Per-sport filter for `v2: { splash: {...} }`: `'*'`, or soccer competition keys.
+	Splash *SplashV2BookSubscription `json:"splash,omitempty"`
 
 	// Sxbet Per-sport filter for `v2: { sxbet: {...} }`. nfl, ncaaf, nba and ncaab are one league each: pass
 	// `'*'`. soccer: `'*'` or SX league keys from `getSxBetV2Leagues('soccer')`.

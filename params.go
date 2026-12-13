@@ -449,8 +449,10 @@ type SgpBuildParams struct {
 	// is raw JSON: a number on FanDuel (send its digits) and a JSON string on every
 	// other book, such as BetMGM NFL's "6:43680" (send it unquoted).
 	EventID string `json:"eventId"`
-	// Book is "fanduel", "draftkings", "hardrock", "betrivers", "ballybet" or
-	// "betmgm". Any other value is a 400 with code SGP_BOOK_UNSUPPORTED.
+	// Book is "fanduel", "draftkings", "hardrock", "betrivers", "ballybet",
+	// "betmgm", "caesars" or "bet365". Any other value is a 400 with code
+	// SGP_BOOK_UNSUPPORTED; a book above the plan's minimum is a 403
+	// SGP_BOOK_TIER_REQUIRED (see BuildSgp).
 	Book string `json:"book"`
 	// Legs holds 2 to 12 legs.
 	Legs []SgpLeg `json:"legs"`
@@ -460,6 +462,13 @@ type SgpBuildParams struct {
 	// any limit (below Rookie the builder itself is a 403 FORBIDDEN); a 503
 	// SGP_FEATURE_DISABLED means the fair price is not switched on yet.
 	Fair bool `json:"fair,omitempty"`
+	// State is the US state to price in, two letters, case-insensitive (the API
+	// lower-cases it); empty sends nothing, and the server's default is "nj". Only
+	// books that vary price by state read it (DraftKings today); the others ignore
+	// it. Not two letters: a 400 SGP_STATE_INVALID; a state the book does not run
+	// in: a 400 SGP_STATE_UNSUPPORTED (Details lists supportedStates). The state
+	// priced comes back as Meta.State.
+	State string `json:"state,omitempty"`
 }
 
 // SgpLeg is one leg of a same game parlay. Type is one of:
@@ -471,6 +480,12 @@ type SgpBuildParams struct {
 //   - "team_total": one team's own full-game total (Hard Rock NHL): Team,
 //     Selection "over" or "under", and Point, a line Hard Rock lists for that team.
 //   - "player_prop": Player, Category, Side and Line.
+//   - "fight": MMA only (UFC and PFL, FanDuel): one market of the fight. Market
+//     is "moneyline" (Selection, the fighter), "total_rounds" (Selection "Over"
+//     or "Under", and Point, the rounds line such as 2.5), "method" (Selection
+//     the method as FanDuel lists it, "Charles Oliveira by KO/TKO"),
+//     "go_distance" (Selection "Yes" or "No") or "round" (Selection "Round 2").
+//     Every other sport refuses it with a 400.
 //
 // Period is "P1", "P2" or "P3" on an NHL moneyline, spread or total leg, and
 // prices that period instead of the full game. Only Hard Rock prices period and
@@ -479,6 +494,7 @@ type SgpBuildParams struct {
 // why), and CompareSgp and BatchSgp report that book with status "unsupported".
 type SgpLeg struct {
 	Type      string   `json:"type"`
+	Market    string   `json:"market,omitempty"`
 	Team      string   `json:"team,omitempty"`
 	Selection string   `json:"selection,omitempty"`
 	Point     *float64 `json:"point,omitempty"`
@@ -498,7 +514,9 @@ type SgpCompareParams struct {
 	// Legs holds the same legs BuildSgp takes, 1 to 12, sent to every book.
 	Legs []SgpLeg `json:"legs"`
 	// Books are the books to ask ("fanduel", "draftkings", "hardrock",
-	// "betrivers", "ballybet", "betmgm"). Empty means every book.
+	// "betrivers", "ballybet", "betmgm", "caesars", "bet365"). Empty means every
+	// book. A book above the plan's minimum comes back with Status
+	// "tier-required".
 	Books []string `json:"books,omitempty"`
 	// DeadlineMs is how long to wait for the books, 1000 to 15000 ms. 0 sends
 	// nothing: the server's default is 6000. Keep the client's timeout above it.
@@ -512,6 +530,11 @@ type SgpCompareParams struct {
 	Fair bool `json:"fair,omitempty"`
 	// Fresh never uses a cached quote: every book is priced now.
 	Fresh bool `json:"fresh,omitempty"`
+	// State is the US state every state-varying book prices in (DraftKings
+	// today), two letters; empty sends nothing (the server's default is "nj"). Not
+	// two letters: a 400 SGP_STATE_INVALID; a book that does not run in that state
+	// is listed with Status "unsupported".
+	State string `json:"state,omitempty"`
 }
 
 // SgpComboLegInput is one leg of a Kalshi combo, named by its own market in
@@ -580,6 +603,9 @@ type SgpBatchParams struct {
 	Fair bool `json:"fair,omitempty"`
 	// Fresh never uses a cached quote.
 	Fresh bool `json:"fresh,omitempty"`
+	// State is the US state, as on SgpCompareParams (DraftKings today; empty sends
+	// nothing, the server's default is "nj").
+	State string `json:"state,omitempty"`
 }
 
 // SgpHistoryParams selects GetSgpHistory. Name the game one way, never both: by

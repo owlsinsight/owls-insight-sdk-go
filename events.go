@@ -73,7 +73,8 @@ var (
 		"draftkings", "fanduel", "bet365", "mybookie", "kalshi", "polymarket", "thunderpick",
 		"pinnacle", "versus", "betonline", "lowvig", "betrivers", "fanaticsmarkets", "betus",
 		"bet105", "4casters", "tippmixpro", "ballybet", "propbuilder", "bovada", "fanatics",
-		"thescore", "fliff", "onyxodds", "rebet", "bet365us", "sxbet",
+		"thescore", "fliff", "onyxodds", "rebet", "bet365us", "sxbet", "sleeper", "parlayplay",
+		"splash", "prizepicks", "dabble", "smarkets",
 	}
 )
 

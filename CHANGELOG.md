@@ -4,6 +4,81 @@ All notable changes to this module are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the module uses
 [semantic versioning](https://semver.org/).
 
+## [0.16.0] - 2026-12-13
+
+### Added
+
+- Five pick'em v2 books, live in the API: Sleeper (book `sleeper`), Splash (`splash`),
+  ParlayPlay (`parlayplay`), PrizePicks (`prizepicks`) and Dabble (`dabble`), through `GetV2`,
+  `GetV2Markets` and `GetV2Leagues`. They are daily-fantasy pick'em boards, not sportsbooks:
+  there are no odds, and each book prices a More/Less pick its own way, passed through as
+  published (Sleeper's `payout_multiplier` and ParlayPlay's `decimalPriceOver` /
+  `decimalPriceUnder`, Splash's `over_probability` / `under_probability`, PrizePicks'
+  `odds_type` standard, goblin or demon, Dabble's `price` per side as a decimal string). `Data`
+  holds one entry per game, keyed `game-<id>` (PrizePicks also `league-<id>` for projections
+  with no game). Every sport is one league except soccer, keyed by competition (each book its
+  own keys, from `GetV2Leagues`); an empty league merges the competitions (`Meta.Merged`,
+  `Leagues`). `Meta.Status` reads `stale` past 120 s (Sleeper, ParlayPlay), 150 s (Splash,
+  Dabble) or 180 s (PrizePicks). As for most v2 books, the entries stay raw JSON in Go (the
+  TypeScript SDK types them).
+- Smarkets v2 (book `smarkets`), a UK betting exchange, soccer only: a curated set of major
+  competitions keyed `epl`, `laliga`, `champions-league`, ... (an empty league merges them).
+  One entry per game, `game-<eventId>` (`SmarketsGame`): its main markets (`SmarketsMarket`),
+  each market's contracts (`SmarketsContract`, one per outcome) and each contract's order
+  book, `Bids` and `Offers` of `SmarketsLevel` `{Price, Quantity}`: `Price` the implied
+  probability x 10000 (3077 is 30.77%, decimal 3.25), `Quantity` the level's total pot if
+  matched (backer's plus layer's stake) in 1/10000 GBP. `Meta.Status` reads `stale` past
+  300 s. The level's fields are `json.Number`, so a level with a missing, null or fractional
+  value does not fail the decode of the whole game.
+- Smarkets price helpers, on the rule the four SDKs share: `SmarketsBackPrice(contract)` (its
+  best, lowest, offer) and `SmarketsLayPrice(contract)` (its best, highest, bid) consider only
+  levels whose price is an integer from 1 to 9999 and whose quantity is a positive integer,
+  picked by price, not position; every other level is skipped, never an error, so one bad
+  level cannot break a loop over a board, and a side with no valid level is no price (nil:
+  no offers means no back price, no bids, which is common, no lay price).
+  `SmarketsLevelPrice(level)` and `SmarketsProbability(price)` convert one price and return an
+  error unless it is an integer from 1 to 9999 (and, for a level, the quantity a non-negative
+  integer). `SmarketsPrice` carries the raw `Price` and `Quantity`, `Probability`, `Decimal`,
+  `American` (the magnitude rounded half up on the exact ratio, then the sign: 6800 is -213,
+  5000 is -100; integer arithmetic) and the pot in GBP, `PotGBP`, split into `BackStakeGBP`
+  (`Quantity x Price / 1e8`, the most a backer stakes) and `LayLiabilityGBP`
+  (`Quantity x (10000 - Price) / 1e8`, the most a layer risks). Example: offer 3077 with
+  quantity 5939082 backs at decimal 3.25, American +225, for up to 182.74555314 GBP.
+- `sleeper-v2-update`, `parlayplay-v2-update`, `splash-v2-update`, `prizepicks-v2-update`,
+  `dabble-v2-update` and `smarkets-v2-update` in `V2EventName` and the event layer: the games
+  that changed, each whole, with `RemovedIds`; nothing on subscribe (load the board on every
+  connect). The pick'em events send in batches each second; the Smarkets board is refreshed
+  every few minutes. Subscribe with, for example,
+  `V2: map[string]map[string]any{"prizepicks": {"nba": "*"}, "smarkets": {"soccer": []string{"epl"}}}`.
+- `GetLivePlayerStats(ctx, sport, eventID)` (`GET /api/v1/{sport}/stats/players`, nba and
+  nhl, Rookie and above): the live box score of one game in play or ended within 6 hours, by
+  the id `GetScores` gives it, or with an empty event id the games that have one. The
+  TypeScript SDK has the response type only.
+- Same game parlays: `State` on `SgpBuildParams`, `SgpCompareParams` and `SgpBatchParams`
+  (two letters, default `nj`; DraftKings prices per state), echoed as `Meta.State`; a
+  `fight` leg for MMA (UFC and PFL, FanDuel) with the new `SgpLeg.Market` (`moneyline`,
+  `total_rounds` with `Point`, `method`, `go_distance`, `round`); `Notices` (`SgpNotice`,
+  code `SGP_BOOK_TIER_CHANGE`) on successful build, events, compare and batch responses; the
+  `tier-required` compare status. A 403 `SGP_BOOK_TIER_REQUIRED` (the book needs a higher
+  plan: FanDuel and bet365 are Hall of Fame only, DraftKings from 2026-12-16 08:00 UTC;
+  `Details` lists `availableBooks`) keeps its code, as do the 400s `SGP_STATE_INVALID` and
+  `SGP_STATE_UNSUPPORTED`.
+- Generated models: `SleeperV2BookSubscription`, `SplashV2BookSubscription`,
+  `ParlayPlayV2BookSubscription`, `PrizePicksV2BookSubscription`, `DabbleV2BookSubscription`,
+  `SmarketsV2BookSubscription` and their `V2Subscription` fields, `LivePlayerStatsResponse`,
+  `LivePlayerStatsPlayer`, `LivePlayerStatsGame`, `SgpNotice`, `SgpState`, `SgpFightMarket`,
+  `SgpHistoryLeg.Market`.
+
+### Changed
+
+- `GetSgpEvents` docs: the server's default book is now DraftKings (it was FanDuel), so from
+  2026-12-16 08:00 UTC a call without a book below Hall of Fame is a 403
+  `SGP_BOOK_TIER_REQUIRED`: name a book from `availableBooks`. The SGP docs list caesars and
+  bet365 and each book's jurisdiction.
+- The vendored spec is regenerated from the TypeScript SDK's 0.102.0 spec (local commit
+  b37c912, built from API manifest a8f64ad5b). Prop categories are plain strings here, so the
+  new `last_touchdown_scorer` and `shots` need no change.
+
 ## [0.15.0] - 2026-12-01
 
 ### Added

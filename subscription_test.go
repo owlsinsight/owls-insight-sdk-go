@@ -225,15 +225,17 @@ func TestSgpInputsMatchTheSpec(t *testing.T) {
 		}
 		schemas[name] = props
 	}
-	leg := SgpLeg{Type: "spread", Team: "t", Selection: "s", Point: Ptr(1.5), Period: "P1", Player: "p", Category: "c", Side: "over", Line: Ptr(0.5)}
+	// Every leg type's fields at once, only so every property is sent.
+	leg := SgpLeg{Type: "spread", Market: "total_rounds", Team: "t", Selection: "s", Point: Ptr(1.5), Period: "P1", Player: "p", Category: "c",
+		Side: "over", Line: Ptr(0.5)}
 	legs := []SgpLeg{leg}
 	full := map[string]any{
 		"SgpLeg":           leg,
-		"SgpBuildParams":   SgpBuildParams{EventID: "e", Book: "hardrock", Legs: legs, Fair: true},
-		"SgpCompareParams": SgpCompareParams{EventID: "e", Legs: legs, Books: []string{"hardrock"}, DeadlineMs: 8000, FanDuel: "skip", Fair: true, Fresh: true},
+		"SgpBuildParams":   SgpBuildParams{EventID: "e", Book: "hardrock", Legs: legs, Fair: true, State: "ny"},
+		"SgpCompareParams": SgpCompareParams{EventID: "e", Legs: legs, Books: []string{"hardrock"}, DeadlineMs: 8000, FanDuel: "skip", Fair: true, Fresh: true, State: "ny"},
 		"SgpBatchParlay":   SgpBatchParlay{Ref: "r", EventID: "e", Legs: legs},
 		"SgpBatchParams": SgpBatchParams{Mode: "book", Book: "hardrock", Books: []string{"hardrock"},
-			Parlays: []SgpBatchParlay{{EventID: "e", Legs: legs}}, DeadlineMs: 8000, FanDuel: "skip", Fair: true, Fresh: true},
+			Parlays: []SgpBatchParlay{{EventID: "e", Legs: legs}}, DeadlineMs: 8000, FanDuel: "skip", Fair: true, Fresh: true, State: "ny"},
 		"SgpComboLegInput": SgpComboLegInput{MarketTicker: "m", Side: "yes"},
 		// Both ComboTicker and Legs, which the API refuses together, only so every property is sent.
 		"SgpComboCompareParams": SgpComboCompareParams{Venue: "kalshi", ComboTicker: "c", Legs: []SgpComboLegInput{{MarketTicker: "m", Side: "no"}},

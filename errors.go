@@ -29,13 +29,14 @@ const sgpNoPriceRetryAfter = 2 * time.Second
 
 // sgpErrorCodes are the same game parlay endpoints' SGP_* codes, every one the
 // TypeScript SDK's SGP_ERROR_CODES lists. A 403 keeps its code when it is one of
-// these (SGP_TIER_REQUIRED), as the TypeScript SDK does; a 429 or 503 keeps the
-// API's code whatever it is.
+// these (SGP_TIER_REQUIRED, SGP_BOOK_TIER_REQUIRED), as the TypeScript SDK does;
+// a 400, 429 or 503 keeps the API's code whatever it is.
 var sgpErrorCodes = map[string]bool{
 	"SGP_RATE_LIMIT": true, "SGP_RATE_LIMIT_UNAVAILABLE": true, "SGP_BUSY": true,
 	"SGP_BOOK_DISABLED": true, "SGP_BOOK_UNSUPPORTED": true, "SGP_BOOK_SPORT_UNSUPPORTED": true,
 	"SGP_TIER_REQUIRED": true, "SGP_FEATURE_DISABLED": true, "SGP_COMPARE_TOO_MANY_BOOKS": true,
-	"SGP_BATCH_TOO_LARGE": true, "SGP_HISTORY_UNAVAILABLE": true,
+	"SGP_BATCH_TOO_LARGE": true, "SGP_HISTORY_UNAVAILABLE": true, "SGP_BOOK_TIER_REQUIRED": true,
+	"SGP_STATE_INVALID": true, "SGP_STATE_UNSUPPORTED": true,
 }
 
 // sgpComboErrorCodes are CompareSgpCombo's COMBO_* codes, every one the TypeScript
@@ -64,7 +65,8 @@ type APIError struct {
 	// UNAUTHORIZED, and 404 NOT_FOUND except CompareSgpCombo's unknown combo, which
 	// carries COMBO_NOT_FOUND. 403 carries FORBIDDEN, except a data-only key's
 	// refusal, which carries DataKeyForbiddenCode, and a same game parlay call or
-	// fair price the plan does not include, which carries SGP_TIER_REQUIRED; a 429
+	// fair price the plan does not include, which carries SGP_TIER_REQUIRED (or
+	// SGP_BOOK_TIER_REQUIRED when only the named book needs a higher plan); a 429
 	// without a code is RATE_LIMITED (HISTORY_CONCURRENCY, SGP_RATE_LIMIT,
 	// SGP_COMPARE_TOO_MANY_BOOKS and SGP_BATCH_TOO_LARGE are the API's own), a 503
 	// without one is SERVICE_BUSY.

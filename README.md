@@ -132,6 +132,13 @@ p.Since = res.Game.LastSeq // next call: the new plays, plus any amended in the 
 `SoccerPlayDetail`. The
 same plays are pushed on `plays-update` (see WebSocket).
 
+`GetLivePlayerStats(ctx, sport, eventID)` returns the live box score of an NBA or NHL game
+in play (or ended within the last 6 hours), by the same event id: one row per player in
+`Players` with `Stats` by name (a stat the source does not report is null, never 0; a player
+who has not played has `Played` false and nil `Stats`), and the period, clock and score of
+the same read in `Game`. With an empty event id it lists the games that have one (`Games`).
+Rookie and above.
+
 ### Options
 
 | Option | Default | |
@@ -450,6 +457,85 @@ entries, not a tick-by-tick feed. Load the board with `GetV2` on every `connect`
 apply the updates. Subscribe with
 `V2: map[string]map[string]any{"sxbet": {"nfl": "*", "soccer": []string{"english-premier-league-29"}}}`.
 
+**Pick'em boards: Sleeper, Splash, ParlayPlay, PrizePicks and Dabble** (books `sleeper`,
+`splash`, `parlayplay`, `prizepicks`, `dabble`) are daily-fantasy pick'em boards, not
+sportsbooks: there are no odds, and each book prices a More/Less pick its own way, passed
+through as published. `Data` holds one entry per game, keyed `game-<id>` (PrizePicks also
+`league-<id>` for projections with no game); the entries stay raw JSON here:
+
+| Book | Entry | The pick's price |
+|---|---|---|
+| `sleeper` | `{game_id, teams, players, lines}` | `lines[].options[]`: `outcome` over/under, `outcome_value` (the line), `payout_multiplier` (a decimal string) |
+| `splash` | `{game_id, props}` | `props[]`: `line`, `over_probability`, `under_probability` |
+| `parlayplay` | `{match_id, match, offerings}` | `offerings[].stats[].altLines.values[]`: `selectionPoints`, `decimalPriceOver`, `decimalPriceUnder` (0: side not offered), `isMainLine` |
+| `prizepicks` | `{game_id, game, projections, included}` | `projections[].attributes`: `line_score`, `odds_type` (standard, goblin, demon), `stat_type`; players in `included` |
+| `dabble` | `{fixture_id, fixture_name, props}` | `props[].selectionOptions[]`: `type` more/less, `lineValue`, `price` (a decimal string); some props offer only `more` |
+
+Every sport is one league except soccer, keyed by competition (each book its own keys, from
+`GetV2Leagues`); an empty league merges the competitions (`Meta.Merged`, with `Leagues`
+naming the entries each contributed). `Meta.Status` reads `stale` past 120 seconds
+(Sleeper, ParlayPlay), 150 (Splash, Dabble) or 180 (PrizePicks). Each book's event
+(`sleeper-v2-update`, ...) sends the games that changed, each whole, in batches each second,
+with `RemovedIds`; nothing is sent on subscribe, so load the board on every `connect`.
+Subscribe with `V2: map[string]map[string]any{"prizepicks": {"nba": "*", "soccer": []string{"epl"}}}`.
+
+**Smarkets** (book `smarkets`) is a UK betting exchange, soccer only: a curated set of major
+competitions keyed `epl`, `laliga`, `champions-league`, ... (`GetV2Leagues(ctx, "smarkets",
+"soccer")`; an empty league merges them). `Data` holds one entry per game, `game-<eventId>`
+(`owls.SmarketsGame`): its main markets (`SmarketsMarket`, `MarketType.Name` such as
+`WINNER_3_WAY` or `OVER_UNDER` with its line in `MarketType.Param`), each market's
+contracts (`SmarketsContract`, one per outcome) and each contract's order book, `Bids` and
+`Offers` of `SmarketsLevel` `{Price, Quantity}`. `Price` is the implied probability times
+10000 (3077 is 30.77%, decimal 10000 / 3077 = 3.25); `Quantity` is the level's total pot
+if matched, the backer's plus the layer's stake, in 1/10000 GBP. It is not a stake: taking
+an offer you stake up to `Quantity x Price / 1e8` GBP, hitting a bid you risk up to
+`Quantity x (10000 - Price) / 1e8` GBP. To BACK an outcome you take the best (lowest) offer;
+to LAY it, the best (highest) bid. `Meta.Status` reads `stale` after 300 seconds.
+
+`owls.SmarketsBackPrice(contract)` and `owls.SmarketsLayPrice(contract)` read the book:
+`Probability`, `Decimal`, `American` (the magnitude rounded half up on the exact ratio, then
+the sign: 6800 is -213, 5000 is -100), the raw `Price` and `Quantity`, and the pot in GBP
+split into `BackStakeGBP` and `LayLiabilityGBP`. They pick the best level by price, not by
+position, among levels with an integer price from 1 to 9999 and a positive quantity; any
+other level is skipped, never an error. No offers means no back price and no bids (common)
+no lay price: nil. `owls.SmarketsLevelPrice(level)` and `owls.SmarketsProbability(price)`
+convert one price and return an error unless it is an integer from 1 to 9999.
+
+```go
+board, err := c.GetV2(ctx, "smarkets", "soccer", "epl")
+if err != nil {
+	return err
+}
+var data map[string]json.RawMessage
+if board.Data != nil {
+	_ = json.Unmarshal(*board.Data, &data)
+}
+for _, raw := range data {
+	game, err := owls.Decode[owls.SmarketsGame](raw)
+	if err != nil {
+		continue
+	}
+	for _, m := range game.Markets {
+		for _, ct := range m.Contracts {
+			if back := owls.SmarketsBackPrice(ct); back != nil {
+				fmt.Println(game.EventName, m.Name, ct.Name, "back", back.Decimal, back.BackStakeGBP)
+			}
+			if lay := owls.SmarketsLayPrice(ct); lay != nil {
+				fmt.Println(game.EventName, m.Name, ct.Name, "lay", lay.Decimal, lay.LayLiabilityGBP)
+			}
+		}
+	}
+}
+```
+
+Worked example: offers `[{3077, 5939082}, {3125, 87493253}]` back the outcome at probability
+0.3077, decimal 3.2499 (3.25), American +225, for a stake of up to 5939082 x 3077 / 1e8 =
+182.74555314 GBP (182.75 to the penny); bid `{3030, 80210174}` lays it at decimal 3.3003,
+risking up to 80210174 x 6970 / 1e8 = 5590.6491278 GBP. `smarkets-v2-update` sends the games
+that changed, each whole, with `RemovedIds`; the board is refreshed every few minutes, and
+nothing is sent on subscribe, so load it with `GetV2` on every `connect`. Subscribe with
+`V2: map[string]map[string]any{"smarkets": {"soccer": []string{"epl", "champions-league"}}}`.
+
 **MyBookie changed markets.** Add `"changedMarketsOnly": true` to the mybookie subscription
 (`V2: map[string]map[string]any{"mybookie": {"nba": "*", "changedMarketsOnly": true}}`) to
 receive `owls.EventMyBookieMarketsV2Update` (`mybookie-markets-v2-update`) INSTEAD of
@@ -535,9 +621,26 @@ res, err := c.BuildSgp(ctx, "mlb", owls.SgpBuildParams{
 })
 ```
 
-The API prices parlays on fanduel, draftkings, hardrock, betrivers, ballybet and betmgm
-(`GetSgpEvents(ctx, sport, book)` lists each book's events). `EventID` is a string for
+The API prices parlays on fanduel (Ohio quotes), draftkings (the `State` you send, default
+`nj`; `Meta.State` names the state priced), hardrock (Arizona), betrivers (Pennsylvania),
+ballybet and betmgm (New Jersey), caesars (Colorado) and bet365 (`GetSgpEvents(ctx, sport,
+book)` lists each book's events; draftkings is the default book). `EventID` is a string for
 every book: FanDuel's id is a number in `GetSgpEvents`, every other book's a string.
+
+Books have plan minimums: FanDuel and bet365 are Hall of Fame only, and DraftKings becomes
+Hall of Fame only on 2026-12-16 08:00 UTC (until then a lower plan's DraftKings answers carry
+`Notices`, `owls.SgpNotice`). A book above the plan is a 403 with `Code`
+`SGP_BOOK_TIER_REQUIRED` (`Details` lists `availableBooks`), refused before anything is
+priced; on `CompareSgp` and `BatchSgp` mode `compare` that book is a `tier-required` status
+instead. Since DraftKings is the default book, from that date `GetSgpEvents` without a book
+below Hall of Fame is that 403: name a book from `availableBooks`. `State` (two letters,
+DraftKings only today) that is malformed is a 400 `SGP_STATE_INVALID`, and one the book does
+not run in a 400 `SGP_STATE_UNSUPPORTED` (on a comparison, that book is `unsupported`).
+
+MMA (UFC and PFL, FanDuel) takes `fight` legs: `{Type: "fight", Market: "moneyline",
+Selection: "Charles Oliveira"}`, `Market` `total_rounds` (`Selection` `"Over"` or
+`"Under"`, `Point` the rounds line), `method` (`"Charles Oliveira by KO/TKO"`),
+`go_distance` (`"Yes"` / `"No"`) or `round` (`"Round 2"`).
 
 A 422 that reports unresolved legs or a refused slip is returned, not an error: check
 `res.Success` and `res.ReasonCode`. A 503 with `Code == owls.SgpNoPriceCode` means no
@@ -559,8 +662,8 @@ MVP and Hall of Fame plans also get:
 - `CompareSgp(ctx, sport, owls.SgpCompareParams{EventID, Legs, ...})`: the same legs on
   every book at once, from OUR event id (as `GetOdds` gives it), each book's own answer in
   `Books` with a `Status` (`priced`, `refused`, `unresolved`, `busy`, `no-price`, `timeout`,
-  `event-not-listed`, `ambiguous-event`, `unsupported`, `disabled`, `skipped`; more can be
-  added) and `Best`. A book that does not price is not an error. A book that priced the
+  `event-not-listed`, `ambiguous-event`, `unsupported`, `tier-required`, `disabled`,
+  `skipped`; more can be added) and `Best`. A book that does not price is not an error. A book that priced the
   same legs in the last 15 seconds may answer from that quote (`Cached`), unless `Fresh`.
 - `BatchSgp(ctx, sport, owls.SgpBatchParams{Mode: "book", Book: "draftkings", Parlays: ...})`:
   up to 10 parlays on one book, or with `Mode: "compare"` up to 4 on every book. Results
@@ -860,6 +963,7 @@ running, and do not restart it in a tight loop.
 | `getMatchStats` | `GetMatchStats(ctx, sport, eventID)` | `GET /api/v1/{sport}/stats/match` |
 | `getH2H` | `GetH2H(ctx, sport, eventID)` | `GET /api/v1/{sport}/stats/h2h` |
 | `getPlayerAverages` | `GetPlayerAverages(ctx, sport, PlayerAveragesParams)` | `GET /api/v1/{sport}/stats/averages` |
+| (none) | `GetLivePlayerStats(ctx, sport, eventID)` | `GET /api/v1/{sport}/stats/players` |
 | `getOddsHistory` | `GetOddsHistory(ctx, OddsHistoryParams)` | `GET /api/odds/history` |
 | `getMoneylineHistory` | `GetMoneylineHistory(ctx, LineHistoryParams)` | `GET /api/odds/history`, market `h2h` |
 | `getSpreadHistory` | `GetSpreadHistory(ctx, LineHistoryParams)` | `GET /api/odds/history`, market `spreads` |
@@ -890,6 +994,7 @@ running, and do not restart it in a tight loop.
 | `getPromos` | `GetPromos(ctx, *PromosParams)` | `GET /api/v1/promos` |
 | `getPromoBooks` | `GetPromoBooks(ctx)` | `GET /api/v1/promos/books` |
 | `sxbetBackPrices` | `SxBetBackPrices(row)`, `SxBetBackPrice(level)`, `SxBetProbability`, `SxBetUSDC` | SX Bet prices from `odds-*` entries |
+| `smarketsBackPrice`, `smarketsLayPrice` | `SmarketsBackPrice(contract)`, `SmarketsLayPrice(contract)`, `SmarketsLevelPrice(level)`, `SmarketsProbability` | Smarkets prices from a contract's order book |
 | `getSgpEvents` | `GetSgpEvents(ctx, sport, book)` | `GET /api/v1/{sport}/sgp/events` |
 | `buildSgp` | `BuildSgp(ctx, sport, SgpBuildParams)` | `POST /api/v1/{sport}/sgp/build` |
 | `compareSgp` | `CompareSgp(ctx, sport, SgpCompareParams)` | `POST /api/v1/{sport}/sgp/compare` |

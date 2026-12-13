@@ -473,6 +473,22 @@ func (c *Client) GetMatchStats(ctx context.Context, sport, eventID string) (*Mat
 	return getInto[MatchStatsResponse](ctx, c, "/api/v1/"+esc(sport)+"/stats/match", url.Values{"eventId": {eventID}})
 }
 
+// GetLivePlayerStats returns the live box score of one game in play (or ended
+// within the last 6 hours): GET /api/v1/{sport}/stats/players, nba and nhl,
+// Rookie and above. eventID is the id GetScores gives the game (the one GetPlays
+// takes); the response carries the id sent, and FeedEventID is the league feed's
+// own id. Players holds one row per player the box score lists, Stats by name; a
+// stat the source does not report is null, never 0, and a player who has not
+// played has Played false and nil Stats. Game carries the period, clock and score
+// from the same read. An empty eventID lists the games that have live player
+// stats instead (Games). Before the start, for any other id, and for the same
+// teams on another day, the call is a 404.
+func (c *Client) GetLivePlayerStats(ctx context.Context, sport, eventID string) (*LivePlayerStatsResponse, error) {
+	q := url.Values{}
+	setStr(q, "eventId", eventID)
+	return getInto[LivePlayerStatsResponse](ctx, c, "/api/v1/"+esc(sport)+"/stats/players", q)
+}
+
 // GetH2H returns head-to-head data for one event.
 func (c *Client) GetH2H(ctx context.Context, sport, eventID string) (*H2HResponse, error) {
 	return getInto[H2HResponse](ctx, c, "/api/v1/"+esc(sport)+"/stats/h2h", url.Values{"eventId": {eventID}})
@@ -773,18 +789,37 @@ func (c *Client) CompareParlay(ctx context.Context, p ParlayCompareParams) (*Par
 
 // ── Same Game Parlay ────────────────────────────────────────
 
-// GetSgpEvents lists the events a book can price parlays for: fanduel (the
-// server's default when book is empty), draftkings, hardrock, betrivers, ballybet
-// or betmgm.
+// GetSgpEvents lists the events a book can price parlays for: draftkings (the
+// server's default when book is empty), fanduel, hardrock, betrivers, ballybet,
+// betmgm, caesars or bet365.
+//
+// Books have plan minimums: FanDuel and bet365 are Hall of Fame only, and
+// DraftKings becomes Hall of Fame only on 2026-12-16 08:00 UTC. A lower plan
+// naming such a book gets a 403 [*APIError] with Code SGP_BOOK_TIER_REQUIRED
+// (Details lists availableBooks, the books the plan prices). DraftKings being the
+// default, from that date an empty book below Hall of Fame is that 403 too: name a
+// book from availableBooks. Until then a lower plan's DraftKings response carries
+// Notices (SgpNotice).
 func (c *Client) GetSgpEvents(ctx context.Context, sport, book string) (*SgpEventsResponse, error) {
 	q := url.Values{}
 	setStr(q, "book", book)
 	return getInto[SgpEventsResponse](ctx, c, "/api/v1/"+esc(sport)+"/sgp/events", q)
 }
 
-// BuildSgp prices a same game parlay on one book: "fanduel", "draftkings",
-// "hardrock", "betrivers", "ballybet" or "betmgm". It is never retried: every
-// attempt is a real pricing request.
+// BuildSgp prices a same game parlay on one book: "fanduel" (Ohio quotes),
+// "draftkings" (the p.State sent, default "nj"; Meta.State names the state
+// priced), "hardrock" (Arizona), "betrivers" (Pennsylvania), "ballybet" (New
+// Jersey), "betmgm" (New Jersey), "caesars" (Colorado) or "bet365". It is never
+// retried: every attempt is a real pricing request.
+//
+// Books have plan minimums: FanDuel and bet365 are Hall of Fame only, and
+// DraftKings becomes Hall of Fame only on 2026-12-16 08:00 UTC (until then a lower
+// plan's DraftKings answers carry Notices). A book above the plan is a 403 with
+// Code SGP_BOOK_TIER_REQUIRED (Details lists availableBooks), refused before
+// anything is priced. Only FanDuel prices wnba, soccer, tennis and mma (and only
+// FanDuel and bet365 ncaab), so those sports are Hall of Fame only in practice. A
+// p.State that is not two letters is a 400 SGP_STATE_INVALID, and a state the book
+// does not run in a 400 SGP_STATE_UNSUPPORTED (Details lists supportedStates).
 //
 // A 422 whose body has success false and a legs array is RETURNED, not an error:
 // branch on ReasonCode ("unresolved" means a leg did not resolve and legs[i].reason
@@ -843,10 +878,11 @@ func (c *Client) BuildSgp(ctx context.Context, sport string, p SgpBuildParams) (
 // still being priced. A variable only so the tests can shorten it.
 var sgpBatchMinTimeout = 45 * time.Second
 
-// CompareSgp prices one same game parlay on every SGP book at once (FanDuel,
-// DraftKings, Hard Rock, BetRivers, Bally Bet and BetMGM), from OUR event id, and
-// returns each book's own answer side by side with the best price (MVP and Hall of
-// Fame).
+// CompareSgp prices one same game parlay on every SGP book at once, from OUR
+// event id, and returns each book's own answer side by side with the best price
+// (MVP and Hall of Fame). A book above the plan's minimum (see BuildSgp) is listed
+// with Status "tier-required", and one that does not run in p.State with
+// "unsupported"; neither is an error.
 //
 // p.EventID is our id for the game, as GetOdds gives it
 // ({sport}:{Away}@{Home}-{YYYYMMDD}, -G2 for the second game of a doubleheader),
@@ -884,8 +920,8 @@ var sgpBatchMinTimeout = 45 * time.Second
 // comparison needs more builds than the limit allows at all, sent without
 // Retry-After, so RetryAfter is the 60 s default and waiting never helps: resend
 // with at most Details' maxBooks books); a 503 SGP_RATE_LIMIT_UNAVAILABLE (2 s) or
-// a code-less 503 (SERVICE_BUSY): retry later; a 400 for a malformed body (Message
-// says which field).
+// a code-less 503 (SERVICE_BUSY): retry later; a 400 SGP_STATE_INVALID (p.State is
+// not two letters); a 400 for a malformed body (Message says which field).
 //
 // It is never retried: every attempt is a real pricing request.
 func (c *Client) CompareSgp(ctx context.Context, sport string, p SgpCompareParams) (*SgpCompareResponse, error) {
@@ -1023,10 +1059,13 @@ func (c *Client) CompareSgpCombo(ctx context.Context, p SgpComboCompareParams) (
 // waiting never helps: send fewer parlays or books; Details carries unitsNeeded
 // and limit). Mode "book" checks p.Book before pricing, as BuildSgp does: a 400
 // SGP_BOOK_UNSUPPORTED (Details lists supportedBooks) or SGP_BOOK_SPORT_UNSUPPORTED
-// (Details lists the sports that book prices), and a 503 SGP_BOOK_DISABLED when
-// that book's pricing is paused (60 s). A 503 SGP_RATE_LIMIT_UNAVAILABLE (2 s) or a
-// code-less 503 (SERVICE_BUSY): retry later. A 400 for a malformed body (Message
-// says which field).
+// (Details lists the sports that book prices), a 403 SGP_BOOK_TIER_REQUIRED when
+// the book needs a higher plan (in mode "compare" such a book is a per-book
+// "tier-required" status instead), and a 503 SGP_BOOK_DISABLED when that book's
+// pricing is paused (60 s). A 400 SGP_STATE_INVALID when p.State is not two
+// letters. A 503 SGP_RATE_LIMIT_UNAVAILABLE (2 s) or a code-less 503
+// (SERVICE_BUSY): retry later. A 400 for a malformed body (Message says which
+// field).
 //
 // It is never retried: every attempt is a real pricing request.
 func (c *Client) BatchSgp(ctx context.Context, sport string, p SgpBatchParams) (*SgpBatchResponse, error) {

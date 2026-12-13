@@ -1,0 +1,1709 @@
+{
+ "sleeper": {
+  "board": {
+   "success": true,
+   "sport": "nba",
+   "league": "nba",
+   "marketCount": 1,
+   "etag": "31c9f5e66e992b90353749c7a403563fd3c12bdc",
+   "data": {
+    "game-1393723970573828096": {
+     "game_id": "1393723970573828096",
+     "sport": "nba",
+     "league": "nba",
+     "source_sport": "nba",
+     "teams": [
+      "MIN",
+      "PHX"
+     ],
+     "line_count": 139,
+     "players": {
+      "1350": {
+       "name": "Rudy Gobert",
+       "team": "MIN",
+       "position": "C"
+      }
+     },
+     "lines": [
+      {
+       "status": "active",
+       "options": [
+        {
+         "status": "active",
+         "metadata": {},
+         "subject_id": "1350",
+         "outcome": "over",
+         "season": "2026",
+         "season_type": "regular",
+         "sport": "nba",
+         "game_id": "1393723970573828096",
+         "market_type": "assists_over_under_player_1350",
+         "subject_type": "player",
+         "wager_type": "assists",
+         "outcome_type": "over_under",
+         "line_type": "normal",
+         "game_status": "pre_game",
+         "line_id": "1437656800366166027",
+         "outcome_value": 2.5,
+         "payout_multiplier": "2.22",
+         "subject_pos_rank": null,
+         "subject_position": "C",
+         "subject_team": "MIN"
+        },
+        {
+         "status": "active",
+         "metadata": {},
+         "subject_id": "1350",
+         "outcome": "under",
+         "season": "2026",
+         "season_type": "regular",
+         "sport": "nba",
+         "game_id": "1393723970573828096",
+         "market_type": "assists_over_under_player_1350",
+         "subject_type": "player",
+         "wager_type": "assists",
+         "outcome_type": "over_under",
+         "line_type": "normal",
+         "game_status": "pre_game",
+         "line_id": "1437656800366166028",
+         "outcome_value": 2.5,
+         "payout_multiplier": "1.47",
+         "subject_pos_rank": null,
+         "subject_position": "C",
+         "subject_team": "MIN"
+        }
+       ],
+       "subject_id": "1350",
+       "season": "2026",
+       "season_type": "regular",
+       "sport": "nba",
+       "game_id": "1393723970573828096",
+       "market_type": "assists_over_under_player_1350",
+       "updated_at": 1797126602510,
+       "subject_type": "player",
+       "wager_type": "assists",
+       "outcome_type": "over_under",
+       "line_type": "normal",
+       "game_status": "pre_game",
+       "recent_performance": {
+        "values": [
+         {
+          "date": "2026-11-17",
+          "opponent": "POR",
+          "value": 2
+         },
+         {
+          "date": "2026-11-19",
+          "opponent": "NYK",
+          "value": 0
+         }
+        ]
+       },
+       "pick_stats": {
+        "counts": {
+         "over": 39,
+         "total": 42,
+         "under": 3
+        },
+        "popularity": 0.6246779272831378,
+        "subject_id": "1350",
+        "subject_type": "player"
+       }
+      },
+      {
+       "status": "active",
+       "options": [
+        {
+         "status": "active",
+         "metadata": {},
+         "subject_id": "1350",
+         "outcome": "over",
+         "season": "2026",
+         "season_type": "regular",
+         "sport": "nba",
+         "game_id": "1393723970573828096",
+         "market_type": "blocks_over_under_player_1350",
+         "subject_type": "player",
+         "wager_type": "blocks",
+         "outcome_type": "over_under",
+         "line_type": "normal",
+         "game_status": "pre_game",
+         "line_id": "1437656046645571597",
+         "outcome_value": 1.5,
+         "payout_multiplier": "2.37",
+         "subject_pos_rank": null,
+         "subject_position": "C",
+         "subject_team": "MIN"
+        },
+        {
+         "status": "active",
+         "metadata": {},
+         "subject_id": "1350",
+         "outcome": "under",
+         "season": "2026",
+         "season_type": "regular",
+         "sport": "nba",
+         "game_id": "1393723970573828096",
+         "market_type": "blocks_over_under_player_1350",
+         "subject_type": "player",
+         "wager_type": "blocks",
+         "outcome_type": "over_under",
+         "line_type": "normal",
+         "game_status": "pre_game",
+         "line_id": "1437656046645571598",
+         "outcome_value": 1.5,
+         "payout_multiplier": "1.40",
+         "subject_pos_rank": null,
+         "subject_position": "C",
+         "subject_team": "MIN"
+        }
+       ],
+       "subject_id": "1350",
+       "season": "2026",
+       "season_type": "regular",
+       "sport": "nba",
+       "game_id": "1393723970573828096",
+       "market_type": "blocks_over_under_player_1350",
+       "updated_at": 1797126422770,
+       "subject_type": "player",
+       "wager_type": "blocks",
+       "outcome_type": "over_under",
+       "line_type": "normal",
+       "game_status": "pre_game",
+       "recent_performance": {
+        "values": [
+         {
+          "date": "2026-11-17",
+          "opponent": "POR",
+          "value": 0
+         },
+         {
+          "date": "2026-11-19",
+          "opponent": "NYK",
+          "value": 0
+         }
+        ]
+       },
+       "pick_stats": {
+        "counts": {
+         "over": 6,
+         "total": 15,
+         "under": 9
+        },
+        "popularity": 0.32722588033209277,
+        "subject_id": "1350",
+        "subject_type": "player"
+       }
+      }
+     ]
+    }
+   },
+   "meta": {
+    "source": "sleeper-v2",
+    "cached": true,
+    "status": "ok",
+    "cacheTimestamp": "2026-12-13T02:02:01.887Z",
+    "ageSeconds": 26,
+    "timestamp": "2026-12-13T02:02:27.380Z"
+   }
+  },
+  "soccerLeagues": {
+   "success": true,
+   "sport": "soccer",
+   "leagueCount": 6,
+   "leagues": [
+    {
+     "leagueKey": "england-premier-league",
+     "leagueName": "Premier League",
+     "updatedAt": 1797127322339,
+     "marketCount": 6
+    },
+    {
+     "leagueKey": "italy-serie-a",
+     "leagueName": "Serie A",
+     "updatedAt": 1797127322385,
+     "marketCount": 6
+    },
+    {
+     "leagueKey": "spain-la-liga",
+     "leagueName": "La Liga",
+     "updatedAt": 1797127322359,
+     "marketCount": 5
+    },
+    {
+     "leagueKey": "germany-bundesliga",
+     "leagueName": "Bundesliga",
+     "updatedAt": 1797127322311,
+     "marketCount": 3
+    },
+    {
+     "leagueKey": "france-ligue-1",
+     "leagueName": "Ligue 1",
+     "updatedAt": 1797127322377,
+     "marketCount": 2
+    },
+    {
+     "leagueKey": "usa-mls",
+     "leagueName": "MLS",
+     "updatedAt": 1797127322103,
+     "marketCount": 1
+    }
+   ],
+   "meta": {
+    "source": "sleeper-v2",
+    "status": "ok",
+    "ageSeconds": 25,
+    "timestamp": "2026-12-13T02:02:27.790Z"
+   }
+  }
+ },
+ "splash": {
+  "board": {
+   "success": true,
+   "sport": "nba",
+   "league": "nba",
+   "marketCount": 1,
+   "etag": "5242ee29cccc7fb4b534e859616e92a21a3a1c5c",
+   "data": {
+    "game-17e6a01a-936c-4bd1-9489-180ef3f25199": {
+     "game_id": "17e6a01a-936c-4bd1-9489-180ef3f25199",
+     "sport": "nba",
+     "league": "nba",
+     "prop_count": 99,
+     "props": [
+      {
+       "object": "prop",
+       "id": "prop_6b1cad353736acef073ea87cf131fc51",
+       "status": "active",
+       "league": "nba",
+       "type": "points_plus_assists_plus_rebounds",
+       "type_display": "Pts + Reb + Asts",
+       "entity_name": "Devin Booker",
+       "entity_id": "619c1850-bb4d-4a98-944b-fd2b5665dbdf",
+       "game_id": "17e6a01a-936c-4bd1-9489-180ef3f25199",
+       "game_start": 1797127200000,
+       "team_id": "0e1fd0f8-916e-42c8-afdc-5fe57fee1262",
+       "line": 33.5,
+       "over_probability": 0.52,
+       "under_probability": 0.48,
+       "pick_config": {
+        "options": [
+         {
+          "direction": "over",
+          "direction_display": "More",
+          "probability": 0.52
+         },
+         {
+          "direction": "under",
+          "direction_display": "Less",
+          "probability": 0.48
+         }
+        ]
+       },
+       "game": {
+        "id": "17e6a01a-936c-4bd1-9489-180ef3f25199",
+        "name": "Minnesota Timberwolves vs Phoenix Suns",
+        "league": "nba",
+        "start_date": 1797127200000,
+        "status": "SCHEDULED",
+        "home": {
+         "league": "nba",
+         "id": "0e1fd0f8-916e-42c8-afdc-5fe57fee1262",
+         "alias": "PHX",
+         "record": {
+          "wins": 10,
+          "losses": 13
+         },
+         "primary_color": "#1d1160",
+         "icon_url": "https://res.cloudinary.com/splashsports/image/upload/d_static:icons:teams:nba:default.png,e_trim/f_auto,q_auto,c_limit,w_256/v1793302325/static/icons/teams/nba/phx.png"
+        },
+        "away": {
+         "league": "nba",
+         "id": "1d128e71-d51f-4df9-bedc-9697acf865e1",
+         "alias": "MIN",
+         "record": {
+          "wins": 18,
+          "losses": 7
+         },
+         "primary_color": "#1d428a",
+         "icon_url": "https://res.cloudinary.com/splashsports/image/upload/d_static:icons:teams:nba:default.png,e_trim/f_auto,q_auto,c_limit,w_256/v1793302324/static/icons/teams/nba/min.png"
+        },
+        "state": {
+         "type": "basketball",
+         "sport": "basketball",
+         "league": "nba",
+         "quarter": 1,
+         "clock": "00:00",
+         "phase": "pregame"
+        }
+       },
+       "entity": {
+        "id": "619c1850-bb4d-4a98-944b-fd2b5665dbdf",
+        "name": "Devin Booker",
+        "current_team_id": "0e1fd0f8-916e-42c8-afdc-5fe57fee1262",
+        "league": "nba",
+        "player_details": {
+         "first_name": "Devin",
+         "last_name": "Booker",
+         "abbreviated_name": "D.Booker",
+         "status": "ACT",
+         "league": "nba",
+         "position": "SG",
+         "jersey_number": "15"
+        }
+       },
+       "team": {
+        "id": "0e1fd0f8-916e-42c8-afdc-5fe57fee1262",
+        "name": "Suns",
+        "league": "nba",
+        "alias": "PHX",
+        "market": "Phoenix",
+        "primary_color": "#1d1160",
+        "icon_url": "https://res.cloudinary.com/splashsports/image/upload/d_static:icons:teams:nba:default.png,e_trim/f_auto,q_auto,c_limit,w_256/v1793302325/static/icons/teams/nba/phx.png"
+       },
+       "use_team_image": false,
+       "score": 0
+      },
+      {
+       "object": "prop",
+       "id": "prop_6b1df8d97dbbadbb8f390fcd3f2170f7",
+       "status": "active",
+       "league": "nba",
+       "type": "points_plus_assists_plus_rebounds",
+       "type_display": "Pts + Reb + Asts",
+       "entity_name": "Ayo Dosunmu",
+       "entity_id": "d5b83547-edbc-4686-80d1-af5974a2054a",
+       "game_id": "17e6a01a-936c-4bd1-9489-180ef3f25199",
+       "game_start": 1797127200000,
+       "team_id": "1d128e71-d51f-4df9-bedc-9697acf865e1",
+       "line": 27.5,
+       "over_probability": 0.52,
+       "under_probability": 0.48,
+       "pick_config": {
+        "options": [
+         {
+          "direction": "over",
+          "direction_display": "More",
+          "probability": 0.52
+         },
+         {
+          "direction": "under",
+          "direction_display": "Less",
+          "probability": 0.48
+         }
+        ]
+       },
+       "game": {
+        "id": "17e6a01a-936c-4bd1-9489-180ef3f25199",
+        "name": "Minnesota Timberwolves vs Phoenix Suns",
+        "league": "nba",
+        "start_date": 1797127200000,
+        "status": "SCHEDULED",
+        "home": {
+         "league": "nba",
+         "id": "0e1fd0f8-916e-42c8-afdc-5fe57fee1262",
+         "alias": "PHX",
+         "record": {
+          "wins": 10,
+          "losses": 13
+         },
+         "primary_color": "#1d1160",
+         "icon_url": "https://res.cloudinary.com/splashsports/image/upload/d_static:icons:teams:nba:default.png,e_trim/f_auto,q_auto,c_limit,w_256/v1793302325/static/icons/teams/nba/phx.png"
+        },
+        "away": {
+         "league": "nba",
+         "id": "1d128e71-d51f-4df9-bedc-9697acf865e1",
+         "alias": "MIN",
+         "record": {
+          "wins": 18,
+          "losses": 7
+         },
+         "primary_color": "#1d428a",
+         "icon_url": "https://res.cloudinary.com/splashsports/image/upload/d_static:icons:teams:nba:default.png,e_trim/f_auto,q_auto,c_limit,w_256/v1793302324/static/icons/teams/nba/min.png"
+        },
+        "state": {
+         "type": "basketball",
+         "sport": "basketball",
+         "league": "nba",
+         "quarter": 1,
+         "clock": "00:00",
+         "phase": "pregame"
+        }
+       },
+       "entity": {
+        "id": "d5b83547-edbc-4686-80d1-af5974a2054a",
+        "name": "Ayo Dosunmu",
+        "current_team_id": "1d128e71-d51f-4df9-bedc-9697acf865e1",
+        "league": "nba",
+        "player_details": {
+         "first_name": "Ayo",
+         "last_name": "Dosunmu",
+         "abbreviated_name": "A.Dosunmu",
+         "status": "ACT",
+         "league": "nba",
+         "position": "SG",
+         "jersey_number": "13"
+        }
+       },
+       "team": {
+        "id": "1d128e71-d51f-4df9-bedc-9697acf865e1",
+        "name": "Timberwolves",
+        "league": "nba",
+        "alias": "MIN",
+        "market": "Minnesota",
+        "primary_color": "#0c2340",
+        "icon_url": "https://res.cloudinary.com/splashsports/image/upload/d_static:icons:teams:nba:default.png,e_trim/f_auto,q_auto,c_limit,w_256/v1793302324/static/icons/teams/nba/min.png"
+       },
+       "use_team_image": false,
+       "score": 0
+      }
+     ]
+    }
+   },
+   "meta": {
+    "source": "splash-v2",
+    "cached": true,
+    "status": "ok",
+    "cacheTimestamp": "2026-12-13T02:02:15.019Z",
+    "ageSeconds": 15,
+    "timestamp": "2026-12-13T02:02:30.015Z"
+   }
+  },
+  "soccerLeagues": {
+   "success": true,
+   "sport": "soccer",
+   "leagueCount": 0,
+   "leagues": [],
+   "meta": {
+    "source": "splash-v2",
+    "status": "no-data",
+    "timestamp": "2026-12-13T02:02:30.506Z"
+   }
+  }
+ },
+ "parlayplay": {
+  "board": {
+   "success": true,
+   "sport": "nba",
+   "league": "nba",
+   "marketCount": 1,
+   "etag": "f82cdbe8bdb1d01054e86981d7a572a08ba69a06",
+   "data": {
+    "game-2682650": {
+     "match_id": "2682650",
+     "sport": "nba",
+     "league": "nba",
+     "match": {
+      "id": 2682650,
+      "sport": {
+       "id": 2,
+       "sportName": "Basketball"
+      },
+      "league": {
+       "id": 0,
+       "leagueName": "National Basketball Association",
+       "leagueNameShort": "NBA",
+       "slug": "nba",
+       "sport": 2,
+       "popularity": 995,
+       "allowedPlayersPerMatch": 10,
+       "logo": "https://cdn.parlayplay.io/media/leagues/Basketball.svg"
+      },
+      "slug": "philadelphia-76ers-orlando-magic-2026-12-13-6f99cfdb-78b4-4bdf-839b-85d503113610",
+      "homeTeam": {
+       "id": 38,
+       "teamname": "Philadelphia 76ers",
+       "teamnameAbbr": "Sixers",
+       "teamAbbreviation": "PHI",
+       "color": "#ED174C",
+       "record": "18-7"
+      },
+      "awayTeam": {
+       "id": 37,
+       "teamname": "Orlando Magic",
+       "teamnameAbbr": "Magic",
+       "teamAbbreviation": "ORL",
+       "color": "#0077C0",
+       "record": "11-11"
+      },
+      "scoreHome": 52,
+      "scoreAway": 70,
+      "matchPeriod": "Q3",
+      "matchType": "regular",
+      "matchId": 2682650,
+      "matchDate": "2026-12-12T19:40:00-05:00",
+      "matchStatus": 1,
+      "matchName": null,
+      "timeLeft": "10:54",
+      "timeToStart": "past"
+     },
+     "offerings": [
+      {
+       "id": 1705651,
+       "match": {
+        "id": 2682650,
+        "sport": {
+         "id": 2,
+         "sportName": "Basketball"
+        },
+        "league": {
+         "id": 0,
+         "leagueName": "National Basketball Association",
+         "leagueNameShort": "NBA",
+         "slug": "nba",
+         "sport": 2,
+         "popularity": 995,
+         "allowedPlayersPerMatch": 10,
+         "logo": "https://cdn.parlayplay.io/media/leagues/Basketball.svg"
+        },
+        "slug": "philadelphia-76ers-orlando-magic-2026-12-13-6f99cfdb-78b4-4bdf-839b-85d503113610",
+        "homeTeam": {
+         "id": 38,
+         "teamname": "Philadelphia 76ers",
+         "teamnameAbbr": "Sixers",
+         "teamAbbreviation": "PHI",
+         "color": "#ED174C",
+         "record": "18-7"
+        },
+        "awayTeam": {
+         "id": 37,
+         "teamname": "Orlando Magic",
+         "teamnameAbbr": "Magic",
+         "teamAbbreviation": "ORL",
+         "color": "#0077C0",
+         "record": "11-11"
+        },
+        "scoreHome": 52,
+        "scoreAway": 70,
+        "matchPeriod": "Q3",
+        "matchType": "regular",
+        "matchId": 2682650,
+        "matchDate": "2026-12-12T19:40:00-05:00",
+        "matchStatus": 1,
+        "matchName": null,
+        "timeLeft": "10:54",
+        "timeToStart": "past"
+       },
+       "player": {
+        "id": 1835,
+        "firstName": "Desmond",
+        "lastName": "Bane",
+        "fullName": "Desmond Bane",
+        "nameInitial": "D. Bane",
+        "image": "https://cdn.parlayplay.io/media/players/desmond_bane_26-27.png",
+        "position": "SG",
+        "popularity": 489,
+        "sport": {
+         "id": 2,
+         "sportName": "Basketball"
+        },
+        "team": {
+         "id": 37,
+         "teamname": "Orlando Magic",
+         "teamnameAbbr": "Magic",
+         "teamAbbreviation": "ORL",
+         "color": "#0077C0",
+         "record": "11-11"
+        }
+       },
+       "stats": [
+        {
+         "challengeName": "Points",
+         "challengeOption": "bb_points",
+         "challengeUnits": "PTS",
+         "challengePopularity": "200.0",
+         "matchPeriods": [
+          "FG"
+         ],
+         "statValue": 0,
+         "originalValue": 0,
+         "liveStatValue": 16,
+         "defaultMultiplier": 1.77,
+         "isBoostedPayout": false,
+         "isPlayerPromo": false,
+         "promoDeadline": null,
+         "promoMaxEntry": 0,
+         "playerPromoId": 0,
+         "playerPromoType": null,
+         "promoTitle": null,
+         "altLineCount": 4,
+         "altLines": {
+          "market": "Player Points",
+          "values": [
+           {
+            "selectionPoints": 23.5,
+            "matchPeriod": "FG",
+            "decimalPriceOver": 1.83,
+            "decimalPriceUnder": 0,
+            "showDefault": true,
+            "isMainLine": true,
+            "isPromoLine": false
+           },
+           {
+            "selectionPoints": 24.5,
+            "matchPeriod": "FG",
+            "decimalPriceOver": 2.13,
+            "decimalPriceUnder": 0,
+            "showDefault": true,
+            "isMainLine": false,
+            "isPromoLine": false
+           },
+           {
+            "selectionPoints": 29.5,
+            "matchPeriod": "FG",
+            "decimalPriceOver": 5.01,
+            "decimalPriceUnder": 0,
+            "showDefault": true,
+            "isMainLine": false,
+            "isPromoLine": false
+           },
+           {
+            "selectionPoints": 34.5,
+            "matchPeriod": "FG",
+            "decimalPriceOver": 12,
+            "decimalPriceUnder": 0,
+            "showDefault": true,
+            "isMainLine": false,
+            "isPromoLine": false
+           }
+          ]
+         }
+        },
+        {
+         "challengeName": "Rebounds",
+         "challengeOption": "bb_rebounds",
+         "challengeUnits": "REB",
+         "challengePopularity": "150.0",
+         "matchPeriods": [
+          "FG"
+         ],
+         "statValue": 0,
+         "originalValue": 0,
+         "liveStatValue": 3,
+         "defaultMultiplier": 1.77,
+         "isBoostedPayout": false,
+         "isPlayerPromo": false,
+         "promoDeadline": null,
+         "promoMaxEntry": 0,
+         "playerPromoId": 0,
+         "playerPromoType": null,
+         "promoTitle": null,
+         "altLineCount": 4,
+         "altLines": {
+          "market": "Player Rebounds",
+          "values": [
+           {
+            "selectionPoints": 4.5,
+            "matchPeriod": "FG",
+            "decimalPriceOver": 1.92,
+            "decimalPriceUnder": 0,
+            "showDefault": true,
+            "isMainLine": true,
+            "isPromoLine": false
+           },
+           {
+            "selectionPoints": 5.5,
+            "matchPeriod": "FG",
+            "decimalPriceOver": 3.29,
+            "decimalPriceUnder": 0,
+            "showDefault": true,
+            "isMainLine": false,
+            "isPromoLine": false
+           },
+           {
+            "selectionPoints": 6.5,
+            "matchPeriod": "FG",
+            "decimalPriceOver": 5.8,
+            "decimalPriceUnder": 0,
+            "showDefault": true,
+            "isMainLine": false,
+            "isPromoLine": false
+           },
+           {
+            "selectionPoints": 7.5,
+            "matchPeriod": "FG",
+            "decimalPriceOver": 10.35,
+            "decimalPriceUnder": 0,
+            "showDefault": true,
+            "isMainLine": false,
+            "isPromoLine": false
+           }
+          ]
+         }
+        }
+       ],
+       "hasSlashedLine": false,
+       "hasPayoutBoost": false,
+       "altLineCount": 25
+      }
+     ]
+    }
+   },
+   "meta": {
+    "source": "parlayplay-v2",
+    "cached": true,
+    "status": "ok",
+    "cacheTimestamp": "2026-12-13T02:02:04.669Z",
+    "ageSeconds": 28,
+    "timestamp": "2026-12-13T02:02:32.811Z"
+   }
+  },
+  "soccerLeagues": {
+   "success": true,
+   "sport": "soccer",
+   "leagueCount": 6,
+   "leagues": [
+    {
+     "leagueKey": "epl",
+     "leagueName": "English Premier League",
+     "updatedAt": 1797127324869,
+     "marketCount": 6
+    },
+    {
+     "leagueKey": "seriea",
+     "leagueName": "SerieA",
+     "updatedAt": 1797127324747,
+     "marketCount": 6
+    },
+    {
+     "leagueKey": "laliga",
+     "leagueName": "La Liga",
+     "updatedAt": 1797127324757,
+     "marketCount": 5
+    },
+    {
+     "leagueKey": "bundes",
+     "leagueName": "Bundes",
+     "updatedAt": 1797127324884,
+     "marketCount": 3
+    },
+    {
+     "leagueKey": "ligue1",
+     "leagueName": "Ligue1",
+     "updatedAt": 1797127324877,
+     "marketCount": 3
+    },
+    {
+     "leagueKey": "liga-mx",
+     "leagueName": "Liga MX",
+     "updatedAt": 1797127324915,
+     "marketCount": 1
+    }
+   ],
+   "meta": {
+    "source": "parlayplay-v2",
+    "status": "ok",
+    "ageSeconds": 28,
+    "timestamp": "2026-12-13T02:02:33.203Z"
+   }
+  }
+ },
+ "prizepicks": {
+  "board": {
+   "success": true,
+   "sport": "nba",
+   "league": "nba",
+   "marketCount": 1,
+   "etag": "0036c0ae10d77eccc640df2cf5d6bcce80fb24e9",
+   "data": {
+    "game-204091": {
+     "game_id": "204091",
+     "sport": "nba",
+     "league": "nba",
+     "game": {
+      "type": "game",
+      "id": "204091",
+      "attributes": {
+       "created_at": "2026-11-13T00:11:05.376-05:00",
+       "end_time": null,
+       "external_game_id": "NBA_game_sRC0KGw9c5hbSv7sPr1tWLR8",
+       "is_live": true,
+       "metadata": {
+        "event_context": "",
+        "game_id": "NBA_game_sRC0KGw9c5hbSv7sPr1tWLR8",
+        "game_info": {
+         "clock": "00:00",
+         "current_period": {
+          "number": 2,
+          "sequence": 2,
+          "type": "regulation",
+          "unit": "quarter"
+         },
+         "period": 2,
+         "progress": {
+          "remaining": 24,
+          "total": 48,
+          "unit": "minute"
+         },
+         "score": {
+          "away": 68,
+          "home": 52,
+          "periods": {
+           "1": {
+            "away": 37,
+            "home": 25
+           },
+           "2": {
+            "away": 31,
+            "home": 27
+           },
+           "3": {
+            "away": 0,
+            "home": 0
+           },
+           "4": {
+            "away": 0,
+            "home": 0
+           }
+          }
+         },
+         "teams": {
+          "away": {
+           "abbreviation": "ORL",
+           "id": "NBA_team_Fwoc6i0oOyikMcakuYvhfpAX",
+           "name": "Magic"
+          },
+          "home": {
+           "abbreviation": "PHI",
+           "id": "NBA_team_ekUlxQdKtCHdRbOUV6Z3yhxU",
+           "name": "76ers"
+          }
+         }
+        },
+        "league_id": "NBA",
+        "league_name": "NBA",
+        "on_court_tracking": true,
+        "provider_data_updated_at": "2026-12-13T01:43:21Z",
+        "scored_with": "sportradar",
+        "status": "halftime",
+        "timing": {
+         "scheduled_at": "2026-12-13T00:30:00Z",
+         "started_at": "2026-12-13T00:40:11Z"
+        },
+        "updated_at": "2026-12-13T01:56:37.505993145Z"
+       },
+       "period_type": "regulation",
+       "sequence": 2,
+       "start_time": "2026-12-12T19:30:00.000-05:00",
+       "status": "halftime",
+       "updated_at": "2026-12-12T20:56:37.643-05:00"
+      },
+      "relationships": {
+       "away_team_data": {
+        "data": {
+         "type": "team",
+         "id": "208"
+        }
+       },
+       "home_team_data": {
+        "data": {
+         "type": "team",
+         "id": "210"
+        }
+       }
+      }
+     },
+     "projections": [
+      {
+       "type": "projection",
+       "id": "18060771",
+       "attributes": {
+        "adjusted_odds": null,
+        "allowed_wager_types": "under_or_over",
+        "board_time": "2026-12-11T21:20:00.000-05:00",
+        "custom_image": null,
+        "description": "PHI 2nd Half",
+        "end_time": null,
+        "event_type": "team_with_duration",
+        "flash_sale_line_score": null,
+        "game_id": "NBA_game_sRC0KGw9c5hbSv7sPr1tWLR8",
+        "group_key": "55155-106-NBA_game_sRC0KGw9c5hbSv7sPr1tWLR8-13-false",
+        "hr_20": true,
+        "in_game": false,
+        "is_live": false,
+        "is_live_scored": true,
+        "is_promo": false,
+        "league_ppid": "NBA",
+        "line_score": 9,
+        "odds_type": "standard",
+        "probability_of_more": null,
+        "projection_type": "Single Stat",
+        "refundable": false,
+        "start_time": "2026-12-12T21:20:00.000-05:00",
+        "stat_display_name": "PRA",
+        "stat_type": "Pts+Rebs+Asts",
+        "status": "pre_game",
+        "today": true,
+        "tv_channel": null,
+        "updated_at": "2026-12-12T20:43:12.490-05:00"
+       },
+       "relationships": {
+        "duration": {
+         "data": {
+          "type": "duration",
+          "id": "13"
+         }
+        },
+        "game": {
+         "data": {
+          "type": "game",
+          "id": "204091"
+         }
+        },
+        "league": {
+         "data": {
+          "type": "league",
+          "id": "80"
+         }
+        },
+        "new_player": {
+         "data": {
+          "type": "new_player",
+          "id": "55155"
+         }
+        },
+        "projection_type": {
+         "data": {
+          "type": "projection_type",
+          "id": "2"
+         }
+        },
+        "score": {
+         "data": null
+        },
+        "stat_type": {
+         "data": {
+          "type": "stat_type",
+          "id": "106"
+         }
+        }
+       }
+      },
+      {
+       "type": "projection",
+       "id": "18060779",
+       "attributes": {
+        "adjusted_odds": null,
+        "allowed_wager_types": "under_or_over",
+        "board_time": "2026-12-11T21:20:00.000-05:00",
+        "custom_image": null,
+        "description": "ORL 2nd Half",
+        "end_time": null,
+        "event_type": "team_with_duration",
+        "flash_sale_line_score": null,
+        "game_id": "NBA_game_sRC0KGw9c5hbSv7sPr1tWLR8",
+        "group_key": "354741-19-NBA_game_sRC0KGw9c5hbSv7sPr1tWLR8-13-false",
+        "hr_20": true,
+        "in_game": false,
+        "is_live": false,
+        "is_live_scored": true,
+        "is_promo": false,
+        "league_ppid": "NBA",
+        "line_score": 9,
+        "odds_type": "standard",
+        "probability_of_more": null,
+        "projection_type": "Single Stat",
+        "refundable": false,
+        "start_time": "2026-12-12T21:20:00.000-05:00",
+        "stat_display_name": "Points",
+        "stat_type": "Points",
+        "status": "pre_game",
+        "today": true,
+        "tv_channel": null,
+        "updated_at": "2026-12-12T20:00:09.682-05:00"
+       },
+       "relationships": {
+        "duration": {
+         "data": {
+          "type": "duration",
+          "id": "13"
+         }
+        },
+        "game": {
+         "data": {
+          "type": "game",
+          "id": "204091"
+         }
+        },
+        "league": {
+         "data": {
+          "type": "league",
+          "id": "80"
+         }
+        },
+        "new_player": {
+         "data": {
+          "type": "new_player",
+          "id": "354741"
+         }
+        },
+        "projection_type": {
+         "data": {
+          "type": "projection_type",
+          "id": "2"
+         }
+        },
+        "score": {
+         "data": null
+        },
+        "stat_type": {
+         "data": {
+          "type": "stat_type",
+          "id": "19"
+         }
+        }
+       }
+      }
+     ],
+     "included": [
+      {
+       "type": "duration",
+       "id": "13",
+       "attributes": {
+        "name": "2nd Half"
+       }
+      },
+      {
+       "type": "league",
+       "id": "80",
+       "attributes": {
+        "active": true,
+        "f2p_enabled": true,
+        "full_logo": null,
+        "has_live_projections": false,
+        "icon": "basketball",
+        "image_url": "https://static.prizepicks.com/images/leagues/production/26.svg",
+        "last_five_games_enabled": true,
+        "league_icon_id": 26,
+        "logo": "https://static.prizepicks.com/production/znlvlvcwrvql45gi5lwuwkq27g8n-NBA%20%281%29.png",
+        "name": "NBA2H",
+        "parent_id": 7,
+        "parent_name": "NBA",
+        "player_headshot_fallback": null,
+        "projections_count": 0,
+        "rank": 6,
+        "show_trending": true
+       },
+       "relationships": {
+        "projection_filters": {
+         "data": []
+        }
+       }
+      },
+      {
+       "type": "new_player",
+       "id": "354741",
+       "attributes": {
+        "combo": false,
+        "display_name": "LeBron James",
+        "image_url": "https://static.prizepicks.com/images/manual/LeBronJames.webp",
+        "jersey_number": "23",
+        "league": "NBA2H",
+        "league_id": 80,
+        "market": "Philadelphia",
+        "name": "LeBron James",
+        "position": "F",
+        "ppid": "NBA_player_LItcyUXdmrL8VccUHVupA0OC",
+        "team": "PHI",
+        "team_name": "76ers"
+       },
+       "relationships": {
+        "league": {
+         "data": {
+          "type": "league",
+          "id": "80"
+         }
+        },
+        "team_data": {
+         "data": {
+          "type": "team",
+          "id": "1431"
+         }
+        }
+       }
+      },
+      {
+       "type": "new_player",
+       "id": "55155",
+       "attributes": {
+        "combo": false,
+        "display_name": "Jalen Suggs",
+        "image_url": "https://static.prizepicks.com/images/players/NBA/Jalen_Suggs_NBA_player_I7jpOaNuORX9n8iyAuZi5K2s-450.webp",
+        "jersey_number": "4",
+        "league": "NBA2H",
+        "league_id": 80,
+        "market": "Orlando",
+        "name": "Jalen Suggs",
+        "position": "G",
+        "ppid": "NBA_player_I7jpOaNuORX9n8iyAuZi5K2s",
+        "team": "ORL",
+        "team_name": "Magic"
+       },
+       "relationships": {
+        "league": {
+         "data": {
+          "type": "league",
+          "id": "80"
+         }
+        },
+        "team_data": {
+         "data": {
+          "type": "team",
+          "id": "1435"
+         }
+        }
+       }
+      },
+      {
+       "type": "projection_type",
+       "id": "2",
+       "attributes": {
+        "name": "Single Stat"
+       }
+      },
+      {
+       "type": "stat_type",
+       "id": "106",
+       "attributes": {
+        "lfg_ignored_leagues": [],
+        "name": "Pts+Rebs+Asts",
+        "rank": 2
+       }
+      },
+      {
+       "type": "stat_type",
+       "id": "19",
+       "attributes": {
+        "lfg_ignored_leagues": [
+         305
+        ],
+        "name": "Points",
+        "rank": 1
+       }
+      },
+      {
+       "type": "team",
+       "id": "1431",
+       "attributes": {
+        "abbreviation": "PHI",
+        "logo": null,
+        "market": "Philadelphia",
+        "name": "76ers",
+        "ppid": null,
+        "primary_color": "006cb6",
+        "secondary_color": "ed174d",
+        "tertiary_color": "ED174C"
+       }
+      },
+      {
+       "type": "team",
+       "id": "1435",
+       "attributes": {
+        "abbreviation": "ORL",
+        "logo": null,
+        "market": "Orlando",
+        "name": "Magic",
+        "ppid": null,
+        "primary_color": "0077C0",
+        "secondary_color": "000000",
+        "tertiary_color": "0077C0"
+       }
+      }
+     ]
+    }
+   },
+   "meta": {
+    "source": "prizepicks-v2",
+    "cached": true,
+    "status": "ok",
+    "cacheTimestamp": "2026-12-13T02:01:39.313Z",
+    "ageSeconds": 56,
+    "timestamp": "2026-12-13T02:02:35.418Z"
+   }
+  },
+  "soccerLeagues": {
+   "success": true,
+   "sport": "soccer",
+   "leagueCount": 8,
+   "leagues": [
+    {
+     "leagueKey": "epl",
+     "leagueName": "EPL",
+     "updatedAt": 1797127299934,
+     "marketCount": 5
+    },
+    {
+     "leagueKey": "la-liga",
+     "leagueName": "La Liga",
+     "updatedAt": 1797127299792,
+     "marketCount": 4
+    },
+    {
+     "leagueKey": "serie-a",
+     "leagueName": "Serie A",
+     "updatedAt": 1797127299691,
+     "marketCount": 4
+    },
+    {
+     "leagueKey": "bundesliga",
+     "leagueName": "Bundesliga",
+     "updatedAt": 1797127300584,
+     "marketCount": 3
+    },
+    {
+     "leagueKey": "ligue-1",
+     "leagueName": "Ligue 1",
+     "updatedAt": 1797127300206,
+     "marketCount": 3
+    },
+    {
+     "leagueKey": "other",
+     "leagueName": "Soccer",
+     "updatedAt": 1797127299594,
+     "marketCount": 2
+    },
+    {
+     "leagueKey": "liga-mx",
+     "leagueName": "Liga MX",
+     "updatedAt": 1797127301481,
+     "marketCount": 1
+    },
+    {
+     "leagueKey": "mls",
+     "leagueName": "MLS",
+     "updatedAt": 1797127299273,
+     "marketCount": 1
+    }
+   ],
+   "meta": {
+    "source": "prizepicks-v2",
+    "status": "ok",
+    "ageSeconds": 55,
+    "timestamp": "2026-12-13T02:02:36.284Z"
+   }
+  }
+ },
+ "dabble": {
+  "board": {
+   "success": true,
+   "sport": "nba",
+   "league": "nba",
+   "marketCount": 1,
+   "etag": "3100559bf69f34f33d59beeb8a6b563f2e609feb",
+   "data": {
+    "game-01a24dcd-448a-7256-bf3d-01c2b0999d2b": {
+     "fixture_id": "01a24dcd-448a-7256-bf3d-01c2b0999d2b",
+     "fixture_name": "Detroit Pistons @ Indiana Pacers",
+     "sport": "nba",
+     "league": "nba",
+     "prop_count": 150,
+     "props": [
+      {
+       "id": "01a24dcd-448a-7256-bf3d-01c2b0999d2b:7c8f86bb-021e-4988-b2a6-4af07c1694ce:points",
+       "playerId": "7c8f86bb-021e-4988-b2a6-4af07c1694ce",
+       "playerName": "Pascal Siakam",
+       "playerPosition": "PF",
+       "teamId": "bfe9bfca-ef7b-4d1f-8a70-6adeed72f91c",
+       "teamName": "Indiana Pacers",
+       "teamAbbreviation": "Ind",
+       "marketId": "01a26c93-7327-769c-a63d-1ca9e73a27be",
+       "isDisplayed": true,
+       "resultingType": "points",
+       "isSgmAllowed": false,
+       "marketStatus": "open",
+       "marketGroupName": "Points",
+       "marketGroupDisplayOrder": -12,
+       "marketGroupDisplayExpanded": true,
+       "fixtureId": "01a24dcd-448a-7256-bf3d-01c2b0999d2b",
+       "fixtureName": "Detroit Pistons @ Indiana Pacers",
+       "fixtureDisplayName": "DET @ IND",
+       "fixtureDate": "2026-12-13T22:00:00.000Z",
+       "selectionOptions": [
+        {
+         "selectionId": "01a26c93-73d3-701d-bcb0-7504390ecd6e",
+         "name": "Pascal Siakam points 19.5 over",
+         "type": "more",
+         "price": "2",
+         "lineValue": 19.5,
+         "isOptimal": true
+        },
+        {
+         "selectionId": "01a26c93-73e1-70a1-a04d-a0d0754152b5",
+         "name": "Pascal Siakam points 19.5 under",
+         "type": "less",
+         "price": "2",
+         "lineValue": 19.5,
+         "isOptimal": true
+        }
+       ],
+       "propValue": 19.5,
+       "stats": [
+        "points"
+       ],
+       "competition": {
+        "id": "2acf8935-8d89-455b-bb4b-dbfba9c4ae3b",
+        "name": "NBA",
+        "displayName": "NBA",
+        "sportId": "01408294-cb34-4cc0-8ab1-504f5c4c6e1f"
+       },
+       "sport": {
+        "id": "01408294-cb34-4cc0-8ab1-504f5c4c6e1f",
+        "name": "Basketball",
+        "isRacing": false
+       },
+       "lastFive": [
+        14,
+        38,
+        24,
+        22,
+        20
+       ]
+      },
+      {
+       "id": "01a24dcd-448a-7256-bf3d-01c2b0999d2b:9c236a43-bcbb-49e6-8d18-7347e6201e30:points",
+       "playerId": "9c236a43-bcbb-49e6-8d18-7347e6201e30",
+       "playerName": "Duncan Robinson",
+       "playerPosition": "SG",
+       "teamId": "000ea63b-5d48-47bd-a9e5-cabd32a9fa3d",
+       "teamName": "Detroit Pistons",
+       "teamAbbreviation": "Det",
+       "marketId": "01a26c93-7326-76c2-aad0-4de42ddca268",
+       "isDisplayed": true,
+       "resultingType": "points",
+       "isSgmAllowed": false,
+       "marketStatus": "open",
+       "marketGroupName": "Points",
+       "marketGroupDisplayOrder": -12,
+       "marketGroupDisplayExpanded": true,
+       "fixtureId": "01a24dcd-448a-7256-bf3d-01c2b0999d2b",
+       "fixtureName": "Detroit Pistons @ Indiana Pacers",
+       "fixtureDisplayName": "DET @ IND",
+       "fixtureDate": "2026-12-13T22:00:00.000Z",
+       "selectionOptions": [
+        {
+         "selectionId": "01a26c93-73d9-74e4-944d-5c24cfeb2c2e",
+         "name": "Duncan Robinson points 13.5 over",
+         "type": "more",
+         "price": "1.97",
+         "lineValue": 13.5,
+         "isOptimal": true
+        },
+        {
+         "selectionId": "01a26c93-73e0-701a-934a-5fda558614f0",
+         "name": "Duncan Robinson points 13.5 under",
+         "type": "less",
+         "price": "2.04",
+         "lineValue": 13.5,
+         "isOptimal": true
+        }
+       ],
+       "propValue": 13.5,
+       "stats": [
+        "points"
+       ],
+       "competition": {
+        "id": "2acf8935-8d89-455b-bb4b-dbfba9c4ae3b",
+        "name": "NBA",
+        "displayName": "NBA",
+        "sportId": "01408294-cb34-4cc0-8ab1-504f5c4c6e1f"
+       },
+       "sport": {
+        "id": "01408294-cb34-4cc0-8ab1-504f5c4c6e1f",
+        "name": "Basketball",
+        "isRacing": false
+       },
+       "lastFive": [
+        10,
+        6,
+        12,
+        10,
+        15
+       ]
+      }
+     ]
+    }
+   },
+   "meta": {
+    "source": "dabble-v2",
+    "cached": true,
+    "status": "ok",
+    "cacheTimestamp": "2026-12-13T19:14:56.222Z",
+    "ageSeconds": 25,
+    "timestamp": "2026-12-13T19:15:20.761Z"
+   }
+  },
+  "soccerLeagues": {
+   "success": true,
+   "sport": "soccer",
+   "leagueCount": 3,
+   "leagues": [
+    {
+     "leagueKey": "epl",
+     "leagueName": "EPL",
+     "updatedAt": 1797188989382,
+     "marketCount": 1
+    },
+    {
+     "leagueKey": "france-ligue-1",
+     "leagueName": "France - Ligue 1",
+     "updatedAt": 1797188989978,
+     "marketCount": 1
+    },
+    {
+     "leagueKey": "laliga",
+     "leagueName": "LaLiga",
+     "updatedAt": 1797188990547,
+     "marketCount": 1
+    }
+   ],
+   "meta": {
+    "source": "dabble-v2",
+    "status": "ok",
+    "ageSeconds": 21,
+    "timestamp": "2026-12-13T19:10:11.436Z"
+   }
+  },
+  "soccerMerged": {
+   "success": true,
+   "sport": "soccer",
+   "league": null,
+   "leagues": [
+    {
+     "leagueKey": "epl",
+     "leagueName": "EPL",
+     "marketCount": 1,
+     "marketIds": [
+      "game-01a26b3f-759a-73aa-9aa5-40fac65c587f"
+     ]
+    },
+    {
+     "leagueKey": "france-ligue-1",
+     "leagueName": "France - Ligue 1",
+     "marketCount": 1,
+     "marketIds": [
+      "game-01a26cc5-0fe4-7288-8bb5-f5e47502dc54"
+     ]
+    },
+    {
+     "leagueKey": "laliga",
+     "leagueName": "LaLiga",
+     "marketCount": 1,
+     "marketIds": [
+      "game-01a26f46-895a-7689-857f-ac8a70fde991"
+     ]
+    }
+   ],
+   "marketCount": 3,
+   "etag": "58b0296506c7a81a0a2da5e93a2368b75fd76e49",
+   "data": {
+    "game-01a26b3f-759a-73aa-9aa5-40fac65c587f": {
+     "fixture_id": "01a26b3f-759a-73aa-9aa5-40fac65c587f",
+     "fixture_name": "Tottenham Hotspur @ Hull City",
+     "sport": "soccer",
+     "league": "epl",
+     "prop_count": 25,
+     "props": [
+      {
+       "id": "01a26b3f-759a-73aa-9aa5-40fac65c587f:01a21d63-4e27-73c9-b020-da48eaece316:odds_on_pick_em_goals",
+       "playerId": "01a21d63-4e27-73c9-b020-da48eaece316",
+       "playerName": "Dominic Solanke",
+       "teamId": "01a21d63-4d19-73ed-be4d-71608f53331f",
+       "teamName": "Tottenham Hotspur",
+       "teamAbbreviation": "Spurs",
+       "marketId": "01a26b54-cf37-777f-9bdc-83520e711efc",
+       "isDisplayed": true,
+       "resultingType": "odds_on_pick_em_goals",
+       "isSgmAllowed": false,
+       "marketStatus": "open",
+       "marketGroupName": "Goals",
+       "marketGroupShortName": "",
+       "marketGroupDisplayOrder": 8,
+       "marketGroupDisplayExpanded": true,
+       "fixtureId": "01a26b3f-759a-73aa-9aa5-40fac65c587f",
+       "fixtureName": "Tottenham Hotspur @ Hull City",
+       "fixtureDisplayName": "SPURS @ TIGERS",
+       "fixtureDate": "2026-12-14T20:00:00.000Z",
+       "selectionOptions": [
+        {
+         "selectionId": "01a26b54-d0b9-704a-8d7c-be49d7e96370",
+         "name": "Dominic Solanke goals 0.5 Over",
+         "type": "more",
+         "price": "2.85",
+         "lineValue": 0.5,
+         "isOptimal": true
+        }
+       ],
+       "propValue": 0.5,
+       "stats": [
+        "goals"
+       ],
+       "competition": {
+        "id": "b3ab59f2-631c-413a-b727-c8e49571cb64",
+        "name": "England - Premier League",
+        "displayName": "EPL",
+        "sportId": "00b7f38e-36f8-4205-8d1e-2a8b0eab8311"
+       },
+       "sport": {
+        "id": "00b7f38e-36f8-4205-8d1e-2a8b0eab8311",
+        "name": "Football",
+        "isRacing": false
+       }
+      }
+     ]
+    },
+    "game-01a26cc5-0fe4-7288-8bb5-f5e47502dc54": {
+     "fixture_id": "01a26cc5-0fe4-7288-8bb5-f5e47502dc54",
+     "fixture_name": "Olympique de Marseille @ Olympique Lyonnais",
+     "sport": "soccer",
+     "league": "france-ligue-1",
+     "prop_count": 13,
+     "props": [
+      {
+       "id": "01a26cc5-0fe4-7288-8bb5-f5e47502dc54:09d41025-5754-4511-956d-44748df40fb7:oddsjam_shots",
+       "playerId": "09d41025-5754-4511-956d-44748df40fb7",
+       "playerName": "Amine Gouiri",
+       "playerPosition": "F",
+       "teamId": "2b93dc6c-1fb0-4b89-a628-94d165a139eb",
+       "teamName": "Olympique de Marseille",
+       "teamAbbreviation": "OM",
+       "marketId": "01a26d71-5c6e-76f5-add8-2a3648a88d87",
+       "isDisplayed": true,
+       "resultingType": "oddsjam_shots",
+       "isSgmAllowed": false,
+       "marketStatus": "open",
+       "marketGroupName": "Shots",
+       "marketGroupShortName": "",
+       "marketGroupDisplayOrder": 1,
+       "marketGroupDisplayExpanded": true,
+       "fixtureId": "01a26cc5-0fe4-7288-8bb5-f5e47502dc54",
+       "fixtureName": "Olympique de Marseille @ Olympique Lyonnais",
+       "fixtureDisplayName": "OM @ OL",
+       "fixtureDate": "2026-12-13T19:45:00.000Z",
+       "selectionOptions": [
+        {
+         "selectionId": "01a26d71-5cab-779c-9343-16b4a2d8c6c9",
+         "name": "Amine Gouiri shots 2.5 under",
+         "type": "less",
+         "price": "2",
+         "lineValue": 2.5,
+         "isOptimal": true
+        },
+        {
+         "selectionId": "01a26d71-5cab-779c-9343-193c36309a80",
+         "name": "Amine Gouiri shots 2.5 over",
+         "type": "more",
+         "price": "2",
+         "lineValue": 2.5,
+         "isOptimal": true
+        }
+       ],
+       "propValue": 2.5,
+       "stats": [
+        "shots"
+       ],
+       "competition": {
+        "id": "6b70f278-081e-4e90-b9eb-122098b24add",
+        "name": "France - Ligue 1",
+        "displayName": "France - Ligue 1",
+        "sportId": "00b7f38e-36f8-4205-8d1e-2a8b0eab8311"
+       },
+       "sport": {
+        "id": "00b7f38e-36f8-4205-8d1e-2a8b0eab8311",
+        "name": "Football",
+        "isRacing": false
+       },
+       "lastFive": [
+        1,
+        3,
+        3,
+        5,
+        2
+       ]
+      }
+     ]
+    },
+    "game-01a26f46-895a-7689-857f-ac8a70fde991": {
+     "fixture_id": "01a26f46-895a-7689-857f-ac8a70fde991",
+     "fixture_name": "CA Osasuna @ Real Madrid CF",
+     "sport": "soccer",
+     "league": "laliga",
+     "prop_count": 13,
+     "props": [
+      {
+       "id": "01a26f46-895a-7689-857f-ac8a70fde991:c4d9a332-3796-4f76-8ef5-fb6cbaf84919:oddsjam_shots",
+       "playerId": "c4d9a332-3796-4f76-8ef5-fb6cbaf84919",
+       "playerName": "Kylian Mbapp\u00e9",
+       "playerPosition": "F",
+       "teamId": "134bfbbe-a790-42ae-a0bd-5ccf09f849ea",
+       "teamName": "Real Madrid CF",
+       "teamAbbreviation": "RMA",
+       "marketId": "01a26f46-8b80-7494-8e19-da09ed1b9d0a",
+       "isDisplayed": true,
+       "resultingType": "oddsjam_shots",
+       "isSgmAllowed": false,
+       "marketStatus": "open",
+       "marketGroupName": "Shots",
+       "marketGroupShortName": "",
+       "marketGroupDisplayOrder": 1,
+       "marketGroupDisplayExpanded": true,
+       "fixtureId": "01a26f46-895a-7689-857f-ac8a70fde991",
+       "fixtureName": "CA Osasuna @ Real Madrid CF",
+       "fixtureDisplayName": "OSA @ RMA",
+       "fixtureDate": "2026-12-13T20:00:00.000Z",
+       "selectionOptions": [
+        {
+         "selectionId": "01a26f46-8bbf-70be-a15e-e1e79250b186",
+         "name": "Kylian Mbapp\u00e9 shots 5.5 under",
+         "type": "less",
+         "price": "2",
+         "lineValue": 5.5,
+         "isOptimal": true
+        },
+        {
+         "selectionId": "01a26f46-8bbf-70be-a15e-e6c15e2eea39",
+         "name": "Kylian Mbapp\u00e9 shots 5.5 over",
+         "type": "more",
+         "price": "2",
+         "lineValue": 5.5,
+         "isOptimal": true
+        }
+       ],
+       "propValue": 5.5,
+       "stats": [
+        "shots"
+       ],
+       "competition": {
+        "id": "ea1f99fd-dc39-4d65-80a8-843eadde2272",
+        "name": "Spain - LaLiga",
+        "displayName": "LaLiga",
+        "sportId": "00b7f38e-36f8-4205-8d1e-2a8b0eab8311"
+       },
+       "sport": {
+        "id": "00b7f38e-36f8-4205-8d1e-2a8b0eab8311",
+        "name": "Football",
+        "isRacing": false
+       },
+       "lastFive": [
+        5,
+        4,
+        5,
+        4,
+        3
+       ]
+      }
+     ]
+    }
+   },
+   "meta": {
+    "source": "dabble-v2",
+    "merged": true,
+    "cached": true,
+    "status": "ok",
+    "leagueCount": 3,
+    "cacheTimestamp": "2026-12-13T19:10:35.265Z",
+    "ageSeconds": 8,
+    "timestamp": "2026-12-13T19:10:42.969Z"
+   }
+  }
+ }
+}

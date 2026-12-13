@@ -43,16 +43,17 @@ type manifest struct {
 // endpointsWithoutSDKName maps the live endpoints the manifest names no TS method
 // for to the Go method that serves them; "" means the SDK deliberately has none.
 var endpointsWithoutSDKName = map[string]string{
-	"v1.sport.injuries":     "GetInjuries",      // the manifest lacks its sdk name
-	"v1.history.splits":     "GetHistorySplits", // the manifest lacks its sdk name
-	"v1.schedule":           "GetDaySchedule",   // the manifest lacks its sdk name
-	"v1.books":              "GetBooks",         // the manifest lacks its sdk name
-	"v1.promos":             "GetPromos",        // the manifest lacks its sdk name
-	"v1.promos.books":       "GetPromoBooks",    // the manifest lacks its sdk name
-	"v2.book.sport":         "GetV2",
-	"v2.book.sport.leagues": "GetV2Leagues",
-	"v1.docs.meta":          "",
-	"v1.updates":            "",
+	"v1.sport.injuries":      "GetInjuries",        // the manifest lacks its sdk name
+	"v1.history.splits":      "GetHistorySplits",   // the manifest lacks its sdk name
+	"v1.schedule":            "GetDaySchedule",     // the manifest lacks its sdk name
+	"v1.books":               "GetBooks",           // the manifest lacks its sdk name
+	"v1.promos":              "GetPromos",          // the manifest lacks its sdk name
+	"v1.promos.books":        "GetPromoBooks",      // the manifest lacks its sdk name
+	"v1.sport.stats.players": "GetLivePlayerStats", // the manifest lacks its sdk name
+	"v2.book.sport":          "GetV2",
+	"v2.book.sport.leagues":  "GetV2Leagues",
+	"v1.docs.meta":           "",
+	"v1.updates":             "",
 }
 
 func loadManifest(t *testing.T) (*manifest, bool) {

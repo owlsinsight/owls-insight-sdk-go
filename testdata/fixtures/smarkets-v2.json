@@ -1,0 +1,793 @@
+{
+ "board": {
+  "success": true,
+  "sport": "soccer",
+  "league": "epl",
+  "marketCount": 1,
+  "etag": "3354ff14d3572536bf003a0335bd19f251b42192",
+  "data": {
+   "game-45472936": {
+    "event_id": "45472936",
+    "event_name": "Crystal Palace vs Man Utd",
+    "start": "2026-12-13T19:00:00Z",
+    "state": "upcoming",
+    "sport": "soccer",
+    "league": "epl",
+    "market_count": 32,
+    "markets": [
+     {
+      "bet_delay": 0,
+      "cashout_enabled": true,
+      "categories": [
+       "winner",
+       "bet_builder",
+       "popular"
+      ],
+      "category": "winner",
+      "complete": true,
+      "contract_selections": null,
+      "created": "2026-11-29T14:55:32.925Z",
+      "description": "",
+      "display_order": 0,
+      "display_type": "default",
+      "event_id": "45472936",
+      "hidden": false,
+      "id": "182268343",
+      "info": {
+       "reason": ""
+      },
+      "inplay_enabled": true,
+      "market_type": {
+       "name": "WINNER_3_WAY"
+      },
+      "modified": "2026-12-07T02:14:41.036Z",
+      "name": "Full-time result",
+      "slug": "winner",
+      "state": "open",
+      "winner_count": 1,
+      "contracts": [
+       {
+        "competitor_id": 186536,
+        "contract_type": {
+         "name": "HOME"
+        },
+        "created": "2026-11-29T14:55:32.957Z",
+        "display_order": 0,
+        "hidden": false,
+        "id": "502015649",
+        "info": {},
+        "market_id": "182268343",
+        "modified": "2026-11-29T14:55:32.957Z",
+        "name": "Crystal Palace",
+        "outcome_timestamp": null,
+        "slug": "home",
+        "state_or_outcome": "open",
+        "bids": [
+         {
+          "price": 3030,
+          "quantity": 80210174
+         },
+         {
+          "price": 2941,
+          "quantity": 3275044
+         },
+         {
+          "price": 2857,
+          "quantity": 13327000
+         }
+        ],
+        "offers": [
+         {
+          "price": 3077,
+          "quantity": 5939082
+         },
+         {
+          "price": 3125,
+          "quantity": 87493253
+         },
+         {
+          "price": 3175,
+          "quantity": 14080050
+         },
+         {
+          "price": 3279,
+          "quantity": 10627200
+         },
+         {
+          "price": 9999,
+          "quantity": 494949
+         }
+        ]
+       },
+       {
+        "competitor_id": null,
+        "contract_type": {
+         "name": "DRAW"
+        },
+        "created": "2026-11-29T14:55:32.957Z",
+        "display_order": 50,
+        "hidden": false,
+        "id": "502015651",
+        "info": {},
+        "market_id": "182268343",
+        "modified": "2026-11-29T14:55:32.957Z",
+        "name": "Draw",
+        "outcome_timestamp": null,
+        "slug": "draw",
+        "state_or_outcome": "open",
+        "bids": [
+         {
+          "price": 2532,
+          "quantity": 317820479
+         },
+         {
+          "price": 2500,
+          "quantity": 3949937
+         },
+         {
+          "price": 2439,
+          "quantity": 14638297
+         },
+         {
+          "price": 2273,
+          "quantity": 21408800
+         }
+        ],
+        "offers": [
+         {
+          "price": 2564,
+          "quantity": 461455
+         },
+         {
+          "price": 2597,
+          "quantity": 12822487
+         },
+         {
+          "price": 2632,
+          "quantity": 357269456
+         },
+         {
+          "price": 2667,
+          "quantity": 196849
+         },
+         {
+          "price": 2740,
+          "quantity": 9838300
+         }
+        ]
+       },
+       {
+        "competitor_id": 203174,
+        "contract_type": {
+         "name": "AWAY"
+        },
+        "created": "2026-11-29T14:55:32.957Z",
+        "display_order": 100,
+        "hidden": false,
+        "id": "502015650",
+        "info": {},
+        "market_id": "182268343",
+        "modified": "2026-11-29T14:55:32.957Z",
+        "name": "Man Utd",
+        "outcome_timestamp": null,
+        "slug": "away",
+        "state_or_outcome": "open",
+        "bids": [
+         {
+          "price": 4348,
+          "quantity": 53486817
+         },
+         {
+          "price": 4310,
+          "quantity": 9839676
+         },
+         {
+          "price": 4237,
+          "quantity": 2186902
+         },
+         {
+          "price": 4132,
+          "quantity": 10147700
+         }
+        ],
+        "offers": [
+         {
+          "price": 4425,
+          "quantity": 150076873
+         },
+         {
+          "price": 4505,
+          "quantity": 1797060
+         },
+         {
+          "price": 4587,
+          "quantity": 109003
+         },
+         {
+          "price": 4630,
+          "quantity": 11330600
+         },
+         {
+          "price": 4673,
+          "quantity": 7147359
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "bet_delay": 0,
+      "cashout_enabled": true,
+      "categories": [
+       "totals",
+       "bet_builder",
+       "popular"
+      ],
+      "category": "totals",
+      "complete": true,
+      "contract_selections": null,
+      "created": "2026-11-29T14:55:32.926Z",
+      "description": "",
+      "display_order": 10,
+      "display_type": "default",
+      "event_id": "45472936",
+      "hidden": false,
+      "id": "182268378",
+      "info": {
+       "reason": ""
+      },
+      "inplay_enabled": true,
+      "market_type": {
+       "name": "OVER_UNDER",
+       "param": "0.5"
+      },
+      "modified": "2026-12-07T02:14:41.036Z",
+      "name": "Over/under 0.5",
+      "slug": "over-under-0.5",
+      "state": "open",
+      "winner_count": 1,
+      "contracts": [
+       {
+        "competitor_id": null,
+        "contract_type": {
+         "name": "UNDER"
+        },
+        "created": "2026-11-29T14:55:32.957Z",
+        "display_order": 0,
+        "hidden": false,
+        "id": "502015809",
+        "info": {},
+        "market_id": "182268378",
+        "modified": "2026-11-29T14:55:32.957Z",
+        "name": "Under 0.5 goals",
+        "outcome_timestamp": null,
+        "slug": "under",
+        "state_or_outcome": "open",
+        "bids": [
+         {
+          "price": 417,
+          "quantity": 5753863
+         },
+         {
+          "price": 400,
+          "quantity": 25000000
+         }
+        ],
+        "offers": [
+         {
+          "price": 455,
+          "quantity": 60272167
+         },
+         {
+          "price": 526,
+          "quantity": 1031677
+         },
+         {
+          "price": 1190,
+          "quantity": 857983
+         }
+        ]
+       },
+       {
+        "competitor_id": null,
+        "contract_type": {
+         "name": "OVER"
+        },
+        "created": "2026-11-29T14:55:32.957Z",
+        "display_order": 100,
+        "hidden": false,
+        "id": "502015810",
+        "info": {},
+        "market_id": "182268378",
+        "modified": "2026-11-29T14:55:32.957Z",
+        "name": "Over 0.5 goals",
+        "outcome_timestamp": null,
+        "slug": "over",
+        "state_or_outcome": "open",
+        "bids": [
+         {
+          "price": 9434,
+          "quantity": 21548335
+         },
+         {
+          "price": 9346,
+          "quantity": 36077688
+         }
+        ],
+        "offers": [
+         {
+          "price": 9615,
+          "quantity": 1272673
+         },
+         {
+          "price": 9709,
+          "quantity": 36154543
+         },
+         {
+          "price": 9804,
+          "quantity": 960010561
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "bet_delay": 0,
+      "cashout_enabled": true,
+      "categories": [
+       "players",
+       "bet_builder",
+       "popular"
+      ],
+      "category": "players",
+      "complete": false,
+      "contract_selections": null,
+      "created": "2026-11-29T14:55:34.094Z",
+      "description": "",
+      "display_order": 25,
+      "display_type": "default",
+      "event_id": "45472936",
+      "hidden": false,
+      "id": "182268808",
+      "info": {
+       "reason": ""
+      },
+      "inplay_enabled": true,
+      "market_type": {
+       "name": "ANYTIME_GOALSCORER"
+      },
+      "modified": "2026-12-07T02:14:41.036Z",
+      "name": "Anytime goalscorer",
+      "slug": "anytime-goalscorer",
+      "state": "open",
+      "winner_count": 36,
+      "contracts": [
+       {
+        "competitor_id": null,
+        "contract_type": {
+         "name": "NAMED_COMPETITOR",
+         "param": "1337111"
+        },
+        "created": "2026-11-29T14:55:34.152Z",
+        "display_order": 0,
+        "hidden": false,
+        "id": "502017284",
+        "info": {},
+        "market_id": "182268808",
+        "modified": "2026-11-29T15:37:12.559Z",
+        "name": "Adam Wharton",
+        "outcome_timestamp": null,
+        "slug": "adam-wharton-1337111",
+        "state_or_outcome": "open",
+        "bids": [
+         {
+          "price": 526,
+          "quantity": 1721273
+         }
+        ],
+        "offers": [
+         {
+          "price": 556,
+          "quantity": 4640807
+         }
+        ]
+       },
+       {
+        "competitor_id": null,
+        "contract_type": {
+         "name": "NAMED_COMPETITOR",
+         "param": "1148142"
+        },
+        "created": "2026-11-29T14:55:34.152Z",
+        "display_order": 0,
+        "hidden": false,
+        "id": "502017247",
+        "info": {},
+        "market_id": "182268808",
+        "modified": "2026-11-29T15:37:12.559Z",
+        "name": "Amad Diallo",
+        "outcome_timestamp": null,
+        "slug": "amad-diallo-1148142",
+        "state_or_outcome": "open",
+        "bids": [],
+        "offers": [
+         {
+          "price": 2381,
+          "quantity": 885943
+         }
+        ]
+       },
+       {
+        "competitor_id": null,
+        "contract_type": {
+         "name": "NAMED_COMPETITOR",
+         "param": "1339665"
+        },
+        "created": "2026-11-29T14:55:34.152Z",
+        "display_order": 0,
+        "hidden": false,
+        "id": "502017250",
+        "info": {},
+        "market_id": "182268808",
+        "modified": "2026-11-29T15:37:12.559Z",
+        "name": "Carlos Baleba",
+        "outcome_timestamp": null,
+        "slug": "carlos-baleba-1339665",
+        "state_or_outcome": "open",
+        "bids": [],
+        "offers": []
+       }
+      ]
+     }
+    ]
+   }
+  },
+  "meta": {
+   "source": "smarkets-v2",
+   "cached": true,
+   "status": "ok",
+   "cacheTimestamp": "2026-12-13T18:57:30.926Z",
+   "ageSeconds": 284,
+   "timestamp": "2026-12-13T19:02:15.406Z"
+  }
+ },
+ "soccerLeagues": {
+  "success": true,
+  "sport": "soccer",
+  "leagueCount": 14,
+  "leagues": [
+   {
+    "leagueKey": "laliga",
+    "leagueName": "Spanish La Liga",
+    "updatedAt": 1797189126591,
+    "marketCount": 23
+   },
+   {
+    "leagueKey": "serie-a",
+    "leagueName": "Italian Serie A",
+    "updatedAt": 1797189105328,
+    "marketCount": 23
+   },
+   {
+    "leagueKey": "epl",
+    "leagueName": "English Premier League",
+    "updatedAt": 1797188970935,
+    "marketCount": 22
+   },
+   {
+    "leagueKey": "bundesliga",
+    "leagueName": "German Bundesliga",
+    "updatedAt": 1797189067111,
+    "marketCount": 19
+   },
+   {
+    "leagueKey": "eredivisie",
+    "leagueName": "Dutch Eredivisie",
+    "updatedAt": 1797189030297,
+    "marketCount": 19
+   },
+   {
+    "leagueKey": "ligue-1",
+    "leagueName": "French Ligue 1",
+    "updatedAt": 1797189052622,
+    "marketCount": 19
+   },
+   {
+    "leagueKey": "champions-league",
+    "leagueName": "UEFA Champions League",
+    "updatedAt": 1797189277797,
+    "marketCount": 18
+   },
+   {
+    "leagueKey": "conference-league",
+    "leagueName": "UEFA Europa Conference League",
+    "updatedAt": 1797189163265,
+    "marketCount": 18
+   },
+   {
+    "leagueKey": "europa-league",
+    "leagueName": "UEFA Europa League",
+    "updatedAt": 1797189287330,
+    "marketCount": 18
+   },
+   {
+    "leagueKey": "english-championship",
+    "leagueName": "EFL Championship",
+    "updatedAt": 1797188991006,
+    "marketCount": 12
+   },
+   {
+    "leagueKey": "scottish-premiership",
+    "leagueName": "Scottish Premiership",
+    "updatedAt": 1797188981713,
+    "marketCount": 12
+   },
+   {
+    "leagueKey": "primeira-liga",
+    "leagueName": "Portuguese Primeira Liga",
+    "updatedAt": 1797189038672,
+    "marketCount": 6
+   },
+   {
+    "leagueKey": "liga-mx",
+    "leagueName": "Mexico Liga MX",
+    "updatedAt": 1797188995087,
+    "marketCount": 1
+   },
+   {
+    "leagueKey": "mls",
+    "leagueName": "US Major League Soccer",
+    "updatedAt": 1797189109510,
+    "marketCount": 1
+   }
+  ],
+  "meta": {
+   "source": "smarkets-v2",
+   "status": "ok",
+   "ageSeconds": 37,
+   "timestamp": "2026-12-13T19:15:24.139Z"
+  }
+ },
+ "soccerMerged": {
+  "success": true,
+  "sport": "soccer",
+  "league": null,
+  "leagues": [
+   {
+    "leagueKey": "epl",
+    "leagueName": "English Premier League",
+    "marketCount": 1,
+    "marketIds": [
+     "game-45472948"
+    ]
+   }
+  ],
+  "marketCount": 1,
+  "etag": "a5b051e3ff9a118ca34f7fb503ad2aa48750522c",
+  "data": {
+   "game-45472948": {
+    "event_id": "45472948",
+    "event_name": "Hull vs Tottenham",
+    "start": "2026-12-14T20:00:00Z",
+    "state": "upcoming",
+    "sport": "soccer",
+    "league": "epl",
+    "market_count": 32,
+    "markets": [
+     {
+      "bet_delay": 0,
+      "cashout_enabled": true,
+      "categories": [
+       "winner",
+       "bet_builder",
+       "popular"
+      ],
+      "category": "winner",
+      "complete": true,
+      "contract_selections": null,
+      "created": "2026-11-29T15:03:31.184Z",
+      "description": "",
+      "display_order": 0,
+      "display_type": "default",
+      "event_id": "45472948",
+      "hidden": false,
+      "id": "182270949",
+      "info": {
+       "reason": ""
+      },
+      "inplay_enabled": true,
+      "market_type": {
+       "name": "WINNER_3_WAY"
+      },
+      "modified": "2026-12-09T00:14:12.856Z",
+      "name": "Full-time result",
+      "slug": "winner",
+      "state": "open",
+      "winner_count": 1,
+      "contracts": [
+       {
+        "competitor_id": 198028,
+        "contract_type": {
+         "name": "HOME"
+        },
+        "created": "2026-11-29T15:03:31.210Z",
+        "display_order": 0,
+        "hidden": false,
+        "id": "502022983",
+        "info": {},
+        "market_id": "182270949",
+        "modified": "2026-11-29T15:03:31.210Z",
+        "name": "Hull City",
+        "outcome_timestamp": null,
+        "slug": "home",
+        "state_or_outcome": "open",
+        "bids": [
+         {
+          "price": 2041,
+          "quantity": 33862627
+         },
+         {
+          "price": 2000,
+          "quantity": 5000000
+         },
+         {
+          "price": 1923,
+          "quantity": 15338900
+         }
+        ],
+        "offers": [
+         {
+          "price": 2083,
+          "quantity": 866236
+         },
+         {
+          "price": 2128,
+          "quantity": 63297128
+         },
+         {
+          "price": 2174,
+          "quantity": 4825302
+         },
+         {
+          "price": 2273,
+          "quantity": 7301300
+         },
+         {
+          "price": 9999,
+          "quantity": 494949
+         }
+        ]
+       },
+       {
+        "competitor_id": null,
+        "contract_type": {
+         "name": "DRAW"
+        },
+        "created": "2026-11-29T15:03:31.210Z",
+        "display_order": 50,
+        "hidden": false,
+        "id": "502022985",
+        "info": {},
+        "market_id": "182270949",
+        "modified": "2026-11-29T15:03:31.210Z",
+        "name": "Draw",
+        "outcome_timestamp": null,
+        "slug": "draw",
+        "state_or_outcome": "open",
+        "bids": [
+         {
+          "price": 2597,
+          "quantity": 51250543
+         },
+         {
+          "price": 2564,
+          "quantity": 13814256
+         },
+         {
+          "price": 2500,
+          "quantity": 13721100
+         }
+        ],
+        "offers": [
+         {
+          "price": 2632,
+          "quantity": 337946
+         },
+         {
+          "price": 2667,
+          "quantity": 99929866
+         },
+         {
+          "price": 2703,
+          "quantity": 9971908
+         },
+         {
+          "price": 2740,
+          "quantity": 474300
+         },
+         {
+          "price": 2817,
+          "quantity": 9944000
+         }
+        ]
+       },
+       {
+        "competitor_id": 186543,
+        "contract_type": {
+         "name": "AWAY"
+        },
+        "created": "2026-11-29T15:03:31.210Z",
+        "display_order": 100,
+        "hidden": false,
+        "id": "502022984",
+        "info": {},
+        "market_id": "182270949",
+        "modified": "2026-11-29T15:03:31.210Z",
+        "name": "Tottenham",
+        "outcome_timestamp": null,
+        "slug": "away",
+        "state_or_outcome": "open",
+        "bids": [
+         {
+          "price": 5319,
+          "quantity": 28834997
+         },
+         {
+          "price": 5291,
+          "quantity": 77781436
+         },
+         {
+          "price": 5263,
+          "quantity": 327900
+         },
+         {
+          "price": 5236,
+          "quantity": 1909855
+         },
+         {
+          "price": 5128,
+          "quantity": 13418500
+         }
+        ],
+        "offers": [
+         {
+          "price": 5348,
+          "quantity": 373971
+         },
+         {
+          "price": 5376,
+          "quantity": 37631421
+         },
+         {
+          "price": 5405,
+          "quantity": 13287600
+         },
+         {
+          "price": 5435,
+          "quantity": 2831381
+         },
+         {
+          "price": 5495,
+          "quantity": 13284800
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   }
+  },
+  "meta": {
+   "source": "smarkets-v2",
+   "merged": true,
+   "cached": true,
+   "status": "ok",
+   "leagueCount": 1,
+   "marketIds": "game-45472948",
+   "marketsFilteredOut": 210,
+   "cacheTimestamp": "2026-12-13T19:09:30.935Z",
+   "ageSeconds": 206,
+   "timestamp": "2026-12-13T19:12:57.423Z"
+  }
+ }
+}
