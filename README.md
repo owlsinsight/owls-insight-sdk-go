@@ -505,7 +505,10 @@ competition. `smarkets-v2-update` sends only games whose books changed, each gam
 the sign: 6800 is -213, 5000 is -100), the raw `Price` and `Quantity`, and the pot in GBP
 split into `BackStakeGBP` and `LayLiabilityGBP`. They pick the best level by price, not by
 position, among levels with an integer price from 1 to 9999 and a positive quantity; any
-other level is skipped, never an error. No offers means no back price and no bids (common)
+other level is skipped, never an error. A level never fails to decode: a field is kept only
+when it is a bare JSON number (a quoted `"3077"` is not one), and a level that is not an
+object decodes empty, so one bad level cannot fail the decode of a game. No offers means no
+back price and no bids (common)
 no lay price: nil. `owls.SmarketsLevelPrice(level)` and `owls.SmarketsProbability(price)`
 convert one price and return an error unless it is an integer from 1 to 9999.
 
@@ -526,17 +529,18 @@ for _, raw := range data {
 	for _, m := range game.Markets {
 		for _, ct := range m.Contracts {
 			if back := owls.SmarketsBackPrice(ct); back != nil {
-				fmt.Println(game.EventName, m.Name, ct.Name, "back", back.Decimal, back.BackStakeGBP)
+				fmt.Printf("%s, %s: back at %.2f (%+d), stake up to %.2f GBP\n", m.Name, ct.Name, back.Decimal, back.American, back.BackStakeGBP)
 			}
 			if lay := owls.SmarketsLayPrice(ct); lay != nil {
-				fmt.Println(game.EventName, m.Name, ct.Name, "lay", lay.Decimal, lay.LayLiabilityGBP)
+				fmt.Printf("%s, %s: lay at %.2f (%+d), risk up to %.2f GBP\n", m.Name, ct.Name, lay.Decimal, lay.American, lay.LayLiabilityGBP)
 			}
 		}
 	}
 }
 ```
 
-Worked example: offers `[{3077, 5939082}, {3125, 87493253}]` back the outcome at probability
+(`ExampleSmarketsBackPrice` in `example_test.go` runs this loop on a real game and checks its
+output.) Worked example: offers `[{3077, 5939082}, {3125, 87493253}]` back the outcome at probability
 0.3077, decimal 3.2499 (3.25), American +225, for a stake of up to 5939082 x 3077 / 1e8 =
 182.74555314 GBP (182.75 to the penny); bid `{3030, 80210174}` lays it at decimal 3.3003,
 risking up to 80210174 x 6970 / 1e8 = 5590.6491278 GBP. Subscribe with

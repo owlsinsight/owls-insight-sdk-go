@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"math"
 	"net/http"
+	"os"
 	"strings"
 	"testing"
 )
@@ -306,5 +307,134 @@ func TestSmarketsPriceControls(t *testing.T) {
 		if p, err := SmarketsProbability(json.Number(tc.in)); err != nil || p != tc.want {
 			t.Errorf("SmarketsProbability(%s) = %v %v", tc.in, p, err)
 		}
+	}
+}
+
+// TestSmarketsLevelDecode: a level decodes without ever failing, keeping a field only
+// when it is a bare JSON number, so a quoted number, true or a non-object level is
+// skipped by the pickers (as the TypeScript, Python and Kotlin SDKs skip it) and never
+// fails the decode of the whole game. Each bad level sits next to a good one, which
+// must win; it would be the best level if it were read as a number.
+func TestSmarketsLevelDecode(t *testing.T) {
+	for _, tc := range []struct {
+		name, offers, bids string
+		back, lay          int64 // 0: no price
+	}{
+		{"quoted price", `[{"price":"2900","quantity":100},{"price":3100,"quantity":100}]`,
+			`[{"price":"3500","quantity":5},{"price":3400,"quantity":7}]`, 3100, 3400},
+		{"quoted quantity", `[{"price":2900,"quantity":"100"},{"price":3100,"quantity":100}]`,
+			`[{"price":3500,"quantity":"100"},{"price":3400,"quantity":7}]`, 3100, 3400},
+		{"true fields", `[{"price":true,"quantity":100},{"price":2900,"quantity":true},{"price":3100,"quantity":100}]`,
+			`[{"price":3500,"quantity":false},{"price":3400,"quantity":7}]`, 3100, 3400},
+		{"true level", `[true,{"price":3100,"quantity":100}]`, `[{"price":3400,"quantity":7},false]`, 3100, 3400},
+		{"non-object levels", `["2900",2900,[2900,100],null,{"price":3100,"quantity":100}]`,
+			`[{"price":3400,"quantity":7},"abc",{"price":{"v":3500},"quantity":5}]`, 3100, 3400},
+		// CONTROL: bare numbers still parse, and win when they are the best.
+		{"bare numbers", `[{"price":2900,"quantity":100},{"price":3100,"quantity":100}]`,
+			`[{"price":3500,"quantity":5},{"price":3400,"quantity":7}]`, 2900, 3500},
+		{"only bad levels", `[{"price":"2900","quantity":100},true]`, `["x",{"price":3400,"quantity":"7"}]`, 0, 0},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			raw := `{"event_id":"1","event_name":"A vs B","start":null,"state":"live","sport":"soccer","league":"epl","market_count":1,
+				"markets":[{"id":"m","event_id":"1","market_type":{"name":"WINNER_3_WAY"},"contracts":[
+					{"id":"c","market_id":"m","name":"A","contract_type":{"name":"HOME"},"offers":` + tc.offers + `,"bids":` + tc.bids + `}]}]}`
+			g, err := Decode[SmarketsGame]([]byte(raw))
+			if err != nil {
+				t.Fatalf("the game did not decode: %v", err)
+			}
+			ct := g.Markets[0].Contracts[0]
+			for i, got := range []*SmarketsPrice{SmarketsBackPrice(ct), SmarketsLayPrice(ct)} {
+				want := []int64{tc.back, tc.lay}[i]
+				if (want == 0) != (got == nil) || (got != nil && got.Price != want) {
+					t.Errorf("side %d: %+v, want price %d", i, got, want)
+				}
+			}
+		})
+	}
+	// What a bad field decodes to: empty, which SmarketsLevelPrice refuses.
+	var l SmarketsLevel
+	if err := json.Unmarshal([]byte(`{"price":"3077","quantity":5939082}`), &l); err != nil || l.Price != "" || l.Quantity != "5939082" {
+		t.Errorf("quoted price: %+v %v", l, err)
+	}
+	if p, err := SmarketsLevelPrice(&l); p != nil || err == nil {
+		t.Errorf("SmarketsLevelPrice of a quoted price: %+v %v", p, err)
+	}
+	if err := json.Unmarshal([]byte(`[1,2]`), &l); err != nil || l != (SmarketsLevel{}) {
+		t.Errorf("non-object: %+v %v", l, err)
+	}
+	// CONTROL: a bare number decodes unchanged, a negative one too (the pickers skip it).
+	if err := json.Unmarshal([]byte(`{"price": 3077 ,"quantity":-5}`), &l); err != nil || l.Price != "3077" || l.Quantity != "-5" {
+		t.Errorf("bare numbers: %+v %v", l, err)
+	}
+
+	// The integer parse takes JSON integer literals only.
+	for _, bad := range []string{"+3077", "03077", "00", "-03", "-", "- 1", "3077 "} {
+		if _, err := SmarketsLevelPrice(&SmarketsLevel{Price: json.Number(bad), Quantity: "1"}); err == nil {
+			t.Errorf("price %q: no error", bad)
+		}
+		if _, err := SmarketsLevelPrice(&SmarketsLevel{Price: "3077", Quantity: json.Number(bad)}); err == nil {
+			t.Errorf("quantity %q: no error", bad)
+		}
+		if back := SmarketsBackPrice(SmarketsContract{Offers: []SmarketsLevel{{Price: json.Number(bad), Quantity: "1"}}}); back != nil {
+			t.Errorf("picker took price %q", bad)
+		}
+	}
+	for in, want := range map[string]int64{"0": 0, "-1": -1, "3077": 3077, "5939082": 5939082} {
+		if v, err := smarketsInt(json.Number(in), "x"); err != nil || v != want {
+			t.Errorf("smarketsInt(%q) = %d %v", in, v, err)
+		}
+	}
+}
+
+// TestSmarketsReadmeMatchesExample keeps the README's Smarkets loop identical to
+// ExampleSmarketsBackPrice, whose output go test checks: every line after the GetV2
+// call and its error check must appear, in order, in the example.
+func TestSmarketsReadmeMatchesExample(t *testing.T) {
+	norm := func(b []byte) []string {
+		var out []string
+		for _, l := range strings.Split(string(b), "\n") {
+			if l = strings.TrimSpace(l); l != "" {
+				out = append(out, l)
+			}
+		}
+		return out
+	}
+	readme, err := os.ReadFile("README.md")
+	if err != nil {
+		t.Fatal(err)
+	}
+	example, err := os.ReadFile("example_test.go")
+	if err != nil {
+		t.Fatal(err)
+	}
+	const start = `board, err := c.GetV2(ctx, "smarkets", "soccer", "epl")`
+	i := strings.Index(string(readme), "```go\n"+start)
+	if i < 0 {
+		t.Fatal("the README has no Smarkets block")
+	}
+	block := string(readme[i+len("```go\n"):])
+	block = block[:strings.Index(block, "```")]
+	lines := norm([]byte(block))
+	if len(lines) < 10 || lines[1] != "if err != nil {" || lines[3] != "}" {
+		t.Fatalf("unexpected README block: %q", lines)
+	}
+	lines = lines[4:]
+	ex := norm(example)
+	find := func(want []string) bool {
+		for j := range ex {
+			if j+len(want) <= len(ex) && strings.Join(ex[j:j+len(want)], "\n") == strings.Join(want, "\n") {
+				return true
+			}
+		}
+		return false
+	}
+	if !find(lines) {
+		t.Errorf("README Smarkets block differs from ExampleSmarketsBackPrice:\n%s", strings.Join(lines, "\n"))
+	}
+	// CONTROL: a changed line is caught.
+	changed := append([]string(nil), lines...)
+	changed[len(changed)-3] += " "
+	if find(changed) {
+		t.Error("control: a changed line was not caught")
 	}
 }

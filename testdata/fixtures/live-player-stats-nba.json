@@ -1,0 +1,146 @@
+{
+  "list": {
+    "success": true,
+    "sport": "nba",
+    "count": 3,
+    "games": [
+      {
+        "eventId": "nba:Boston Celtics@Brooklyn Nets-20261213",
+        "home": "Brooklyn Nets",
+        "away": "Boston Celtics",
+        "state": "in",
+        "playerCount": 35,
+        "asOf": "2026-12-13T22:16:40.816Z"
+      },
+      {
+        "eventId": "nba:Toronto Raptors@Oklahoma City Thunder-20261213",
+        "home": "Oklahoma City Thunder",
+        "away": "Toronto Raptors",
+        "state": "in",
+        "playerCount": 35,
+        "asOf": "2026-12-13T22:16:40.816Z"
+      },
+      {
+        "eventId": "nba:Detroit Pistons@Indiana Pacers-20261213",
+        "home": "Indiana Pacers",
+        "away": "Detroit Pistons",
+        "state": "in",
+        "playerCount": 35,
+        "asOf": "2026-12-13T22:16:40.816Z"
+      }
+    ],
+    "meta": {
+      "timestamp": "2026-12-13T22:16:41.115Z"
+    }
+  },
+  "box": {
+    "success": true,
+    "sport": "nba",
+    "eventId": "nba:Detroit Pistons@Indiana Pacers-20261213",
+    "feedEventId": "nba:Detroit Pistons@Indiana Pacers-20261213",
+    "status": "ok",
+    "state": "in",
+    "home": "Indiana Pacers",
+    "away": "Detroit Pistons",
+    "game": {
+      "state": "in",
+      "period": 1,
+      "clock": "7:46",
+      "detail": "Q1 7:46",
+      "score": {
+        "home": 9,
+        "away": 12
+      }
+    },
+    "teams": {
+      "home": {
+        "name": "Indiana Pacers",
+        "abbreviation": "IND",
+        "score": 9
+      },
+      "away": {
+        "name": "Detroit Pistons",
+        "abbreviation": "DET",
+        "score": 12
+      }
+    },
+    "count": 35,
+    "players": [
+      {
+        "playerId": "1630174",
+        "name": "Aaron Nesmith",
+        "shortName": "A. Nesmith",
+        "team": "home",
+        "teamName": "Indiana Pacers",
+        "teamAbbreviation": "IND",
+        "position": "SF",
+        "jersey": "23",
+        "starter": true,
+        "onCourt": true,
+        "played": true,
+        "notPlayingReason": null,
+        "role": null,
+        "stats": {
+          "minutes": 4.23,
+          "points": 3,
+          "rebounds": 0,
+          "offensiveRebounds": 0,
+          "defensiveRebounds": 0,
+          "assists": 0,
+          "steals": 0,
+          "blocks": 0,
+          "turnovers": 0,
+          "personalFouls": 0,
+          "fieldGoalsMade": 1,
+          "fieldGoalsAttempted": 1,
+          "threePointersMade": 1,
+          "threePointersAttempted": 1,
+          "freeThrowsMade": 0,
+          "freeThrowsAttempted": 0,
+          "plusMinus": -3
+        }
+      },
+      {
+        "playerId": "1630169",
+        "name": "Tyrese Haliburton",
+        "shortName": "T. Haliburton",
+        "team": "home",
+        "teamName": "Indiana Pacers",
+        "teamAbbreviation": "IND",
+        "position": null,
+        "jersey": "0",
+        "starter": false,
+        "onCourt": false,
+        "played": false,
+        "notPlayingReason": "DND_INJURY",
+        "role": null,
+        "stats": null
+      },
+      {
+        "playerId": "1641989",
+        "name": "Elijah Harkless",
+        "shortName": "E. Harkless",
+        "team": "away",
+        "teamName": "Detroit Pistons",
+        "teamAbbreviation": "DET",
+        "position": null,
+        "jersey": "94",
+        "starter": false,
+        "onCourt": false,
+        "played": false,
+        "notPlayingReason": null,
+        "role": null,
+        "stats": null
+      }
+    ],
+    "meta": {
+      "source": "box-score",
+      "asOf": "2026-12-13T22:16:50.817Z",
+      "ageSeconds": 0,
+      "changedAt": "2026-12-13T22:16:40.816Z",
+      "sourceAgeSeconds": null,
+      "staleAfterSeconds": 60,
+      "timestamp": "2026-12-13T22:16:51.071Z"
+    }
+  }
+}

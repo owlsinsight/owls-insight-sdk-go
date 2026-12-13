@@ -2,6 +2,7 @@ package owls_test
 
 import (
 	"context"
+	"encoding/json"
 	"errors"
 	"fmt"
 	"io"
@@ -144,4 +145,46 @@ func ExampleClient_CreateWebhook() {
 		log.Fatal(err)
 	}
 	fmt.Println(*created.Data.ID, "store the secret now:", len(*created.Data.Secret) > 0)
+}
+
+// ExampleSmarketsBackPrice runs the README's Smarkets loop on a real game (Crystal
+// Palace v Man Utd, read from the API on 2026-12-13 UTC, cut to its match-result
+// market and two levels a side). In a program, board comes from
+// c.GetV2(ctx, "smarkets", "soccer", "epl").
+func ExampleSmarketsBackPrice() {
+	var board owls.V2BookResponse
+	_ = json.Unmarshal([]byte(`{"success":true,"sport":"soccer","league":"epl","data":{"game-45472936":{
+		"event_id":"45472936","event_name":"Crystal Palace vs Man Utd","start":"2026-12-13T19:00:00Z","state":"upcoming",
+		"sport":"soccer","league":"epl","market_count":1,"markets":[{"id":"182268343","event_id":"45472936",
+		"name":"Full-time result","market_type":{"name":"WINNER_3_WAY"},"contracts":[
+			{"id":"502015649","market_id":"182268343","name":"Crystal Palace","contract_type":{"name":"HOME"},
+				"bids":[{"price":3030,"quantity":80210174},{"price":2941,"quantity":3275044}],
+				"offers":[{"price":3077,"quantity":5939082},{"price":3125,"quantity":87493253}]},
+			{"id":"502015651","market_id":"182268343","name":"Draw","contract_type":{"name":"DRAW"},
+				"bids":[],"offers":[{"price":2564,"quantity":461455},{"price":2597,"quantity":12822487}]}]}]}}}`), &board)
+
+	var data map[string]json.RawMessage
+	if board.Data != nil {
+		_ = json.Unmarshal(*board.Data, &data)
+	}
+	for _, raw := range data {
+		game, err := owls.Decode[owls.SmarketsGame](raw)
+		if err != nil {
+			continue
+		}
+		for _, m := range game.Markets {
+			for _, ct := range m.Contracts {
+				if back := owls.SmarketsBackPrice(ct); back != nil {
+					fmt.Printf("%s, %s: back at %.2f (%+d), stake up to %.2f GBP\n", m.Name, ct.Name, back.Decimal, back.American, back.BackStakeGBP)
+				}
+				if lay := owls.SmarketsLayPrice(ct); lay != nil {
+					fmt.Printf("%s, %s: lay at %.2f (%+d), risk up to %.2f GBP\n", m.Name, ct.Name, lay.Decimal, lay.American, lay.LayLiabilityGBP)
+				}
+			}
+		}
+	}
+	// Output:
+	// Full-time result, Crystal Palace: back at 3.25 (+225), stake up to 182.75 GBP
+	// Full-time result, Crystal Palace: lay at 3.30 (+230), risk up to 5590.65 GBP
+	// Full-time result, Draw: back at 3.90 (+290), stake up to 11.83 GBP
 }

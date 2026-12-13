@@ -1,10 +1,12 @@
 package owls
 
 import (
+	"bytes"
 	"encoding/json"
 	"fmt"
 	"math/big"
 	"strconv"
+	"strings"
 )
 
 // SmarketsGame is one entry of a Smarkets board (book "smarkets"),
@@ -103,10 +105,12 @@ type SmarketsType struct {
 
 // SmarketsLevel is one price level of a Smarkets order book, as Smarkets sends it
 // (its quotes, passed through). Both fields are JSON integers, kept as
-// json.Number so that a level with a missing, null or fractional value does not
-// fail the decode of the whole game: SmarketsBackPrice and SmarketsLayPrice skip
-// it, and SmarketsLevelPrice reports it as an error (a value that is not a number
-// at all, such as true, still fails the decode). In every body measured
+// json.Number. Decoding a level never fails (see UnmarshalJSON): a field that is
+// not a bare JSON number (missing, null, a quoted "3077", true, an object) is
+// left empty, and a level that is not an object decodes to an empty level, so
+// one bad level never fails the decode of the whole game. SmarketsBackPrice and
+// SmarketsLayPrice skip such a level, as they skip a fractional or out-of-range
+// one, and SmarketsLevelPrice reports it as an error. In every body measured
 // (2026-12-13 UTC) bids run highest first and offers lowest first; the helpers do
 // not rely on it.
 type SmarketsLevel struct {
@@ -118,6 +122,31 @@ type SmarketsLevel struct {
 	// taking an offer you stake up to Quantity x Price / 1e8 GBP, hitting a bid you
 	// risk up to Quantity x (10000 - Price) / 1e8 GBP.
 	Quantity json.Number `json:"quantity"`
+}
+
+// UnmarshalJSON decodes a level without ever failing: it keeps "price" and
+// "quantity" only when the value is a bare JSON number, and leaves them empty
+// otherwise (a JSON string such as "3077" included, which the TypeScript, Python
+// and Kotlin SDKs do not read as a number either). A value that is not an object
+// decodes to an empty level.
+func (l *SmarketsLevel) UnmarshalJSON(b []byte) error {
+	*l = SmarketsLevel{}
+	var m map[string]json.RawMessage
+	if json.Unmarshal(b, &m) != nil {
+		return nil
+	}
+	l.Price = smarketsBareNumber(m["price"])
+	l.Quantity = smarketsBareNumber(m["quantity"])
+	return nil
+}
+
+// smarketsBareNumber is raw as a json.Number when it is a bare JSON number, else "".
+func smarketsBareNumber(raw json.RawMessage) json.Number {
+	raw = bytes.TrimSpace(raw)
+	if len(raw) == 0 || (raw[0] != '-' && (raw[0] < '0' || raw[0] > '9')) {
+		return ""
+	}
+	return json.Number(raw)
 }
 
 // SmarketsPrice is one order-book level read as a price: the probability,
@@ -153,14 +182,21 @@ const smarketsScale = 10_000
 
 var smarketsGBP = big.NewInt(100_000_000) // 1/10000 GBP per quantity unit, times the price scale
 
-// smarketsInt reads a Smarkets integer: a plain decimal integer literal ("3077",
-// "-1"), nothing else ("30.77", "3077.0", "1e3", "" are errors).
+// smarketsInt reads a Smarkets integer: a JSON integer literal ("3077", "-1",
+// "0"), nothing else ("30.77", "3077.0", "1e3", "+3077", "03077", "" are errors).
 func smarketsInt(raw json.Number, what string) (int64, error) {
-	v, err := strconv.ParseInt(string(raw), 10, 64)
-	if err != nil {
-		return 0, fmt.Errorf("owls: Smarkets %s must be an integer, got %q", what, string(raw))
+	s := string(raw)
+	digits := strings.TrimPrefix(s, "-")
+	ok := digits != "" && (digits[0] != '0' || len(digits) == 1)
+	for i := 0; ok && i < len(digits); i++ {
+		ok = digits[i] >= '0' && digits[i] <= '9'
 	}
-	return v, nil
+	if ok {
+		if v, err := strconv.ParseInt(s, 10, 64); err == nil {
+			return v, nil
+		}
+	}
+	return 0, fmt.Errorf("owls: Smarkets %s must be an integer, got %q", what, s)
 }
 
 // smarketsPriceInt reads a Smarkets price: an integer from 1 to 9999.

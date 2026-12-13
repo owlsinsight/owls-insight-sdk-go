@@ -200,36 +200,32 @@ func TestPickemV2UpdateDecodes(t *testing.T) {
 	}
 }
 
-// TestGetLivePlayerStats checks the request and the decode of both shapes. The bodies
-// follow the API manifest's response description of GET /api/v1/{sport}/stats/players
-// (no live game was read for them).
+// TestGetLivePlayerStats checks the request and the decode of both shapes on real
+// bodies (fixtures/live-player-stats-nba.json: GET /api/v1/nba/stats/players and the
+// Pistons at Pacers box score, read from the API on 2026-12-13 at 22:16 UTC; the box
+// score trimmed to three of its players, so count still says 35).
 func TestGetLivePlayerStats(t *testing.T) {
-	const box = `{"success":true,"sport":"nba","eventId":"nba:Detroit Pistons@Indiana Pacers-20261213","feedEventId":"401810123",
-		"status":"ok","state":"in","home":"Indiana Pacers","away":"Detroit Pistons",
-		"game":{"state":"in","period":3,"clock":"5:32","detail":"Q3","score":{"home":71,"away":80}},
-		"teams":{"home":{"name":"Indiana Pacers","abbreviation":"IND","score":71},"away":{"name":"Detroit Pistons","abbreviation":null,"score":80}},
-		"count":2,
-		"players":[{"playerId":"3149673","name":"Pascal Siakam","shortName":"P. Siakam","team":"home","teamName":"Indiana Pacers",
-			"teamAbbreviation":"IND","position":"PF","jersey":"43","starter":true,"onCourt":true,"played":true,"notPlayingReason":null,
-			"role":null,"stats":{"minutes":24.5,"points":19,"rebounds":null}},
-			{"playerId":"1","name":"A Bench","team":"away","played":false,"notPlayingReason":"Coach's decision","stats":null}],
-		"meta":{"source":"league","asOf":"2026-12-13T23:40:00Z","ageSeconds":4,"changedAt":null,"sourceAgeSeconds":null,
-			"staleAfterSeconds":60,"timestamp":"2026-12-13T23:40:04Z"}}`
-	const list = `{"success":true,"sport":"nhl","count":1,"games":[{"eventId":"401","home":"Boston Bruins","away":"Toronto Maple Leafs",
-		"state":"in","playerCount":40,"asOf":null}],"meta":{"timestamp":"2026-12-13T23:40:04Z"}}`
+	var fx struct {
+		List json.RawMessage `json:"list"`
+		Box  json.RawMessage `json:"box"`
+	}
+	if err := json.Unmarshal([]byte(fixture(t, "live-player-stats-nba.json")), &fx); err != nil {
+		t.Fatal(err)
+	}
 	api := newFakeAPI(t, func(_ *http.Request, n int) (int, http.Header, string) {
 		if n == 1 {
-			return 200, nil, box
+			return 200, nil, string(fx.Box)
 		}
-		return 200, nil, list
+		return 200, nil, string(fx.List)
 	})
 	c := testClient(t, api.URL)
 	ctx := context.Background()
-	res, err := c.GetLivePlayerStats(ctx, "nba", "nba:Detroit Pistons@Indiana Pacers-20261213")
+	const id = "nba:Detroit Pistons@Indiana Pacers-20261213"
+	res, err := c.GetLivePlayerStats(ctx, "nba", id)
 	if err != nil {
 		t.Fatal(err)
 	}
-	games, err := c.GetLivePlayerStats(ctx, "nhl", "")
+	games, err := c.GetLivePlayerStats(ctx, "nba", "")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -237,19 +233,27 @@ func TestGetLivePlayerStats(t *testing.T) {
 		t.Errorf("requested %s?%s", r.Path, r.Query)
 	}
 	// CONTROL: no event id sends no query (the games list).
-	if r := api.req(1); r.Path != "/api/v1/nhl/stats/players" || r.Query != "" {
+	if r := api.req(1); r.Path != "/api/v1/nba/stats/players" || r.Query != "" {
 		t.Errorf("requested %s?%s", r.Path, r.Query)
 	}
+	if *res.EventID != id || *res.FeedEventID != id || *res.Status != "ok" || *res.Game.Period != 1 || *res.Game.Clock != "7:46" ||
+		*res.Game.Score.Home != 9 || *res.Game.Score.Away != 12 || *res.Teams.Away.Abbreviation != "DET" || *res.Teams.Home.Score != 9 ||
+		*res.Meta.Source != "box-score" || *res.Meta.StaleAfterSeconds != 60 || *res.Meta.ChangedAt != "2026-12-13T22:16:40.816Z" ||
+		res.Meta.SourceAgeSeconds != nil || *res.Count != 35 || len(res.Players) != 3 || res.Games != nil {
+		t.Errorf("box %+v / meta %+v", res, res.Meta)
+	}
 	p0, p1 := res.Players[0], res.Players[1]
-	if *res.FeedEventID != "401810123" || *res.Game.Period != 3 || *res.Game.Score.Away != 80 || res.Teams.Away.Abbreviation != nil ||
-		*res.Teams.Home.Abbreviation != "IND" || *res.Meta.StaleAfterSeconds != 60 || res.Meta.ChangedAt != nil || len(res.Players) != 2 {
-		t.Errorf("box %+v", res)
+	// A stat the source reports as 0 is 0, not null; a player who has not played has null stats.
+	if *p0.Name != "Aaron Nesmith" || *p0.Team != "home" || !*p0.Starter || !*p0.OnCourt || !*p0.Played || p0.Role != nil ||
+		p0.Stats["minutes"] != 4.23 || p0.Stats["points"] != float64(3) || p0.Stats["rebounds"] != float64(0) {
+		t.Errorf("player %+v", p0)
 	}
-	if *p0.Team != "home" || !*p0.OnCourt || p0.Role != nil || p0.Stats["points"] != float64(19) || p0.Stats["rebounds"] != nil ||
-		*p1.Played || p1.Stats != nil || *p1.NotPlayingReason != "Coach's decision" {
-		t.Errorf("players %+v / %+v", p0, p1)
+	if *p1.Name != "Tyrese Haliburton" || *p1.Played || p1.Stats != nil || *p1.NotPlayingReason != "DND_INJURY" || p1.Position != nil {
+		t.Errorf("player %+v", p1)
 	}
-	if len(games.Games) != 1 || *games.Games[0].PlayerCount != 40 || games.Games[0].AsOf != nil || games.Players != nil {
+	g := games.Games
+	if *games.Count != 3 || len(g) != 3 || *g[2].EventID != id || *g[2].PlayerCount != 35 || *g[0].AsOf != "2026-12-13T22:16:40.816Z" ||
+		*g[0].State != "in" || games.Players != nil {
 		t.Errorf("games %+v", games)
 	}
 }

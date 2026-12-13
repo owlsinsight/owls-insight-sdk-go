@@ -32,8 +32,11 @@ All notable changes to this module are documented here. The format follows
   minutes otherwise; `Meta.AgeSeconds` is the age of the oldest book on the board (`stale` past
   300 s). Smarkets delays quotes to readers without an account, so books can lag Smarkets' own
   site. A merged request is capped and reads `partial` (`Meta.Truncated`) when games were left
-  out. The level's fields are `json.Number`, so a level with a missing, null or fractional
-  value does not fail the decode of the whole game.
+  out. The level's fields are `json.Number`, and a level never fails to decode
+  (`SmarketsLevel.UnmarshalJSON`): a field is kept only when it is a bare JSON number, so a
+  quoted `"3077"`, `true` or a missing value is left empty, and a level that is not an object
+  decodes empty; the pickers skip such levels, so one bad level never fails the decode of the
+  whole game.
 - Smarkets price helpers, on the rule the four SDKs share: `SmarketsBackPrice(contract)` (its
   best, lowest, offer) and `SmarketsLayPrice(contract)` (its best, highest, bid) consider only
   levels whose price is an integer from 1 to 9999 and whose quantity is a positive integer,
@@ -69,7 +72,8 @@ All notable changes to this module are documented here. The format follows
   `Details` lists `availableBooks`) keeps its code, as do the 400s `SGP_STATE_INVALID` and
   `SGP_STATE_UNSUPPORTED`. On `BuildSgp` those 400s come only from a book that prices by state
   (DraftKings); every other book ignores `State`, malformed or not. `CompareSgp` and `BatchSgp`
-  refuse a malformed state for the whole request.
+  refuse a malformed state for the whole request. (0.15.0 read a 403 `SGP_BOOK_TIER_REQUIRED`
+  as `FORBIDDEN`.)
 - Generated models: `SleeperV2BookSubscription`, `SplashV2BookSubscription`,
   `ParlayPlayV2BookSubscription`, `PrizePicksV2BookSubscription`, `DabbleV2BookSubscription`,
   `SmarketsV2BookSubscription` and their `V2Subscription` fields, `LivePlayerStatsResponse`,
