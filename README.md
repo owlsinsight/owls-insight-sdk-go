@@ -490,7 +490,15 @@ contracts (`SmarketsContract`, one per outcome) and each contract's order book, 
 if matched, the backer's plus the layer's stake, in 1/10000 GBP. It is not a stake: taking
 an offer you stake up to `Quantity x Price / 1e8` GBP, hitting a bid you risk up to
 `Quantity x (10000 - Price) / 1e8` GBP. To BACK an outcome you take the best (lowest) offer;
-to LAY it, the best (highest) bid. `Meta.Status` reads `stale` after 300 seconds.
+to LAY it, the best (highest) bid.
+
+Order books are re-read about every 30 s for games in play, about every 90 s for games
+starting within 24 h, and about every 3 minutes otherwise; `Meta.AgeSeconds` is the age of the
+oldest book on the board (`Meta.Status` reads `stale` past 300 seconds). Smarkets delays quotes to
+readers without an account, so books can lag Smarkets' own site. A merged request is capped: it
+reads `partial`, with `Meta.Truncated`, when games were left out, so fetch by league for a whole
+competition. `smarkets-v2-update` sends only games whose books changed, each game whole, plus
+`RemovedIds`; nothing is sent on subscribe, so load the board with `GetV2` on every `connect`.
 
 `owls.SmarketsBackPrice(contract)` and `owls.SmarketsLayPrice(contract)` read the book:
 `Probability`, `Decimal`, `American` (the magnitude rounded half up on the exact ratio, then
@@ -531,9 +539,7 @@ for _, raw := range data {
 Worked example: offers `[{3077, 5939082}, {3125, 87493253}]` back the outcome at probability
 0.3077, decimal 3.2499 (3.25), American +225, for a stake of up to 5939082 x 3077 / 1e8 =
 182.74555314 GBP (182.75 to the penny); bid `{3030, 80210174}` lays it at decimal 3.3003,
-risking up to 80210174 x 6970 / 1e8 = 5590.6491278 GBP. `smarkets-v2-update` sends the games
-that changed, each whole, with `RemovedIds`; the board is refreshed every few minutes, and
-nothing is sent on subscribe, so load it with `GetV2` on every `connect`. Subscribe with
+risking up to 80210174 x 6970 / 1e8 = 5590.6491278 GBP. Subscribe with
 `V2: map[string]map[string]any{"smarkets": {"soccer": []string{"epl", "champions-league"}}}`.
 
 **MyBookie changed markets.** Add `"changedMarketsOnly": true` to the mybookie subscription
@@ -633,9 +639,12 @@ Hall of Fame only on 2026-12-16 08:00 UTC (until then a lower plan's DraftKings 
 `SGP_BOOK_TIER_REQUIRED` (`Details` lists `availableBooks`), refused before anything is
 priced; on `CompareSgp` and `BatchSgp` mode `compare` that book is a `tier-required` status
 instead. Since DraftKings is the default book, from that date `GetSgpEvents` without a book
-below Hall of Fame is that 403: name a book from `availableBooks`. `State` (two letters,
-DraftKings only today) that is malformed is a 400 `SGP_STATE_INVALID`, and one the book does
-not run in a 400 `SGP_STATE_UNSUPPORTED` (on a comparison, that book is `unsupported`).
+below Hall of Fame is that 403: name a book from `availableBooks`. `State` is two letters and
+only a book that prices by state reads it (DraftKings today). On `BuildSgp`, only for such a book
+is a malformed state a 400 `SGP_STATE_INVALID` and a state it does not run in a 400
+`SGP_STATE_UNSUPPORTED`; every other book ignores `State`, malformed or not. `CompareSgp` and
+`BatchSgp` refuse a malformed state for the whole request (400 `SGP_STATE_INVALID`) and list a
+book that does not run in the state as `unsupported`.
 
 MMA (UFC and PFL, FanDuel) takes `fight` legs: `{Type: "fight", Market: "moneyline",
 Selection: "Charles Oliveira"}`, `Market` `total_rounds` (`Selection` `"Over"` or

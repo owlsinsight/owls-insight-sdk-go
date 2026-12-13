@@ -817,9 +817,11 @@ func (c *Client) GetSgpEvents(ctx context.Context, sport, book string) (*SgpEven
 // plan's DraftKings answers carry Notices). A book above the plan is a 403 with
 // Code SGP_BOOK_TIER_REQUIRED (Details lists availableBooks), refused before
 // anything is priced. Only FanDuel prices wnba, soccer, tennis and mma (and only
-// FanDuel and bet365 ncaab), so those sports are Hall of Fame only in practice. A
-// p.State that is not two letters is a 400 SGP_STATE_INVALID, and a state the book
-// does not run in a 400 SGP_STATE_UNSUPPORTED (Details lists supportedStates).
+// FanDuel and bet365 ncaab), so those sports are Hall of Fame only in practice. On a
+// book that prices by state (DraftKings), a p.State that is not two letters is a 400
+// SGP_STATE_INVALID, and a state the book does not run in a 400
+// SGP_STATE_UNSUPPORTED (Details lists supportedStates); every other book ignores
+// p.State, malformed or not.
 //
 // A 422 whose body has success false and a legs array is RETURNED, not an error:
 // branch on ReasonCode ("unresolved" means a leg did not resolve and legs[i].reason

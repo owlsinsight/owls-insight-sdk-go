@@ -19,6 +19,12 @@ import (
 // outcome), and each contract its order book, Bids and Offers.
 // [SmarketsBackPrice] and [SmarketsLayPrice] read the book.
 //
+// Order books are re-read about every 30 s for games in play, about every 90 s for
+// games starting within 24 h, and about every 3 minutes otherwise; Meta.AgeSeconds
+// is the age of the oldest book on the board. Smarkets delays quotes to readers
+// without an account, so books can lag Smarkets' own site. smarkets-v2-update
+// sends only games whose books changed, each game whole, plus RemovedIds.
+//
 // The Go names drop the V2 of the TypeScript SDK's SmarketsV2Game and its
 // siblings on purpose, as the SX Bet types do: they are written by hand, and the
 // generated models may one day take the SmarketsV2 names from the spec.

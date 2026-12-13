@@ -27,8 +27,12 @@ All notable changes to this module are documented here. The format follows
   each market's contracts (`SmarketsContract`, one per outcome) and each contract's order
   book, `Bids` and `Offers` of `SmarketsLevel` `{Price, Quantity}`: `Price` the implied
   probability x 10000 (3077 is 30.77%, decimal 3.25), `Quantity` the level's total pot if
-  matched (backer's plus layer's stake) in 1/10000 GBP. `Meta.Status` reads `stale` past
-  300 s. The level's fields are `json.Number`, so a level with a missing, null or fractional
+  matched (backer's plus layer's stake) in 1/10000 GBP. Order books are re-read about every
+  30 s for games in play, about every 90 s for games starting within 24 h, and about every 3
+  minutes otherwise; `Meta.AgeSeconds` is the age of the oldest book on the board (`stale` past
+  300 s). Smarkets delays quotes to readers without an account, so books can lag Smarkets' own
+  site. A merged request is capped and reads `partial` (`Meta.Truncated`) when games were left
+  out. The level's fields are `json.Number`, so a level with a missing, null or fractional
   value does not fail the decode of the whole game.
 - Smarkets price helpers, on the rule the four SDKs share: `SmarketsBackPrice(contract)` (its
   best, lowest, offer) and `SmarketsLayPrice(contract)` (its best, highest, bid) consider only
@@ -45,10 +49,11 @@ All notable changes to this module are documented here. The format follows
   (`Quantity x (10000 - Price) / 1e8`, the most a layer risks). Example: offer 3077 with
   quantity 5939082 backs at decimal 3.25, American +225, for up to 182.74555314 GBP.
 - `sleeper-v2-update`, `parlayplay-v2-update`, `splash-v2-update`, `prizepicks-v2-update`,
-  `dabble-v2-update` and `smarkets-v2-update` in `V2EventName` and the event layer: the games
-  that changed, each whole, with `RemovedIds`; nothing on subscribe (load the board on every
-  connect). The pick'em events send in batches each second; the Smarkets board is refreshed
-  every few minutes. Subscribe with, for example,
+  `dabble-v2-update` and `smarkets-v2-update` in `V2EventName` and the event layer. The pick'em
+  events send the games that changed, each whole, in batches each second, with `RemovedIds`;
+  `smarkets-v2-update` sends only games whose books changed, each game whole, plus
+  `RemovedIds`. None sends anything on subscribe: load the board on every connect. Subscribe
+  with, for example,
   `V2: map[string]map[string]any{"prizepicks": {"nba": "*"}, "smarkets": {"soccer": []string{"epl"}}}`.
 - `GetLivePlayerStats(ctx, sport, eventID)` (`GET /api/v1/{sport}/stats/players`, nba and
   nhl, Rookie and above): the live box score of one game in play or ended within 6 hours, by
@@ -62,7 +67,9 @@ All notable changes to this module are documented here. The format follows
   `tier-required` compare status. A 403 `SGP_BOOK_TIER_REQUIRED` (the book needs a higher
   plan: FanDuel and bet365 are Hall of Fame only, DraftKings from 2026-12-16 08:00 UTC;
   `Details` lists `availableBooks`) keeps its code, as do the 400s `SGP_STATE_INVALID` and
-  `SGP_STATE_UNSUPPORTED`.
+  `SGP_STATE_UNSUPPORTED`. On `BuildSgp` those 400s come only from a book that prices by state
+  (DraftKings); every other book ignores `State`, malformed or not. `CompareSgp` and `BatchSgp`
+  refuse a malformed state for the whole request.
 - Generated models: `SleeperV2BookSubscription`, `SplashV2BookSubscription`,
   `ParlayPlayV2BookSubscription`, `PrizePicksV2BookSubscription`, `DabbleV2BookSubscription`,
   `SmarketsV2BookSubscription` and their `V2Subscription` fields, `LivePlayerStatsResponse`,
@@ -75,8 +82,8 @@ All notable changes to this module are documented here. The format follows
   2026-12-16 08:00 UTC a call without a book below Hall of Fame is a 403
   `SGP_BOOK_TIER_REQUIRED`: name a book from `availableBooks`. The SGP docs list caesars and
   bet365 and each book's jurisdiction.
-- The vendored spec is regenerated from the TypeScript SDK's 0.102.0 spec (local commit
-  b37c912, built from API manifest a8f64ad5b). Prop categories are plain strings here, so the
+- The vendored spec is regenerated from the TypeScript SDK's 0.102.0 spec (commit cecb2db,
+  built from the manifest of API main dc0f7aeb0, generated from 9518103a8). Prop categories are plain strings here, so the
   new `last_touchdown_scorer` and `shots` need no change.
 
 ## [0.15.0] - 2026-12-01

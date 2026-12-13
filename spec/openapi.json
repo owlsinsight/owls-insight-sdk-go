@@ -15580,7 +15580,7 @@
           },
           "state": {
             "$ref": "#/components/schemas/SgpState",
-            "description": "The US state to price in, two letters (default `\"nj\"`). Only books that vary price by state\nread it (DraftKings, in the states listed in `supportedStates`); others ignore it. Malformed:\n400 `SGP_STATE_INVALID`; a state the book does not run in: 400 `SGP_STATE_UNSUPPORTED`. The\nstate priced is `meta.state`."
+            "description": "The US state to price in, two letters (default `\"nj\"`). Only a book that varies price by state\nreads it (DraftKings, in the states listed in `supportedStates`), and only for that book is a\nmalformed value a 400 `SGP_STATE_INVALID` and a state it does not run in a 400\n`SGP_STATE_UNSUPPORTED`; every other book ignores `state`, malformed or not. The state priced\nis `meta.state`."
           }
         },
         "type": "object",
@@ -19335,7 +19335,7 @@
           },
           "smarkets": {
             "$ref": "#/components/schemas/SmarketsV2BookSubscription",
-            "description": "Smarkets (a betting exchange; order books priced as implied probability x 10000). Delivers\n`smarkets-v2-update`: the soccer games that changed, each whole, in batches each second, plus\n`removedIds`. Soccer takes `'*'` or competition keys (`{ soccer: ['epl', 'champions-league'] }`)."
+            "description": "Smarkets (a betting exchange; order books priced as implied probability x 10000). Delivers\n`smarkets-v2-update`: only the soccer games whose books changed, each whole, plus `removedIds`\n(books are re-read about every 30 s in play, 90 s within 24 h of the start, 3 minutes otherwise).\nSoccer takes `'*'` or competition keys (`{ soccer: ['epl', 'champions-league'] }`)."
           },
           "splash": {
             "$ref": "#/components/schemas/SplashV2BookSubscription",
@@ -21034,7 +21034,7 @@
     "description": "Generated from the Owls Insight API manifest and the owls-insight-ts SDK types. Schemas are deliberately lenient: every field is optional, enums are open (x-extensible-enum), and unknown fields may appear. Decode accordingly.",
     "title": "Owls Insight API",
     "version": "0.102.0",
-    "x-owls-manifest-commit": "a8f64ad5b"
+    "x-owls-manifest-commit": "9518103a8"
   },
   "openapi": "3.1.0",
   "paths": {

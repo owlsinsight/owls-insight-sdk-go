@@ -63,7 +63,7 @@
   "info": {
     "title": "Owls Insight WebSocket",
     "version": "0.102.0",
-    "x-owls-manifest-commit": "a8f64ad5b"
+    "x-owls-manifest-commit": "9518103a8"
   },
   "serverEvents": {
     "1xbet-update": {
@@ -576,7 +576,7 @@
     },
     "smarkets-v2-update": {
       "access": "WebSocket access: Hall of Fame, or any paid tier with the WebSocket add-on",
-      "description": "Smarkets (v2) changed soccer games, sent in batches each second: each entry is a whole game (game-<eventId>) with its main markets, each market's contracts and that contract's exchange order book (bids/offers) as REST serves it, plus removedIds. Load the REST board on every connect.",
+      "description": "Smarkets (v2) soccer games whose order books changed, whole (game-<eventId>), plus removedIds. Books re-read ~30 s in play, ~90 s within 24 h, ~3 min later. Smarkets delays anonymous quotes.",
       "documented": true,
       "payload": {
         "$ref": "openapi.json#/components/schemas/V2Update"

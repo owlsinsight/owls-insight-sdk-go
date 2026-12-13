@@ -463,11 +463,12 @@ type SgpBuildParams struct {
 	// SGP_FEATURE_DISABLED means the fair price is not switched on yet.
 	Fair bool `json:"fair,omitempty"`
 	// State is the US state to price in, two letters, case-insensitive (the API
-	// lower-cases it); empty sends nothing, and the server's default is "nj". Only
-	// books that vary price by state read it (DraftKings today); the others ignore
-	// it. Not two letters: a 400 SGP_STATE_INVALID; a state the book does not run
-	// in: a 400 SGP_STATE_UNSUPPORTED (Details lists supportedStates). The state
-	// priced comes back as Meta.State.
+	// lower-cases it); empty sends nothing, and the server's default is "nj". Only a
+	// book that varies price by state reads it (DraftKings today), and only for that
+	// book is a malformed value a 400 SGP_STATE_INVALID and a state it does not run
+	// in a 400 SGP_STATE_UNSUPPORTED (Details lists supportedStates); every other
+	// book ignores State, malformed or not. The state priced comes back as
+	// Meta.State.
 	State string `json:"state,omitempty"`
 }
 
@@ -604,7 +605,8 @@ type SgpBatchParams struct {
 	// Fresh never uses a cached quote.
 	Fresh bool `json:"fresh,omitempty"`
 	// State is the US state, as on SgpCompareParams (DraftKings today; empty sends
-	// nothing, the server's default is "nj").
+	// nothing, the server's default is "nj"). Not two letters: a 400
+	// SGP_STATE_INVALID for the whole batch.
 	State string `json:"state,omitempty"`
 }
 
