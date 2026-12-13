@@ -67,9 +67,17 @@ func sanitize(node any, t reflect.Type) (any, bool) {
 	}
 	if t == numberType {
 		// The tree is decoded with UseNumber: a JSON number arrives as json.Number,
-		// which the String case below would drop.
-		_, ok := node.(json.Number)
-		return node, ok
+		// which the String case below would drop. A string fits when encoding/json
+		// would take it, as on the first decode: a quoted number literal ("12").
+		switch v := node.(type) {
+		case json.Number:
+			return node, true
+		case string:
+			var n json.Number
+			b, _ := json.Marshal(v)
+			return node, json.Unmarshal(b, &n) == nil
+		}
+		return node, false
 	}
 	if t.Kind() == reflect.Pointer {
 		return sanitize(node, t.Elem())
@@ -130,9 +138,11 @@ func sanitize(node any, t reflect.Type) (any, bool) {
 		}
 		return obj, true
 	case reflect.Struct:
-		if implementsUnmarshaler(t) {
-			// The type decodes itself (SmarketsLevel, which never fails): its fields
-			// are not ours to judge.
+		if implementsUnmarshaler(t) && selfDecodes(node, t) {
+			// The type decodes itself and takes this value (SmarketsLevel always
+			// does): it is kept as sent. Otherwise its fields are walked as for any
+			// struct, and a value that is not an object (a time.Time given "garbage")
+			// does not fit.
 			return node, true
 		}
 		obj, ok := node.(map[string]any)
@@ -161,6 +171,17 @@ func sanitize(node any, t reflect.Type) (any, bool) {
 
 func implementsUnmarshaler(t reflect.Type) bool {
 	return t.Implements(unmarshalerType) || reflect.PointerTo(t).Implements(unmarshalerType)
+}
+
+// selfDecodes reports whether t's own UnmarshalJSON (t or *t implements
+// json.Unmarshaler) accepts node.
+func selfDecodes(node any, t reflect.Type) bool {
+	b, err := json.Marshal(node)
+	if err != nil {
+		return false
+	}
+	u, ok := reflect.New(t).Interface().(json.Unmarshaler)
+	return ok && u.UnmarshalJSON(b) == nil
 }
 
 var fieldCache sync.Map // reflect.Type -> map[string]reflect.Type

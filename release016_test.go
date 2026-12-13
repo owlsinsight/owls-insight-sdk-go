@@ -347,3 +347,72 @@ func TestSgpStateAndBookTiers016(t *testing.T) {
 		t.Errorf("events %+v %v", ev, err)
 	}
 }
+
+// Caller types for TestDecodeRecoversAroundUnmarshalers: owls.Decode is exported and
+// documented as recovering from a mistyped value, including in a caller's own types.
+type decTimeEvt struct {
+	At  time.Time       `json:"at"`
+	N   int             `json:"n"`
+	Raw json.RawMessage `json:"raw"`
+}
+
+// decAlias decodes itself with the common alias pattern: its error is the inner one.
+type decAlias struct {
+	Name string `json:"name"`
+	Qty  int    `json:"qty"`
+}
+
+func (z *decAlias) UnmarshalJSON(b []byte) error {
+	type plain decAlias
+	return json.Unmarshal(b, (*plain)(z))
+}
+
+type decOuter struct {
+	Inner decAlias `json:"inner"`
+	N     int      `json:"n"`
+}
+
+type decNumEvt struct {
+	X json.Number `json:"x"`
+	N int         `json:"n"`
+}
+
+// TestDecodeRecoversAroundUnmarshalers: a type with its own UnmarshalJSON is kept
+// whole on the lenient re-decode only when its UnmarshalJSON takes the value; when it
+// refuses, the value is walked (or dropped) as 0.15.0 did, so Decode still recovers.
+func TestDecodeRecoversAroundUnmarshalers(t *testing.T) {
+	at := time.Date(2026, 12, 13, 10, 0, 0, 0, time.UTC)
+	for _, tc := range []struct {
+		name string
+		body string
+		ok   func(any) bool
+		into func([]byte) (any, error)
+	}{
+		{"valid time kept, n mistyped", `{"at":"2026-12-13T10:00:00Z","n":"x","raw":[1]}`,
+			func(v any) bool { e := v.(*decTimeEvt); return e.At.Equal(at) && e.N == 0 && string(e.Raw) == "[1]" }, decodeInto[decTimeEvt]},
+		{"time garbage, n mistyped", `{"n":"x","at":"garbage"}`,
+			func(v any) bool { e := v.(*decTimeEvt); return e.At.IsZero() && e.N == 0 }, decodeInto[decTimeEvt]},
+		{"time a number", `{"at":5,"n":1}`,
+			func(v any) bool { e := v.(*decTimeEvt); return e.At.IsZero() && e.N == 1 }, decodeInto[decTimeEvt]},
+		{"alias, inner qty mistyped", `{"inner":{"name":"a","qty":"x"},"n":1}`,
+			func(v any) bool { e := v.(*decOuter); return e.Inner == decAlias{Name: "a"} && e.N == 1 }, decodeInto[decOuter]},
+		{"alias valid, outer n mistyped", `{"inner":{"name":"a","qty":2},"n":"x"}`,
+			func(v any) bool { e := v.(*decOuter); return e.Inner == decAlias{Name: "a", Qty: 2} && e.N == 0 }, decodeInto[decOuter]},
+		{"alias given a string", `{"inner":"str","n":1}`,
+			func(v any) bool { e := v.(*decOuter); return e.Inner == decAlias{} && e.N == 1 }, decodeInto[decOuter]},
+		{"json.Number quoted, n mistyped", `{"x":"12","n":"x"}`,
+			func(v any) bool { e := v.(*decNumEvt); return e.X == "12" && e.N == 0 }, decodeInto[decNumEvt]},
+		{"json.Number bare, n mistyped", `{"x":12,"n":"x"}`,
+			func(v any) bool { e := v.(*decNumEvt); return e.X == "12" && e.N == 0 }, decodeInto[decNumEvt]},
+	} {
+		v, err := tc.into([]byte(tc.body))
+		if err != nil || !tc.ok(v) {
+			t.Errorf("%s: %+v %v", tc.name, v, err)
+		}
+	}
+}
+
+func decodeInto[T any](b []byte) (any, error) {
+	v, err := Decode[T](b)
+	return v, err
+}

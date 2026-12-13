@@ -471,7 +471,7 @@ func TestSmarketsDecodeLenientPath(t *testing.T) {
 		}
 		back, lay := SmarketsBackPrice(ct), SmarketsLayPrice(ct)
 		if back == nil || lay == nil || back.Price != 3077 || math.Round(back.Decimal*100)/100 != 3.25 ||
-			math.Round(lay.LayLiabilityGBP*100)/100 != 5590.65 || len(ct.Offers) != 2 || ct.Offers[0].Price != "" {
+			math.Round(back.BackStakeGBP*100)/100 != 182.75 || math.Round(lay.LayLiabilityGBP*100)/100 != 5590.65 || len(ct.Offers) != 2 || ct.Offers[0].Price != "" {
 			t.Errorf("competitor_id %s: back %+v lay %+v offers %+v", tc.cid, back, lay, ct.Offers)
 		}
 	}

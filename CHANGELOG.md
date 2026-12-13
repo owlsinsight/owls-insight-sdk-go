@@ -37,8 +37,7 @@ All notable changes to this module are documented here. The format follows
   quoted `"3077"`, `true` or a missing value is left empty, and a level that is not an object
   decodes empty; the pickers skip such levels, so one bad level never fails the decode of the
   whole game. The levels keep their numbers when a type error elsewhere in a game sends
-  `owls.Decode` down its lenient re-decode (which now keeps `json.Number` fields and leaves a
-  type with its own `UnmarshalJSON` to decode itself).
+  `owls.Decode` down its lenient re-decode.
 - Smarkets price helpers, on the rule the four SDKs share: `SmarketsBackPrice(contract)` (its
   best, lowest, offer) and `SmarketsLayPrice(contract)` (its best, highest, bid) consider only
   levels whose price is an integer from 1 to 9999 and whose quantity is a positive integer,
@@ -91,6 +90,16 @@ All notable changes to this module are documented here. The format follows
 - The vendored spec is regenerated from the TypeScript SDK's 0.102.0 spec (commit cecb2db,
   built from the manifest of API main dc0f7aeb0, generated from 9518103a8). Prop categories are plain strings here, so the
   new `last_touchdown_scorer` and `shots` need no change.
+
+### Fixed
+
+- `owls.Decode`'s lenient re-decode (taken when a value somewhere does not fit its field) now
+  keeps a `json.Number` field holding a number, as the first decode does (0.15.0 dropped a bare
+  number and kept only a quoted one), and keeps a value whole for a type whose own
+  `UnmarshalJSON` accepts it, so a valid `time.Time` is no longer dropped beside an unrelated
+  mistyped field. A value such a type refuses (a `time.Time` given `"garbage"` or `5`, an
+  alias-pattern type with a mistyped inner field) is still dropped or walked field by field,
+  as before.
 
 ## [0.15.0] - 2026-12-01
 
