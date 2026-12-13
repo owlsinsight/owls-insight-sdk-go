@@ -438,3 +438,41 @@ func TestSmarketsReadmeMatchesExample(t *testing.T) {
 		t.Error("control: a changed line was not caught")
 	}
 }
+
+// TestSmarketsDecodeLenientPath: a type error elsewhere in a game (competitor_id as a
+// string) sends owls.Decode down its lenient re-decode, which must keep every level's
+// price and quantity. Controls: the same game with a numeric or null competitor_id
+// (the plain decode path).
+func TestSmarketsDecodeLenientPath(t *testing.T) {
+	const game = `{"event_id":"1","event_name":"A vs B","markets":[{"id":"m","event_id":"1","name":"Full-time result",
+		"market_type":{"name":"WINNER_3_WAY"},"contracts":[{"id":"c","market_id":"m","name":"A","competitor_id":%s,
+		"bids":[{"price":3030,"quantity":80210174}],"offers":[{"price":"2900","quantity":100},{"price":3077,"quantity":5939082}]}]}]}`
+	for _, tc := range []struct {
+		cid        string
+		lenient    bool
+		competitor *int64
+	}{
+		{`"123"`, true, nil},
+		{`123`, false, Ptr(int64(123))},
+		{`null`, false, nil},
+	} {
+		raw := []byte(strings.Replace(game, "%s", tc.cid, 1))
+		var plain SmarketsGame
+		if err := json.Unmarshal(raw, &plain); (err != nil) != tc.lenient {
+			t.Fatalf("competitor_id %s: plain decode error %v, want an error: %v", tc.cid, err, tc.lenient)
+		}
+		g, err := Decode[SmarketsGame](raw)
+		if err != nil {
+			t.Fatalf("competitor_id %s: %v", tc.cid, err)
+		}
+		ct := g.Markets[0].Contracts[0]
+		if (ct.CompetitorID == nil) != (tc.competitor == nil) || (ct.CompetitorID != nil && *ct.CompetitorID != *tc.competitor) {
+			t.Errorf("competitor_id %s: CompetitorID %v", tc.cid, ct.CompetitorID)
+		}
+		back, lay := SmarketsBackPrice(ct), SmarketsLayPrice(ct)
+		if back == nil || lay == nil || back.Price != 3077 || math.Round(back.Decimal*100)/100 != 3.25 ||
+			math.Round(lay.LayLiabilityGBP*100)/100 != 5590.65 || len(ct.Offers) != 2 || ct.Offers[0].Price != "" {
+			t.Errorf("competitor_id %s: back %+v lay %+v offers %+v", tc.cid, back, lay, ct.Offers)
+		}
+	}
+}

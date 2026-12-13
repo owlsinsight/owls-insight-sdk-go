@@ -14,6 +14,7 @@ import (
 
 var (
 	rawMessageType  = reflect.TypeOf(json.RawMessage(nil))
+	numberType      = reflect.TypeOf(json.Number(""))
 	unmarshalerType = reflect.TypeOf((*json.Unmarshaler)(nil)).Elem()
 )
 
@@ -63,6 +64,12 @@ func sanitize(node any, t reflect.Type) (any, bool) {
 	}
 	if t == rawMessageType || t.Kind() == reflect.Interface {
 		return node, true
+	}
+	if t == numberType {
+		// The tree is decoded with UseNumber: a JSON number arrives as json.Number,
+		// which the String case below would drop.
+		_, ok := node.(json.Number)
+		return node, ok
 	}
 	if t.Kind() == reflect.Pointer {
 		return sanitize(node, t.Elem())
@@ -123,6 +130,11 @@ func sanitize(node any, t reflect.Type) (any, bool) {
 		}
 		return obj, true
 	case reflect.Struct:
+		if implementsUnmarshaler(t) {
+			// The type decodes itself (SmarketsLevel, which never fails): its fields
+			// are not ours to judge.
+			return node, true
+		}
 		obj, ok := node.(map[string]any)
 		if !ok {
 			return node, false

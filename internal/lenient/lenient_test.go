@@ -2,6 +2,7 @@ package lenient
 
 import (
 	"encoding/json"
+	"strings"
 	"testing"
 )
 
@@ -100,5 +101,46 @@ func TestUnmarshalDropsOutOfRangeNumbers(t *testing.T) {
 	var ok small
 	if err := Unmarshal([]byte(`{"price": 1e300, "count": 12, "size": 3}`), &ok); err != nil || *ok.Price != 1e300 || *ok.Count != 12 || *ok.Size != 3 {
 		t.Fatalf("in range: %+v %v", ok, err)
+	}
+}
+
+// selfDecoding decodes itself and never fails: "v" as a number or a quoted number,
+// which its plain struct form (a json.Number field) would not take from a string.
+type selfDecoding struct{ V json.Number }
+
+func (s *selfDecoding) UnmarshalJSON(b []byte) error {
+	var raw struct{ V json.RawMessage }
+	if json.Unmarshal(b, &raw) == nil {
+		if v := strings.Trim(string(raw.V), `"`); v != "" && v[0] >= '0' && v[0] <= '9' {
+			s.V = json.Number(v)
+		}
+	}
+	return nil
+}
+
+// TestUnmarshalKeepsNumbersAndSelfDecodingTypes: on the second decode (forced by a
+// mistyped field) a json.Number field keeps its number, and a type with its own
+// UnmarshalJSON gets its value as sent, not sanitized as a plain struct.
+func TestUnmarshalKeepsNumbersAndSelfDecodingTypes(t *testing.T) {
+	type numbers struct {
+		Bad    *float64       `json:"bad,omitempty"`
+		N      json.Number    `json:"n"`
+		S      json.Number    `json:"s"`
+		Levels []selfDecoding `json:"levels"`
+		One    selfDecoding   `json:"one"`
+	}
+	const body = `{"bad":"x","n":3077,"s":"oops","levels":[{"v":1},{"v":"2"},true,{"v":3}],"one":{"V":42}}`
+	// CONTROL: the plain decode fails, so the lenient path is the one tested.
+	var plain numbers
+	if json.Unmarshal([]byte(body), &plain) == nil {
+		t.Fatal("control: the body decoded without a type error")
+	}
+	var d numbers
+	if err := Unmarshal([]byte(body), &d); err != nil {
+		t.Fatal(err)
+	}
+	if d.Bad != nil || d.N != "3077" || d.S != "" || len(d.Levels) != 4 || d.Levels[0].V != "1" || d.Levels[1].V != "2" ||
+		d.Levels[2].V != "" || d.Levels[3].V != "3" || d.One.V != "42" {
+		t.Errorf("decoded %+v", d)
 	}
 }

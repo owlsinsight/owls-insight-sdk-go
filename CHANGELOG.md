@@ -36,7 +36,9 @@ All notable changes to this module are documented here. The format follows
   (`SmarketsLevel.UnmarshalJSON`): a field is kept only when it is a bare JSON number, so a
   quoted `"3077"`, `true` or a missing value is left empty, and a level that is not an object
   decodes empty; the pickers skip such levels, so one bad level never fails the decode of the
-  whole game.
+  whole game. The levels keep their numbers when a type error elsewhere in a game sends
+  `owls.Decode` down its lenient re-decode (which now keeps `json.Number` fields and leaves a
+  type with its own `UnmarshalJSON` to decode itself).
 - Smarkets price helpers, on the rule the four SDKs share: `SmarketsBackPrice(contract)` (its
   best, lowest, offer) and `SmarketsLayPrice(contract)` (its best, highest, bid) consider only
   levels whose price is an integer from 1 to 9999 and whose quantity is a positive integer,

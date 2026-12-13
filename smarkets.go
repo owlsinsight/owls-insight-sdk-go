@@ -131,12 +131,15 @@ type SmarketsLevel struct {
 // decodes to an empty level.
 func (l *SmarketsLevel) UnmarshalJSON(b []byte) error {
 	*l = SmarketsLevel{}
-	var m map[string]json.RawMessage
-	if json.Unmarshal(b, &m) != nil {
+	var raw struct {
+		Price    json.RawMessage `json:"price"`
+		Quantity json.RawMessage `json:"quantity"`
+	}
+	if json.Unmarshal(b, &raw) != nil {
 		return nil
 	}
-	l.Price = smarketsBareNumber(m["price"])
-	l.Quantity = smarketsBareNumber(m["quantity"])
+	l.Price = smarketsBareNumber(raw.Price)
+	l.Quantity = smarketsBareNumber(raw.Quantity)
 	return nil
 }
 
