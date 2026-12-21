@@ -536,6 +536,22 @@ type SgpCompareParams struct {
 	// two letters: a 400 SGP_STATE_INVALID; a book that does not run in that state
 	// is listed with Status "unsupported".
 	State string `json:"state,omitempty"`
+	// First answers as soon as one book has priced the parlay (Status "priced")
+	// instead of when every book has answered, and gives every book DeadlineMs,
+	// FanDuel included. A refusal, an unresolved leg, "busy", "no-price",
+	// "not-open-yet" or a timeout does not end the wait; when no book prices, the
+	// answer is the one without First. Books still pricing when the answer goes out
+	// have Status "pending". Meta.First, FirstReason, FirstBook, FirstMs and
+	// BooksPending describe it.
+	First bool `json:"first,omitempty"`
+	// Pending says, with First, what happens to the books still pricing when the
+	// answer goes out: "cancel" (empty sends nothing; the server's default) stops
+	// them (a book whose pricing had started keeps its build), "keep" lets each
+	// finish within DeadlineMs and a price it reaches feeds the quote cache. An
+	// account may have a limited number of "keep" comparisons with books still
+	// pending at a time; over it the request waits for every book (Meta.First
+	// false, Meta.FirstReason "another-pending").
+	Pending string `json:"pending,omitempty"`
 }
 
 // SgpComboLegInput is one leg of a Kalshi combo, named by its own market in

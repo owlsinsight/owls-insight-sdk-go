@@ -6400,7 +6400,12 @@ type SgpBatchResult struct {
 	// - `tier-required`: your plan is below the book's minimum (FanDuel and bet365 are Hall
 	//   of Fame only, and DraftKings from 2026-12-16).
 	// - `disabled`: that book's pricing is paused.
-	// - `skipped`: `fanduel: "skip"`.
+	// - `skipped`: `fanduel: "skip"`, or with `first: true` a cached quote answered before the
+	//   book was asked.
+	// - `not-open-yet`: the book lists the game but has not opened its same game parlay builder
+	//   for it yet (`result` is its 503 body); retry later. Its build is given back.
+	// - `pending`: `first: true` only: the book was still being priced when the response went out.
+	//   With `pending: "cancel"` it was then stopped; with `"keep"` it went on.
 	//
 	// New statuses can appear: handle the ones you know and treat the rest as "no price".
 	BookStatus *SgpCompareBookStatus `json:"bookStatus,omitempty"`
@@ -6783,7 +6788,12 @@ type SgpCompareBook struct {
 	// - `tier-required`: your plan is below the book's minimum (FanDuel and bet365 are Hall
 	//   of Fame only, and DraftKings from 2026-12-16).
 	// - `disabled`: that book's pricing is paused.
-	// - `skipped`: `fanduel: "skip"`.
+	// - `skipped`: `fanduel: "skip"`, or with `first: true` a cached quote answered before the
+	//   book was asked.
+	// - `not-open-yet`: the book lists the game but has not opened its same game parlay builder
+	//   for it yet (`result` is its 503 body); retry later. Its build is given back.
+	// - `pending`: `first: true` only: the book was still being priced when the response went out.
+	//   With `pending: "cancel"` it was then stopped; with `"keep"` it went on.
 	//
 	// New statuses can appear: handle the ones you know and treat the rest as "no price".
 	Status *SgpCompareBookStatus `json:"status,omitempty"`
@@ -6830,7 +6840,12 @@ type SgpCompareBookResult struct {
 //   - `tier-required`: your plan is below the book's minimum (FanDuel and bet365 are Hall
 //     of Fame only, and DraftKings from 2026-12-16).
 //   - `disabled`: that book's pricing is paused.
-//   - `skipped`: `fanduel: "skip"`.
+//   - `skipped`: `fanduel: "skip"`, or with `first: true` a cached quote answered before the
+//     book was asked.
+//   - `not-open-yet`: the book lists the game but has not opened its same game parlay builder
+//     for it yet (`result` is its 503 body); retry later. Its build is given back.
+//   - `pending`: `first: true` only: the book was still being priced when the response went out.
+//     With `pending: "cancel"` it was then stopped; with `"keep"` it went on.
 //
 // New statuses can appear: handle the ones you know and treat the rest as "no price".
 type SgpCompareBookStatus = string
@@ -6843,6 +6858,9 @@ type SgpCompareMeta struct {
 	// BooksCached Books answered from a cached quote.
 	BooksCached *float64 `json:"booksCached,omitempty"`
 
+	// BooksPending With `first: true`: books with `status: "pending"` when the response went out.
+	BooksPending *float64 `json:"booksPending,omitempty"`
+
 	// BooksPriced Books with `status: "priced"`.
 	BooksPriced *float64 `json:"booksPriced,omitempty"`
 
@@ -6851,6 +6869,24 @@ type SgpCompareMeta struct {
 
 	// DeadlineMs The deadline used, in ms.
 	DeadlineMs *float64 `json:"deadlineMs,omitempty"`
+
+	// First With `first: true` only: `true` when the answer went out early, `false` when a guard
+	// answered it as without first (`firstReason` says which).
+	First *bool `json:"first,omitempty"`
+
+	// FirstBook With `first: true`: the book whose price ended the wait (for an answer from cached quotes,
+	// the cached book with the best price); `null` when no book priced.
+	FirstBook *string `json:"firstBook,omitempty"`
+
+	// FirstMs With `first: true`: ms from when the request was received to that price; `null` when
+	// `firstBook` is `null`.
+	FirstMs *float64 `json:"firstMs,omitempty"`
+
+	// FirstReason With `first: false`: why the request was answered as without first. `switched-off`: first
+	// answers are off for everyone; `another-pending`: the account's limit of `pending: "keep"`
+	// comparisons with books still pending was reached; `guard-unavailable`: that check could
+	// not be made. New values can appear.
+	FirstReason *string `json:"firstReason,omitempty"`
 
 	// LegsHash A hash of the sport and legs, 16 hex characters: the same parlay always
 	// hashes the same. Each priced book's `result.meta.legsHash` carries the same
@@ -8018,6 +8054,9 @@ type V2Meta struct {
 
 	// MarketIds Echo of the `marketIds` filter you sent (normalized), when you sent one.
 	MarketIds *string `json:"marketIds,omitempty"`
+
+	// MarketSources bet365: the entries in Data that come from another source, keyed by their key in Data. On nba, us-player-ou and us-points-ou are bet365 US's player-ou and points-ou. An entry not listed here comes from Source.
+	MarketSources map[string]Bet365V2MarketSource `json:"marketSources,omitempty"`
 
 	// MarketsFilteredOut With a `marketIds` filter: how many stored entries it left out.
 	MarketsFilteredOut *float64 `json:"marketsFilteredOut,omitempty"`

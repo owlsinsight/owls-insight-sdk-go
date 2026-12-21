@@ -63,7 +63,7 @@
   "info": {
     "title": "Owls Insight WebSocket",
     "version": "0.102.0",
-    "x-owls-manifest-commit": "9518103a8"
+    "x-owls-manifest-commit": "f174fb8d0"
   },
   "serverEvents": {
     "1xbet-update": {
@@ -126,7 +126,7 @@
     },
     "bet365-v2-update": {
       "access": "WebSocket access: Hall of Fame, or any paid tier with the WebSocket add-on",
-      "description": "Bet365 Source API (v2) market deltas: per-market snapshots and outcome patches, possibly chunked.",
+      "description": "Bet365 Source API (v2) market deltas: a per-market snapshot only when that market's content changes, and outcome patches, possibly chunked. Seed each market from REST.",
       "documented": true,
       "payload": {
         "$ref": "openapi.json#/components/schemas/V2Update"
@@ -134,7 +134,7 @@
     },
     "bet365us-v2-update": {
       "access": "WebSocket access: Hall of Fame, or any paid tier with the WebSocket add-on",
-      "description": "Bet365 US Source API (v2) market deltas, the US state book priced separately from Bet365 (v2): per-market snapshots and outcome patches, possibly chunked.",
+      "description": "Bet365 US Source API (v2), the US state book priced apart from Bet365 (v2): a per-market snapshot only when its content changes, and outcome patches, possibly chunked. Seed each market from REST.",
       "documented": true,
       "payload": {
         "$ref": "openapi.json#/components/schemas/V2Update"

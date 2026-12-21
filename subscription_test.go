@@ -230,10 +230,11 @@ func TestSgpInputsMatchTheSpec(t *testing.T) {
 		Side: "over", Line: Ptr(0.5)}
 	legs := []SgpLeg{leg}
 	full := map[string]any{
-		"SgpLeg":           leg,
-		"SgpBuildParams":   SgpBuildParams{EventID: "e", Book: "hardrock", Legs: legs, Fair: true, State: "ny"},
-		"SgpCompareParams": SgpCompareParams{EventID: "e", Legs: legs, Books: []string{"hardrock"}, DeadlineMs: 8000, FanDuel: "skip", Fair: true, Fresh: true, State: "ny"},
-		"SgpBatchParlay":   SgpBatchParlay{Ref: "r", EventID: "e", Legs: legs},
+		"SgpLeg":         leg,
+		"SgpBuildParams": SgpBuildParams{EventID: "e", Book: "hardrock", Legs: legs, Fair: true, State: "ny"},
+		"SgpCompareParams": SgpCompareParams{EventID: "e", Legs: legs, Books: []string{"hardrock"}, DeadlineMs: 8000, FanDuel: "skip", Fair: true, Fresh: true, State: "ny",
+			First: true, Pending: "keep"},
+		"SgpBatchParlay": SgpBatchParlay{Ref: "r", EventID: "e", Legs: legs},
 		"SgpBatchParams": SgpBatchParams{Mode: "book", Book: "hardrock", Books: []string{"hardrock"},
 			Parlays: []SgpBatchParlay{{EventID: "e", Legs: legs}}, DeadlineMs: 8000, FanDuel: "skip", Fair: true, Fresh: true, State: "ny"},
 		"SgpComboLegInput": SgpComboLegInput{MarketTicker: "m", Side: "yes"},

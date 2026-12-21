@@ -91,3 +91,21 @@ actions:
           MyBookie: the changed-markets stream that wrote this board. Apply only the
           mybookie-markets-v2-update messages with this StreamID (and a later
           Timestamp). Absent when the board does not name one.
+  - target: $.components.schemas.V2Meta.properties
+    description: >-
+      bet365's board (GetV2 "bet365", nba) sends meta.marketSources for the entries in
+      data that come from another source (bet365 US's player over/unders). The vendored
+      spec types the v2 meta for every book at once and does not declare it, so the
+      field is added here, with its value type hand-written in v2.go
+      (Bet365V2MarketSource). If the spec ever declares marketSources, this action only
+      repeats it; if it ever defines a Bet365V2MarketSource schema, delete the
+      hand-written type.
+    update:
+      marketSources:
+        type: object
+        description: >-
+          bet365: the entries in Data that come from another source, keyed by their key
+          in Data. On nba, us-player-ou and us-points-ou are bet365 US's player-ou and
+          points-ou. An entry not listed here comes from Source.
+        x-go-type: map[string]Bet365V2MarketSource
+        x-go-type-skip-optional-pointer: true
