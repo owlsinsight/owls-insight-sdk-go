@@ -248,8 +248,8 @@ for marketID, raw := range markets {
 A new v2 book needs no SDK release; pass its key as the URL has it, including one that
 starts with a digit (`4casters`, `888sport`). `owls.V2EventName(book)` gives its
 WebSocket event (`<book>-v2-update`, except BetOnline's `betonline-realtime`). Some
-books are REST only and send no event: 888sport, bookmaker, hardrock, novig, pick6,
-polymarketus, stake and underdog. `mma` is REST only on kalshi and polymarket, whose events
+books are REST only and send no event: 888sport, betmgm, bookmaker, hardrock, novig, pick6,
+polymarketus, stake, underdog and underdogpredict. `mma` is REST only on kalshi and polymarket, whose events
 carry their other sports. Every v2 event decodes into `owls.V2Update`. Books differ
 in what they send, so `Markets` (a list of `{marketId, hash, kind, data}` or a count),
 `Timestamp` (epoch milliseconds or an ISO string), `Events`, `Data`, `Raw` and the
@@ -258,12 +258,14 @@ fields only some books send (`Count`, `TotalCount`, `Leagues`, `Heartbeat`,
 
 `GetV2Markets(ctx, book, sport, league, marketIds)` returns only the entries you name:
 a comma-separated list of market ids and prefixes ending in `*` (at most 50), or `*` for
-every entry. Every v2 book except bet365, bet365us, hardrock, mybookie, stake, thunderpick,
-underdog and underdogpredict reads it. It is also how you ask for the entries a book leaves out by default:
+every entry. Every v2 book except hardrock, mybookie, stake, thunderpick, underdog and
+underdogpredict reads it. It is also how you ask for the entries a book leaves out by default:
 DraftKings `props-*` (its US-sport player props), Fanatics Markets `books-*` (its live
-order books), Polymarket US `full-*` (each event's full market catalog) and OnyxOdds
-`full-*` (each game's whole catalog). On a default request `Meta.DefaultExcluded` says how
-many entries were left out and the `marketIds` value that includes them; with a filter,
+order books), Polymarket US `full-*` (each event's full market catalog), OnyxOdds
+`full-*` (each game's whole catalog) and bet365 and bet365us `betbuilder-*` (soccer Bet
+Builder markets) and `futures-*` (futures boards). On a default request `Meta.DefaultExcluded` says how
+many entries were left out and the `marketIds` value that includes them (bet365 and
+bet365us send a bare count there, which it does not hold: it stays nil); with a filter,
 `Meta.MarketIds` echoes it and `Meta.MarketsFilteredOut` counts what it left out.
 DraftKings, Fanatics Markets, Polymarket US and OnyxOdds also send `Meta.MarketAges`, the
 seconds since each returned entry was last confirmed.
@@ -387,8 +389,24 @@ tennis and mma are keyed by league, and an empty league merges them. `Meta.Statu
 in batches each second, with `RemovedIds`.
 
 **bet365 US** (book `bet365us`) is bet365's US state book, priced separately from
-`bet365`, with the same shapes and sports; its event is `bet365us-v2-update`. Like
-`bet365`, it ignores `marketIds`.
+`bet365`, with the same shapes and sports; its event is `bet365us-v2-update`.
+
+`GetV2(ctx, "bet365", "nba", "")` also carries bet365 US's NBA player over/unders, which
+bet365's international site does not list: `us-player-ou` and `us-points-ou` in `Data`, each
+the bet365us entry (`player-ou`, `points-ou`) exactly as stored. `Meta.MarketSources` names
+them, keyed by their key in `Data`: an `owls.Bet365V2MarketSource` with `Source`
+(`bet365us-v2`), `MarketID` (the bet365us id), `CacheTimestamp` and `AgeSeconds`; an entry
+not listed there comes from `Meta.Source`. They ship only while fresh (captured within 750
+seconds) and only beside bet365's own entries, unless `marketIds` names only them (`us-*`);
+`Meta.Status` and `Meta.AgeSeconds` keep dating bet365's own entries (on `us-*` alone they
+describe only these). REST only: `bet365-v2-update` does not carry them.
+
+**BetMGM** (book `betmgm`) on v2 holds BetMGM futures only: one `futures-<fixtureId>` entry
+per futures fixture (champion, conference and division winners, awards, season wins, the
+draft), as BetMGM lists it, with BetMGM's own prices. nba, nfl, nhl, mlb, ncaab and ncaaf are
+one league each (pass an empty league). Game lines and player props are on `GetOdds` and
+`GetProps`, not here. The board is re-read every 10 minutes and `Meta.Status` reads `stale`
+once it is 30 minutes old. REST only.
 
 **SX Bet** (book `sxbet`) is a peer-to-peer sports exchange whose binary markets are priced
 as implied probabilities. nfl, ncaaf, nba and ncaab are one league each (pass an empty
@@ -657,7 +675,10 @@ Selection: "Charles Oliveira"}`, `Market` `total_rounds` (`Selection` `"Over"` o
 
 A 422 that reports unresolved legs or a refused slip is returned, not an error: check
 `res.Success` and `res.ReasonCode`. A 503 with `Code == owls.SgpNoPriceCode` means no
-usable price came back; wait `RetryAfter` (2 s when the server sends no header).
+usable price came back; wait `RetryAfter` (2 s when the server sends no header). A 503 with
+`Code` `not-open-yet` (`RetryAfter` 900 s) means the book lists the game but has not opened
+its same game parlay builder for it yet (BetMGM opens it on or near game day): nothing was
+priced, the build is given back, and the same params can be sent again later.
 
 On NHL, Hard Rock also prices `team_total` legs (`{Type: "team_total", Team: "Boston
 Bruins", Selection: "over", Point: owls.Ptr(2.5)}`) and period legs: `Period` `"P1"`,
@@ -676,8 +697,15 @@ MVP and Hall of Fame plans also get:
   every book at once, from OUR event id (as `GetOdds` gives it), each book's own answer in
   `Books` with a `Status` (`priced`, `refused`, `unresolved`, `busy`, `no-price`, `timeout`,
   `event-not-listed`, `ambiguous-event`, `unsupported`, `tier-required`, `disabled`,
-  `skipped`; more can be added) and `Best`. A book that does not price is not an error. A book that priced the
+  `skipped`, `not-open-yet`, `pending`; more can be added) and `Best`. A book that does not price is not an error. A book that priced the
   same legs in the last 15 seconds may answer from that quote (`Cached`), unless `Fresh`.
+  With `First: true` the answer goes out as soon as one book has priced, and every book,
+  FanDuel included, gets `DeadlineMs`; books still pricing then are `pending`, and
+  `Pending` (`"cancel"`, the default, or `"keep"`) says whether they are stopped or finish
+  and feed the quote cache. `Meta.First` is true when the answer went out early (false with
+  `Meta.FirstReason` when it was answered as without `First`), `Meta.FirstBook` and
+  `Meta.FirstMs` name the price that ended the wait (nil when none priced) and
+  `Meta.BooksPending` counts the pending books.
 - `BatchSgp(ctx, sport, owls.SgpBatchParams{Mode: "book", Book: "draftkings", Parlays: ...})`:
   up to 10 parlays on one book, or with `Mode: "compare"` up to 4 on every book. Results
   come back in request order with your `Ref`; one with `Status` `not-started` was not

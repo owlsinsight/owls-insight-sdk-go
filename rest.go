@@ -827,7 +827,11 @@ func (c *Client) GetSgpEvents(ctx context.Context, sport, book string) (*SgpEven
 // branch on ReasonCode ("unresolved" means a leg did not resolve and legs[i].reason
 // says why; any other code means the book refused the slip). Every other 422 is an
 // [*APIError]. A 503 with Code [SgpNoPriceCode] means no usable price came back;
-// its RetryAfter is the server's, or 2 s when the header is missing.
+// its RetryAfter is the server's, or 2 s when the header is missing. A 503 with
+// Code "not-open-yet" (RetryAfter 900 s) means the book lists the game but has not
+// opened its same game parlay builder for it yet (BetMGM opens it on or near game
+// day): nothing was priced, the build is given back, and the same params can be
+// sent again later.
 //
 // With p.Fair (MVP and Hall of Fame plans) a priced 200 also carries Fair, our
 // estimate of the parlay's price from de-vigged leg probabilities and the book's
@@ -906,9 +910,22 @@ var sgpBatchMinTimeout = 45 * time.Second
 // which costs no build; p.Fresh prices every book now. Every other book asked
 // counts one build against the key's per-minute SGP build limit; a book that is
 // never asked for a price (not listed, a different game, not reached in time, a leg
-// that does not resolve) is given back at once, while the minute it was counted in
-// is still running. p.Fair adds our estimate (SgpFairBlock), built from every book
-// that priced.
+// that does not resolve) or that has not opened its builder for the game yet
+// ("not-open-yet", Result its 503 body; retry later) is given back at once, while
+// the minute it was counted in is still running. p.Fair adds our estimate
+// (SgpFairBlock), built from every book that priced.
+//
+// With p.First the answer goes out as soon as one book has priced, and every book,
+// FanDuel included, gets p.DeadlineMs. Books still pricing then have Status
+// "pending", and p.Pending says whether they are stopped ("cancel", the default: a
+// book whose pricing had not started gives its build back) or finish within the
+// deadline ("keep": each build counts as without First, and a price reached feeds
+// the quote cache). A book answered from a cached quote before it was asked is
+// "skipped". Meta.First is true when the answer went out early; false with
+// Meta.FirstReason ("switched-off", "another-pending", "guard-unavailable") when it
+// was answered as without First. Meta.FirstBook and Meta.FirstMs name the book and
+// time (ms from receipt) of the price that ended the wait, nil when none priced;
+// Meta.BooksPending counts the pending books.
 //
 // The call can take up to p.DeadlineMs (default 6000; FanDuel, unless p.FanDuel is
 // "skip", is given at least 12000) plus about a second: keep the client's timeout

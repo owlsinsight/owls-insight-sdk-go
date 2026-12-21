@@ -33,12 +33,37 @@ func (c *Client) GetV2(ctx context.Context, book, sport, league string) (*V2Book
 // Prop Builder ("propbuilder") keys its entries family first, so
 // GetV2Markets(ctx, "propbuilder", "nfl", "", "ou-*,ss-*") returns every Over/Under
 // and N+ board of the sport. An empty marketIds behaves like GetV2.
-// Books with their own routes (bet365, bet365us, hardrock, mybookie, stake,
-// thunderpick, underdog, underdogpredict) ignore it and return their whole board.
+// bet365 and bet365us leave their soccer Bet Builder entries ("betbuilder-*") and
+// futures boards ("futures-*") out by default, and on bet365 nba "us-*" selects
+// bet365 US's player over/unders alone (see Bet365V2MarketSource). Books with their
+// own routes (hardrock, mybookie, stake, thunderpick, underdog, underdogpredict)
+// ignore it and return their whole board.
 func (c *Client) GetV2Markets(ctx context.Context, book, sport, league, marketIds string) (*V2BookResponse, error) {
 	q := leagueQuery(league)
 	setStr(q, "marketIds", marketIds)
 	return getInto[V2BookResponse](ctx, c, "/api/v2/"+esc(book)+"/"+esc(sport), q)
+}
+
+// Bet365V2MarketSource is one entry of V2Meta.MarketSources: where an entry in a
+// bet365 board's Data comes from. GetV2(ctx, "bet365", "nba", "") carries bet365
+// US's NBA player over/unders, which bet365's international site does not list:
+// "us-player-ou" and "us-points-ou", each the bet365us entry exactly as stored,
+// listed here with Source "bet365us-v2" and MarketID its own id there
+// ("player-ou", "points-ou"). They ship only while fresh (captured within 750 s)
+// and, unless marketIds names only them ("us-*"), only beside bet365's own
+// entries; Meta.Status and Meta.AgeSeconds keep dating bet365's own entries. REST
+// only: bet365-v2-update does not carry them.
+type Bet365V2MarketSource struct {
+	// Source is the source that stores the entry, for example "bet365us-v2". Other
+	// values may appear.
+	Source string `json:"source"`
+	// MarketID is the entry's own id at that source ("player-ou"); its key in Data
+	// carries a prefix ("us-player-ou").
+	MarketID string `json:"marketId"`
+	// CacheTimestamp is when the entry was last captured (ISO 8601).
+	CacheTimestamp string `json:"cacheTimestamp"`
+	// AgeSeconds is the seconds since the entry was last captured.
+	AgeSeconds float64 `json:"ageSeconds"`
 }
 
 // GetV2Leagues returns the league index of a v2 book and sport:

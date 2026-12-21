@@ -4,6 +4,58 @@ All notable changes to this module are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the module uses
 [semantic versioning](https://semver.org/).
 
+## [0.17.0] - 2026-12-21
+
+### Added
+
+- `CompareSgp` first answers, served by the API since 2026-12-17: `SgpCompareParams.First`
+  answers as soon as one book has priced the parlay instead of when every book has answered,
+  and gives every book `DeadlineMs`, FanDuel included; a refusal, an unresolved leg, `busy`,
+  `no-price`, `not-open-yet` or a timeout does not end the wait. `SgpCompareParams.Pending`
+  (`"cancel"`, the server's default, or `"keep"`) says whether the books still pricing are
+  stopped or finish within the deadline and feed the quote cache. `SgpCompareMeta` gains
+  `First` (true when the answer went out early, false when a guard answered it as without
+  first), `FirstReason` (`switched-off`, `another-pending`, `guard-unavailable`), `FirstBook`
+  and `FirstMs` (the book and time of the price that ended the wait, nil when none priced) and
+  `BooksPending`.
+- Two `SgpCompareBookStatus` values: `not-open-yet` (the book lists the game but has not
+  opened its same game parlay builder for it yet; `Result` is its 503 body; the build is given
+  back) and `pending` (with `First`, the book was still being priced when the answer went out).
+  `skipped` now also covers a book answered from a cached quote before it was asked.
+- `V2Meta.MarketSources` (`map[string]Bet365V2MarketSource`: `Source`, `MarketID`,
+  `CacheTimestamp`, `AgeSeconds`): `GetV2(ctx, "bet365", "nba", "")` also carries bet365 US's
+  NBA player over/unders, which bet365's international site does not list, as `us-player-ou`
+  and `us-points-ou` (bet365us `player-ou` and `points-ou`), named here by their key in `Data`.
+  They ship only while fresh (captured within 750 s) and, unless `marketIds` names only them
+  (`us-*`), only beside bet365's own entries; `Meta.Status` and `Meta.AgeSeconds` keep dating
+  bet365's own entries. REST only. The spec types the v2 meta for every book and does not
+  declare the field yet, so the Go overlay adds it, as it does MyBookie's `Hash` and
+  `StreamID`.
+- BetMGM v2 (book `betmgm`), REST only, through `GetV2`: BetMGM futures only, one
+  `futures-<fixtureId>` entry per futures fixture, for nba, nfl, nhl, mlb, ncaab and ncaaf (one
+  league each). Game lines and player props stay on `GetOdds` and `GetProps`.
+
+### Changed
+
+- `BuildSgp` docs: a 503 with `Code` `not-open-yet` (`RetryAfter` 900 s, from the server's
+  header) means the book lists the game but has not opened its same game parlay builder for it
+  yet (BetMGM opens it on or near game day); the build is given back. It was already an
+  `*APIError` with that code; it is never retried.
+- `GetV2Markets` and README: bet365 and bet365us read `marketIds` (since 2026-11-25) and leave
+  their soccer Bet Builder (`betbuilder-*`) and futures (`futures-*`) entries out by default
+  (their `defaultExcluded` is a bare count, which `Meta.DefaultExcluded` does not hold: it
+  stays nil); earlier docs said they ignored it. The README's REST-only v2 books add betmgm and
+  underdogpredict.
+- The vendored spec is regenerated from the TypeScript SDK's 0.103.0 spec (commit bee4b3e,
+  built from the manifest of API main f174fb8d0). Besides the above, these changes need no Go
+  code: prophetx in the history endpoints' `book` values; bet365 dropped from the `/odds`,
+  `/moneyline`, `/spreads` and `/totals` `books` values (bet365 is still accepted there but
+  returns nothing: its board is on `GetV2`); ProphetX `sport` accepts our sport keys (nba, nfl,
+  ...); and doc text on `/results` coverage, `/ps3838-realtime` returning no events after 90 s
+  without data, BetMGM NHL on the bet builder BetMGM uses for NFL and NBA, FanDuel alternate
+  spreads and totals on NFL and NBA SGPs, and the bet365 v2 events sending a market snapshot
+  only when its content changes.
+
 ## [0.16.0] - 2026-12-13
 
 ### Added
