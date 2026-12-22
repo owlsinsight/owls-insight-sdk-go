@@ -262,8 +262,8 @@ type Bet105V2BookSubscription struct {
 
 // Bet365V2BookSubscription Per-book subscription shape for Bet365 v2 events.
 //
-// Bet365 v2 supports both multi-league sports (soccer, requires
-// specific league keys) and single-league sports (nba, mlb, nhl, nfl, where
+// Bet365 v2 supports both multi-league sports (soccer and tennis, which take
+// league keys) and single-league sports (nba, mlb, nhl, nfl, ncaaf, ncaab, where
 // the entire sport is one stream). For single-league sports pass `'*'`;
 // arrays are accepted and coerced to `'*'` server-side.
 type Bet365V2BookSubscription struct {
@@ -278,6 +278,12 @@ type Bet365V2BookSubscription struct {
 	// filter to a specific set. League keys come from the corresponding
 	// `/leagues` REST endpoint.
 	Nba *V2LeagueFilter `json:"nba,omitempty"`
+
+	// Ncaab Per-sport league filter for v2 WebSocket subscriptions. Use `'*'` to
+	// receive every league for that sport, or an array of league keys to
+	// filter to a specific set. League keys come from the corresponding
+	// `/leagues` REST endpoint.
+	Ncaab *V2LeagueFilter `json:"ncaab,omitempty"`
 
 	// Ncaaf Per-sport league filter for v2 WebSocket subscriptions. Use `'*'` to
 	// receive every league for that sport, or an array of league keys to
@@ -302,6 +308,12 @@ type Bet365V2BookSubscription struct {
 	// filter to a specific set. League keys come from the corresponding
 	// `/leagues` REST endpoint.
 	Soccer *V2LeagueFilter `json:"soccer,omitempty"`
+
+	// Tennis Per-sport league filter for v2 WebSocket subscriptions. Use `'*'` to
+	// receive every league for that sport, or an array of league keys to
+	// filter to a specific set. League keys come from the corresponding
+	// `/leagues` REST endpoint.
+	Tennis *V2LeagueFilter `json:"tennis,omitempty"`
 }
 
 // BetMGMGameProps BetMGM game props - flat props[] instead of books[] wrapper.
@@ -761,8 +773,10 @@ type CS2MapResult struct {
 	MapName     *string         `json:"mapName,omitempty"`
 	MapNumber   *float64        `json:"mapNumber,omitempty"`
 	PlayerStats []CS2PlayerStat `json:"playerStats,omitempty"`
-	Team1Score  *float64        `json:"team1Score,omitempty"`
-	Team2Score  *float64        `json:"team2Score,omitempty"`
+
+	// Team1Score Null when the round score was not recorded for that map.
+	Team1Score *float64 `json:"team1Score,omitempty"`
+	Team2Score *float64 `json:"team2Score,omitempty"`
 }
 
 // CS2Match defines model for CS2Match.
@@ -808,8 +822,9 @@ type CS2MatchesResponse struct {
 	Data *struct {
 		Matches    []CS2Match `json:"matches,omitempty"`
 		Pagination *struct {
-			Limit  *float64 `json:"limit,omitempty"`
-			Offset *float64 `json:"offset,omitempty"`
+			HasMore *bool    `json:"hasMore,omitempty"`
+			Limit   *float64 `json:"limit,omitempty"`
+			Offset  *float64 `json:"offset,omitempty"`
 
 			// Total Total matching rows, or null when no filters applied (for performance).
 			Total *float64 `json:"total,omitempty"`
@@ -820,10 +835,13 @@ type CS2MatchesResponse struct {
 
 // CS2PlayerMatchStat defines model for CS2PlayerMatchStat.
 type CS2PlayerMatchStat struct {
-	Adr        *float64 `json:"adr,omitempty"`
-	Deaths     *float64 `json:"deaths,omitempty"`
-	EventName  *string  `json:"eventName,omitempty"`
-	Kast       *float64 `json:"kast,omitempty"`
+	// Adr Decimal string as stored, e.g. "66.1" (average damage per round).
+	Adr       *string  `json:"adr,omitempty"`
+	Deaths    *float64 `json:"deaths,omitempty"`
+	EventName *string  `json:"eventName,omitempty"`
+
+	// Kast Decimal string as stored, e.g. "71.7" (KAST %).
+	Kast       *string  `json:"kast,omitempty"`
 	Kills      *float64 `json:"kills,omitempty"`
 	MapName    *string  `json:"mapName,omitempty"`
 	MapNumber  *float64 `json:"mapNumber,omitempty"`
@@ -831,33 +849,41 @@ type CS2PlayerMatchStat struct {
 	MatchID    *float64 `json:"matchId,omitempty"`
 	PlayerID   *float64 `json:"playerId,omitempty"`
 	PlayerName *string  `json:"playerName,omitempty"`
-	Rating     *float64 `json:"rating,omitempty"`
-	Score1     *float64 `json:"score1,omitempty"`
-	Score2     *float64 `json:"score2,omitempty"`
-	Team1      *string  `json:"team1,omitempty"`
-	Team2      *string  `json:"team2,omitempty"`
-	TeamName   *string  `json:"teamName,omitempty"`
+
+	// Rating Decimal string as stored, e.g. "1.12" (HLTV rating).
+	Rating   *string  `json:"rating,omitempty"`
+	Score1   *float64 `json:"score1,omitempty"`
+	Score2   *float64 `json:"score2,omitempty"`
+	Team1    *string  `json:"team1,omitempty"`
+	Team2    *string  `json:"team2,omitempty"`
+	TeamName *string  `json:"teamName,omitempty"`
 }
 
 // CS2PlayerStat defines model for CS2PlayerStat.
 type CS2PlayerStat struct {
-	Adr        *float64 `json:"adr,omitempty"`
-	Deaths     *float64 `json:"deaths,omitempty"`
-	Kast       *float64 `json:"kast,omitempty"`
+	// Adr Decimal string as stored, e.g. "66.1" (average damage per round).
+	Adr    *string  `json:"adr,omitempty"`
+	Deaths *float64 `json:"deaths,omitempty"`
+
+	// Kast Decimal string as stored, e.g. "71.7" (KAST %).
+	Kast       *string  `json:"kast,omitempty"`
 	Kills      *float64 `json:"kills,omitempty"`
 	PlayerID   *float64 `json:"playerId,omitempty"`
 	PlayerName *string  `json:"playerName,omitempty"`
-	Rating     *float64 `json:"rating,omitempty"`
-	TeamName   *string  `json:"teamName,omitempty"`
+
+	// Rating Decimal string as stored, e.g. "1.12" (HLTV rating).
+	Rating   *string `json:"rating,omitempty"`
+	TeamName *string `json:"teamName,omitempty"`
 }
 
 // CS2PlayersResponse defines model for CS2PlayersResponse.
 type CS2PlayersResponse struct {
 	Data *struct {
 		Pagination *struct {
-			Limit  *float64 `json:"limit,omitempty"`
-			Offset *float64 `json:"offset,omitempty"`
-			Total  *float64 `json:"total,omitempty"`
+			HasMore *bool    `json:"hasMore,omitempty"`
+			Limit   *float64 `json:"limit,omitempty"`
+			Offset  *float64 `json:"offset,omitempty"`
+			Total   *float64 `json:"total,omitempty"`
 		} `json:"pagination,omitempty"`
 		Stats []CS2PlayerMatchStat `json:"stats,omitempty"`
 	} `json:"data,omitempty"`
@@ -1959,6 +1985,25 @@ type FanDuelV2BookSubscription struct {
 	Wnba *V2LeagueFilter `json:"wnba,omitempty"`
 }
 
+// FanDuelV2CoreUpdate WebSocket payload for `fanduel-v2-core`: FanDuel NBA price changes within about a second
+// (moneyline, spread and total, plus main-line points, rebounds, assists and threes props).
+// Sent to every connection subscribed to FanDuel v2 for the sport (`v2: { fanduel: { nba: '*' } }`),
+// with no extra opt-in. Changed prices only, keyed by FanDuel's own ids: merge onto the board from
+// `getFanDuelV2` and `fanduel-v2-update`, which stays the source of truth for what is open
+// (suspensions and markets leaving the board arrive there, never here).
+type FanDuelV2CoreUpdate struct {
+	// Events `events[eventId][marketId][selectionId]` = `{ o: American price, h: line (handicap) }`.
+	Events map[string]map[string]map[string]struct {
+		H *float64 `json:"h,omitempty"`
+		O *float64 `json:"o,omitempty"`
+	} `json:"events,omitempty"`
+	League *string `json:"league,omitempty"`
+	Sport  *string `json:"sport,omitempty"`
+
+	// Timestamp Epoch milliseconds.
+	Timestamp *float64 `json:"timestamp,omitempty"`
+}
+
 // FanaticsMarketsV2BookSubscription Per-book subscription shape for Fanatics Markets v2 events.
 // Use `'*'` for a whole sport or exact series keys (e.g. `['mls']`) from
 // OwlsInsightRest.getFanaticsMarketsV2Leagues.
@@ -2401,11 +2446,14 @@ type HardRockLadderResponse struct {
 
 // HardRockLeague defines model for HardRockLeague.
 type HardRockLeague struct {
-	CategoryName *string  `json:"categoryName,omitempty"`
-	CompID       *string  `json:"compId,omitempty"`
-	CompName     *string  `json:"compName,omitempty"`
-	EventCount   *float64 `json:"eventCount,omitempty"`
-	Slug         *string  `json:"slug,omitempty"`
+	CategoryName *string `json:"categoryName,omitempty"`
+	CompID       *string `json:"compId,omitempty"`
+	CompName     *string `json:"compName,omitempty"`
+
+	// Country The country Hard Rock files the competition under ("USA", "France"); empty string when none.
+	Country    *string  `json:"country,omitempty"`
+	EventCount *float64 `json:"eventCount,omitempty"`
+	Slug       *string  `json:"slug,omitempty"`
 }
 
 // HardRockLeaguesResponse defines model for HardRockLeaguesResponse.
@@ -2657,7 +2705,12 @@ type HistoryPropsDataQuality struct {
 // HistoryPropsResponse defines model for HistoryPropsResponse.
 type HistoryPropsResponse struct {
 	Data *struct {
-		Count *float64 `json:"count,omitempty"`
+		// CommenceTime The game's scheduled start (UTC ISO) that each row's `inPlay` is judged against; `null` when unknown. Added Dec 2026.
+		CommenceTime *string `json:"commenceTime,omitempty"`
+
+		// CommenceTimeUnavailable `true` only when the start could not be read this time (retry for `inPlay`), as opposed to none being stored.
+		CommenceTimeUnavailable *bool    `json:"commenceTimeUnavailable,omitempty"`
+		Count                   *float64 `json:"count,omitempty"`
 
 		// DataQuality Present on /history/props when any row on the page is flagged: counts per flag and what each means.
 		DataQuality *HistoryPropsDataQuality `json:"dataQuality,omitempty"`
@@ -3486,7 +3539,7 @@ type MatchStatsResponse struct {
 
 // MyBookieV2BookSubscription Per-book subscription shape for MyBookie v2 events.
 //
-// MyBookie is single-league per sport (mlb, nba, nhl, nfl, ncaab, ncaaf) -
+// MyBookie is single-league per sport (mlb, nba, nhl, nfl, ncaab, ncaaf, soccer, tennis) -
 // pass `'*'`.
 type MyBookieV2BookSubscription struct {
 	// ChangedMarketsOnly `true` sends `mybookie-markets-v2-update` (each changed game with only its changed markets)
@@ -3528,6 +3581,18 @@ type MyBookieV2BookSubscription struct {
 	// filter to a specific set. League keys come from the corresponding
 	// `/leagues` REST endpoint.
 	Nhl *V2LeagueFilter `json:"nhl,omitempty"`
+
+	// Soccer Per-sport league filter for v2 WebSocket subscriptions. Use `'*'` to
+	// receive every league for that sport, or an array of league keys to
+	// filter to a specific set. League keys come from the corresponding
+	// `/leagues` REST endpoint.
+	Soccer *V2LeagueFilter `json:"soccer,omitempty"`
+
+	// Tennis Per-sport league filter for v2 WebSocket subscriptions. Use `'*'` to
+	// receive every league for that sport, or an array of league keys to
+	// filter to a specific set. League keys come from the corresponding
+	// `/leagues` REST endpoint.
+	Tennis *V2LeagueFilter `json:"tennis,omitempty"`
 }
 
 // NormalizeBatchResponse defines model for NormalizeBatchResponse.
@@ -3683,7 +3748,10 @@ type OddsHistoryResponse struct {
 	Success *bool `json:"success,omitempty"`
 }
 
-// OddsMeta defines model for OddsMeta.
+// OddsMeta `meta` of OddsResponse. One exception to the required fields below: while the
+// sport's board has never been written (a cold cache, for example right after a restart),
+// the API answers `data: {}` with `meta` carrying only `sport` and `timestamp`, so guard
+// `meta.freshness` before reading it on an empty `data`.
 type OddsMeta struct {
 	Alternates     *bool    `json:"alternates,omitempty"`
 	AvailableBooks []string `json:"availableBooks,omitempty"`
@@ -3724,9 +3792,14 @@ type OddsMeta struct {
 // OddsResponse defines model for OddsResponse.
 type OddsResponse struct {
 	// Data Keyed by sportsbook name (e.g. "pinnacle", "fanduel").
-	Data    map[string][]OddsEvent `json:"data,omitempty"`
-	Meta    *OddsMeta              `json:"meta,omitempty"`
-	Success *bool                  `json:"success,omitempty"`
+	Data map[string][]OddsEvent `json:"data,omitempty"`
+
+	// Meta `meta` of OddsResponse. One exception to the required fields below: while the
+	// sport's board has never been written (a cold cache, for example right after a restart),
+	// the API answers `data: {}` with `meta` carrying only `sport` and `timestamp`, so guard
+	// `meta.freshness` before reading it on an empty `data`.
+	Meta    *OddsMeta `json:"meta,omitempty"`
+	Success *bool     `json:"success,omitempty"`
 }
 
 // OddsSnapshot defines model for OddsSnapshot.
@@ -4379,8 +4452,16 @@ type PlayerProp struct {
 	// The market itself is named in `playerName` as `"<players> - <market>"` (e.g.
 	// `"Charlie McAvoy & JJ Peterka - Either Player Shots on Goal"`), so two markets for one pair never
 	// share a name. A same-name twin in one game carries a stable `" (market <id>)"` suffix.
-	ComboType  *string `json:"comboType,omitempty"`
-	LastUpdate *string `json:"lastUpdate,omitempty"`
+	ComboType *string `json:"comboType,omitempty"`
+
+	// EventLink Link to this prop at the book. On DraftKings it opens the game with this prop's
+	// Over selected. Absent on books that publish no per-prop link.
+	EventLink *string `json:"event_link,omitempty"`
+
+	// FirstSeenAt When this line (player, category, market structure) first appeared at the book.
+	// Served on books whose feed tracks lines (novig and draftkings, Dec 2026).
+	FirstSeenAt *string `json:"firstSeenAt,omitempty"`
+	LastUpdate  *string `json:"lastUpdate,omitempty"`
 
 	// Line Threshold value as published by the upstream sportsbook. Interpretation
 	// depends on `marketStructure`. As of the DraftKings mapper passthrough
@@ -4389,6 +4470,9 @@ type PlayerProp struct {
 	// that previously assumed `line === 0.5` for "1+" markets should read
 	// `marketStructure` and treat `milestone` markets as "Nth+ where N = line".
 	Line *float64 `json:"line,omitempty"`
+
+	// LineSince Since when the current line has held: a point move resets it, a price move does not.
+	LineSince *string `json:"lineSince,omitempty"`
 
 	// Liquidity Exchange liquidity. A UNION across books - which fields are present depends
 	// on which book produced the prop:
@@ -4489,6 +4573,14 @@ type PlayerProp struct {
 
 	// UnderPriceMid Under-side counterpart of overPriceMid.
 	UnderPriceMid *float64 `json:"underPriceMid,omitempty"`
+
+	// Withdrawn The book stopped listing this line while the game stays on its board: the last row
+	// seen, served once more for at most five minutes, only with `include_withdrawn: true`.
+	Withdrawn   *bool   `json:"withdrawn,omitempty"`
+	WithdrawnAt *string `json:"withdrawnAt,omitempty"`
+
+	// WithdrawnReason `suspended` when the book marked the line unavailable, `absent` when it left the fetch.
+	WithdrawnReason *string `json:"withdrawnReason,omitempty"`
 }
 
 // PlaysGame One game in the list GET /{sport}/plays returns without an eventId.
@@ -5368,7 +5460,9 @@ type ProphetXOddsMeta struct {
 	// Kind `game` = main game lines (moneyline/spread/total). `prop` = player/team props.
 	Kind *ProphetXKind `json:"kind,omitempty"`
 
-	// RequestedSports Echo of the sports that matched the filter (slug form).
+	// RequestedSports Echo of the sports that matched the filter, in slug form (`basketball`). The keys of
+	// `data.sports` are ProphetX's own names (`Basketball`, `Ice Hockey`), so
+	// `data.sports[meta.requestedSports[0]]` is undefined: map between the two.
 	RequestedSports []ProphetXSportSlug `json:"requestedSports,omitempty"`
 }
 
@@ -5678,6 +5772,13 @@ type PropsSnapshot struct {
 	// AmericanPrice American price for a row whose side the book did not label (some alternate-line rows); null otherwise.
 	AmericanPrice *float64 `json:"americanPrice,omitempty"`
 	Book          *string  `json:"book,omitempty"`
+
+	// InPlay Whether the row was captured at or after the game's scheduled start (`data.commenceTime`). Judged from
+	// `recordedAtUtc` and the scheduled start, not reported by the book, so on a delayed start the rows
+	// between the scheduled and the real start read `true`. Absent when it cannot be judged: `recordedAtUtc`
+	// null, captured more than 8 h after the start, no stored start, or an id whose two team orderings are
+	// two different games. Never `null`. Added Dec 2026: absent on an older API.
+	InPlay *bool `json:"inPlay,omitempty"`
 
 	// Line The line as stored, which may be a decimal string such as `"1.50"`.
 	Line *json.RawMessage `json:"line,omitempty"`
@@ -6220,7 +6321,12 @@ type ScoreView struct {
 type ScoresResponse struct {
 	Cached *bool `json:"cached,omitempty"`
 	Data   *struct {
-		Sports map[string][]ScoreEvent `json:"sports,omitempty"`
+		// EventCount Number of events across every sport in `sports`.
+		EventCount *float64                `json:"eventCount,omitempty"`
+		Sports     map[string][]ScoreEvent `json:"sports,omitempty"`
+
+		// Timestamp When the scores board was written (ISO).
+		Timestamp *string `json:"timestamp,omitempty"`
 	} `json:"data,omitempty"`
 	Success *bool `json:"success,omitempty"`
 }
@@ -6397,8 +6503,8 @@ type SgpBatchResult struct {
 	// - `ambiguous-event`: two games match (a doubleheader without `-G2`), or the
 	//   book lists this matchup at a different start, so it is a different game.
 	// - `unsupported`: the book does not price this sport or one of the legs (`reason`).
-	// - `tier-required`: your plan is below the book's minimum (FanDuel and bet365 are Hall
-	//   of Fame only, and DraftKings from 2026-12-16).
+	// - `tier-required`: your plan is below the book's minimum (DraftKings, FanDuel and
+	//   bet365 are Hall of Fame only).
 	// - `disabled`: that book's pricing is paused.
 	// - `skipped`: `fanduel: "skip"`, or with `first: true` a cached quote answered before the
 	//   book was asked.
@@ -6785,8 +6891,8 @@ type SgpCompareBook struct {
 	// - `ambiguous-event`: two games match (a doubleheader without `-G2`), or the
 	//   book lists this matchup at a different start, so it is a different game.
 	// - `unsupported`: the book does not price this sport or one of the legs (`reason`).
-	// - `tier-required`: your plan is below the book's minimum (FanDuel and bet365 are Hall
-	//   of Fame only, and DraftKings from 2026-12-16).
+	// - `tier-required`: your plan is below the book's minimum (DraftKings, FanDuel and
+	//   bet365 are Hall of Fame only).
 	// - `disabled`: that book's pricing is paused.
 	// - `skipped`: `fanduel: "skip"`, or with `first: true` a cached quote answered before the
 	//   book was asked.
@@ -6837,8 +6943,8 @@ type SgpCompareBookResult struct {
 //   - `ambiguous-event`: two games match (a doubleheader without `-G2`), or the
 //     book lists this matchup at a different start, so it is a different game.
 //   - `unsupported`: the book does not price this sport or one of the legs (`reason`).
-//   - `tier-required`: your plan is below the book's minimum (FanDuel and bet365 are Hall
-//     of Fame only, and DraftKings from 2026-12-16).
+//   - `tier-required`: your plan is below the book's minimum (DraftKings, FanDuel and
+//     bet365 are Hall of Fame only).
 //   - `disabled`: that book's pricing is paused.
 //   - `skipped`: `fanduel: "skip"`, or with `first: true` a cached quote answered before the
 //     book was asked.
@@ -7286,9 +7392,8 @@ type SgpHistorySelectionIds struct {
 }
 
 // SgpNotice An advance notice on a successful SGP response (`notices`): a book's plan minimum that starts
-// on a date. Today: DraftKings same-game-parlay pricing becomes Hall of Fame only on
-// 2026-12-16T08:00:00Z, so until then a lower plan's DraftKings builds and events, and its
-// compare and batch responses, carry one. Error bodies never carry notices.
+// on a date. Before that date a lower plan's builds and events for the book, and its compare and
+// batch responses, carry one. Error bodies never carry notices.
 type SgpNotice struct {
 	// Book The book the change applies to (`"draftkings"`).
 	Book *string `json:"book,omitempty"`
@@ -7805,20 +7910,29 @@ type SxBetV2BookSubscription struct {
 	Soccer *json.RawMessage `json:"soccer,omitempty"`
 }
 
-// TennisMatchStats defines model for TennisMatchStats.
+// TennisMatchStats One scope's row from /history/tennis-stats (`match`, then `set1`..`set5`). Each statistic
+// is null when neither player has a value for it.
 type TennisMatchStats struct {
-	Aces                 *TennisStatLine `json:"aces,omitempty"`
-	BreakPointsConverted *TennisStatLine `json:"breakPointsConverted,omitempty"`
-	BreakPointsSaved     *TennisStatLine `json:"breakPointsSaved,omitempty"`
-	DoubleFaults         *TennisStatLine `json:"doubleFaults,omitempty"`
-	FirstServePercent    *TennisStatLine `json:"firstServePercent,omitempty"`
-	FirstServePointsWon  *TennisStatLine `json:"firstServePointsWon,omitempty"`
-	RecordedAt           *string         `json:"recordedAt,omitempty"`
-	Scope                *string         `json:"scope,omitempty"`
-	SecondServePointsWon *TennisStatLine `json:"secondServePointsWon,omitempty"`
-	TotalPointsWon       *TennisStatLine `json:"totalPointsWon,omitempty"`
-	UnforcedErrors       *TennisStatLine `json:"unforcedErrors,omitempty"`
-	Winners              *TennisStatLine `json:"winners,omitempty"`
+	Aces                  *TennisStatLine `json:"aces,omitempty"`
+	BreakPointsConverted  *TennisStatLine `json:"breakPointsConverted,omitempty"`
+	BreakPointsSaved      *TennisStatLine `json:"breakPointsSaved,omitempty"`
+	DoubleFaults          *TennisStatLine `json:"doubleFaults,omitempty"`
+	FirstReturnPointsWon  *TennisStatLine `json:"firstReturnPointsWon,omitempty"`
+	FirstServePercent     *TennisStatLine `json:"firstServePercent,omitempty"`
+	FirstServePointsWon   *TennisStatLine `json:"firstServePointsWon,omitempty"`
+	NetPointsWon          *TennisStatLine `json:"netPointsWon,omitempty"`
+	RecordedAt            *string         `json:"recordedAt,omitempty"`
+	ReturnGamesWon        *TennisStatLine `json:"returnGamesWon,omitempty"`
+	ReturnPointsWon       *TennisStatLine `json:"returnPointsWon,omitempty"`
+	Scope                 *string         `json:"scope,omitempty"`
+	SecondReturnPointsWon *TennisStatLine `json:"secondReturnPointsWon,omitempty"`
+	SecondServePointsWon  *TennisStatLine `json:"secondServePointsWon,omitempty"`
+	ServiceGamesWon       *TennisStatLine `json:"serviceGamesWon,omitempty"`
+	ServicePointsWon      *TennisStatLine `json:"servicePointsWon,omitempty"`
+	TotalGamesWon         *TennisStatLine `json:"totalGamesWon,omitempty"`
+	TotalPointsWon        *TennisStatLine `json:"totalPointsWon,omitempty"`
+	UnforcedErrors        *TennisStatLine `json:"unforcedErrors,omitempty"`
+	Winners               *TennisStatLine `json:"winners,omitempty"`
 }
 
 // TennisScoreDetail Tennis-specific live detail (games within sets, current game points, serving).
@@ -7848,7 +7962,7 @@ type TennisSetStats struct {
 	Stats map[string]*HomeAway `json:"stats,omitempty"`
 }
 
-// TennisStatLine defines model for TennisStatLine.
+// TennisStatLine One statistic for both players. A side is null when only the other was recorded.
 type TennisStatLine struct {
 	Away *float64 `json:"away,omitempty"`
 	Home *float64 `json:"home,omitempty"`
@@ -8036,7 +8150,7 @@ type V2Meta struct {
 	CacheTimestamp *string  `json:"cacheTimestamp,omitempty"`
 	Cached         *bool    `json:"cached,omitempty"`
 
-	// DefaultExcluded On a default request: the entries the book leaves out by default (DraftKings `props-*`, Fanatics Markets `books-*`, Polymarket US `full-*`), with the `marketIds` value that includes them.
+	// DefaultExcluded On a default request: the entries the book leaves out by default (for example DraftKings `props-*`, Fanatics Markets `books-*` or Polymarket US `full-*`), with the `marketIds` value that includes them.
 	DefaultExcluded *struct {
 		Count     *float64 `json:"count,omitempty"`
 		Include   *string  `json:"include,omitempty"`
@@ -8115,16 +8229,16 @@ type V2Subscription struct {
 
 	// Bet365 Per-book subscription shape for Bet365 v2 events.
 	//
-	// Bet365 v2 supports both multi-league sports (soccer, requires
-	// specific league keys) and single-league sports (nba, mlb, nhl, nfl, where
+	// Bet365 v2 supports both multi-league sports (soccer and tennis, which take
+	// league keys) and single-league sports (nba, mlb, nhl, nfl, ncaaf, ncaab, where
 	// the entire sport is one stream). For single-league sports pass `'*'`;
 	// arrays are accepted and coerced to `'*'` server-side.
 	Bet365 *Bet365V2BookSubscription `json:"bet365,omitempty"`
 
 	// Bet365Us Per-book subscription shape for Bet365 v2 events.
 	//
-	// Bet365 v2 supports both multi-league sports (soccer, requires
-	// specific league keys) and single-league sports (nba, mlb, nhl, nfl, where
+	// Bet365 v2 supports both multi-league sports (soccer and tennis, which take
+	// league keys) and single-league sports (nba, mlb, nhl, nfl, ncaaf, ncaab, where
 	// the entire sport is one stream). For single-league sports pass `'*'`;
 	// arrays are accepted and coerced to `'*'` server-side.
 	Bet365Us *Bet365V2BookSubscription `json:"bet365us,omitempty"`
@@ -8195,7 +8309,7 @@ type V2Subscription struct {
 
 	// Mybookie Per-book subscription shape for MyBookie v2 events.
 	//
-	// MyBookie is single-league per sport (mlb, nba, nhl, nfl, ncaab, ncaaf) -
+	// MyBookie is single-league per sport (mlb, nba, nhl, nfl, ncaab, ncaaf, soccer, tennis) -
 	// pass `'*'`.
 	Mybookie *MyBookieV2BookSubscription `json:"mybookie,omitempty"`
 

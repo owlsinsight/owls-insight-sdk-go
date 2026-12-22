@@ -62,8 +62,8 @@
   },
   "info": {
     "title": "Owls Insight WebSocket",
-    "version": "0.102.0",
-    "x-owls-manifest-commit": "f174fb8d0"
+    "version": "0.103.1",
+    "x-owls-manifest-commit": "b7e6410ce"
   },
   "serverEvents": {
     "1xbet-update": {
@@ -162,7 +162,7 @@
     },
     "betmgm-props-update": {
       "access": "WebSocket access: Hall of Fame, or any paid tier with the WebSocket add-on",
-      "description": "BetMGM player props, streamed on change. Subscribe with the subscribe-betmgm-props event; the server acknowledges with betmgm-props-subscribed.",
+      "description": "BetMGM player props, streamed on change. Subscribe with the subscribe-betmgm-props event and an object { sports?, games?, categories? } (without sports you get nba, ncaab, nfl, nhl, ncaaf, mlb and tennis; without games or categories, all of them; send {} rather than nothing, since a subscribe with no argument gets no answer); the server acknowledges with betmgm-props-subscribed.",
       "documented": true,
       "payload": {
         "$ref": "openapi.json#/components/schemas/PropsPayload"
@@ -222,7 +222,7 @@
     },
     "caesars-props-update": {
       "access": "WebSocket access: Hall of Fame, or any paid tier with the WebSocket add-on",
-      "description": "Caesars player props, streamed on change. Subscribe with the subscribe-caesars-props event; the server acknowledges with caesars-props-subscribed.",
+      "description": "Caesars player props, streamed on change. Subscribe with the subscribe-caesars-props event and an object { sports?, games?, categories? } (without sports you get nba, ncaab, nfl, nhl, ncaaf, mlb and tennis; without games or categories, all of them; send {} rather than nothing, since a subscribe with no argument gets no answer); the server acknowledges with caesars-props-subscribed.",
       "documented": true,
       "payload": {
         "$ref": "openapi.json#/components/schemas/PropsPayload"
@@ -274,7 +274,7 @@
     },
     "draftkings-props-update": {
       "access": "WebSocket access: Hall of Fame, or any paid tier with the WebSocket add-on",
-      "description": "DraftKings player props, streamed on change. Subscribe with the subscribe-draftkings-props event; the server acknowledges with draftkings-props-subscribed.",
+      "description": "DraftKings player props, streamed on change. Subscribe with the subscribe-draftkings-props event and an object { sports?, games?, categories? } (without sports you get nba, ncaab, nfl, nhl, ncaaf, mlb and tennis; without games or categories, all of them; send {} rather than nothing, since a subscribe with no argument gets no answer); the server acknowledges with draftkings-props-subscribed.",
       "documented": true,
       "payload": {
         "$ref": "openapi.json#/components/schemas/PropsPayload"
@@ -289,7 +289,9 @@
       }
     },
     "error": {
-      "documented": false,
+      "access": "WebSocket access: Hall of Fame, or any paid tier with the WebSocket add-on",
+      "description": "Sent on an open connection when the server refuses or ends something: { message } (for example API key revoked, or the plan no longer includes this connection, each followed by a disconnect) or { message, code: 'TIER_REQUIRED' } when a props subscribe needs a plan the key lacks. A connection the server refuses never opens: the socket.io client raises connect_error with err.message and err.data = { code, retryable, retryAfterMs?, maxConnections? }, code one of MISSING_API_KEY, INVALID_API_KEY, API_KEY_DEACTIVATED, TIER_NO_WS, SUBSCRIPTION_INACTIVE, PAYMENT_OVERDUE, TRIAL_EXPIRED, TRIAL_UNVERIFIABLE, SUBSCRIPTION_CHECK_FAILED, INTERNAL, IP_BLOCKED, CONNECTION_LIMIT or CLIENT_CLOSED. Reconnect only when retryable is true, after retryAfterMs when given.",
+      "documented": true,
       "payload": {
         "$ref": "openapi.json#/components/schemas/WSError"
       }
@@ -348,10 +350,18 @@
     },
     "fanduel-props-update": {
       "access": "WebSocket access: Hall of Fame, or any paid tier with the WebSocket add-on",
-      "description": "FanDuel player props, streamed on change. Subscribe with the subscribe-fanduel-props event; the server acknowledges with fanduel-props-subscribed.",
+      "description": "FanDuel player props, streamed on change. Subscribe with the subscribe-fanduel-props event and an object { sports?, games?, categories? } (without sports you get nba, ncaab, nfl, nhl, ncaaf, mlb and tennis; without games or categories, all of them; send {} rather than nothing, since a subscribe with no argument gets no answer); the server acknowledges with fanduel-props-subscribed.",
       "documented": true,
       "payload": {
         "$ref": "openapi.json#/components/schemas/PropsPayload"
+      }
+    },
+    "fanduel-v2-core": {
+      "access": "WebSocket access: Hall of Fame, or any paid tier with the WebSocket add-on",
+      "description": "FanDuel NBA price changes within about a second: moneyline, spread and total, plus main-line points, rebounds, assists and threes props, as { o: American price, h: line } per selection. Payload { sport, league, timestamp (ms), events: { <eventId>: { <marketId>: { <selectionId>: { o, h } } } } }, keyed by FanDuel's own ids, so merge it onto the board you hold from GET /api/v2/fanduel/{sport} and fanduel-v2-update. It goes to every connection subscribed to FanDuel v2 for the sport, with no extra opt-in. It carries changed prices only, never market state: a suspension or a market leaving the board arrives on fanduel-v2-update (about every 8 seconds), which stays the source of truth for what is open.",
+      "documented": true,
+      "payload": {
+        "$ref": "openapi.json#/components/schemas/FanDuelV2CoreUpdate"
       }
     },
     "fanduel-v2-update": {
@@ -412,7 +422,7 @@
     },
     "odds-update": {
       "access": "WebSocket access: Hall of Fame, or any paid tier with the WebSocket add-on",
-      "description": "Consensus odds for the sports and books in your subscription. After a subscribe the first frames are a snapshot of that shape; later frames carry only the games that changed, so merge by event id. A connection that never subscribes receives the default (all sports, all books) after a short grace. To receive only your sports from the first frame, send your subscription in the connection handshake as auth.subscription, the same shape as subscribe: the server acknowledges it with subscribed, and socket.io sends it again on every reconnect. A subscription sent with subscribe belongs to that one connection: send it again after every reconnect.",
+      "description": "Consensus odds for the sports and books in your subscription. After a subscribe the first frames are a snapshot of that shape; later frames carry only the games that changed, so merge by event id. A connection that never subscribes receives the default (all sports, all books) after a short grace. To receive only your sports from the first frame, send your subscription in the connection handshake as auth.subscription, the same shape as subscribe: the server acknowledges it with subscribed, and socket.io sends it again on every reconnect. A subscription sent with subscribe belongs to that one connection: send it again after every reconnect. The API key goes in the connection query string (io(url, { query: { apiKey } })), never in auth: a key sent only in auth is refused with MISSING_API_KEY. odds-update reads these subscription fields: sports (sport keys, lower case), books (book keys), eventIds, alternates (true adds alternate rungs, as on REST) and exclude_exchanges; a sports or books list with no valid key means every sport or book, so NBA in upper case subscribes you to everything (the subscribed ack shows what was applied). Frames carry only games that changed and never announce a game leaving the board, so drop finished games by reloading GET /api/v1/{sport}/odds.",
       "documented": true,
       "payload": {
         "$ref": "openapi.json#/components/schemas/OddsUpdatePayload"
@@ -460,7 +470,7 @@
     },
     "player-props-update": {
       "access": "WebSocket access: Hall of Fame, or any paid tier with the WebSocket add-on",
-      "description": "Pinnacle player props, streamed on change. Subscribe with the subscribe-props event; the server acknowledges with props-subscribed.",
+      "description": "Pinnacle player props, streamed on change. Subscribe with the subscribe-props event and an object { sports?, games?, categories? } (without sports you get nba, ncaab, nfl, nhl, ncaaf, mlb and tennis; without games or categories, all of them; send {} rather than nothing, since a subscribe with no argument gets no answer); the server acknowledges with props-subscribed.",
       "documented": true,
       "payload": {
         "$ref": "openapi.json#/components/schemas/PropsPayload"
@@ -591,7 +601,9 @@
       }
     },
     "subscribed": {
-      "documented": false,
+      "access": "WebSocket access: Hall of Fame, or any paid tier with the WebSocket add-on",
+      "description": "The server's answer to subscribe, update-subscription and a handshake subscription: the subscription it applied, after validation, plus v2Advisory (v2 league filters accepted unverified, dropped or turned into '*') and v2OptionsAdvisory when they apply. Unknown sports, books and leagues are dropped silently, so read this ack to see what you will receive. update-subscription merges the fields you send into the current subscription one level deep: each field you send replaces that field whole (v2 included), fields you leave out are kept.",
+      "documented": true,
       "payload": {
         "$ref": "openapi.json#/components/schemas/ClientSubscription"
       }
@@ -638,7 +650,7 @@
     },
     "versus-v2-update": {
       "access": "WebSocket access: Hall of Fame, or any paid tier with the WebSocket add-on",
-      "description": "versus.es Source API (v2) per-market deltas at poll cadence. Every sport is multi-league, so a league filter is required.",
+      "description": "versus.es Source API (v2) per-market deltas at poll cadence. Every sport is multi-league: subscribe with league keys, or '*' for every league of the sport.",
       "documented": true,
       "payload": {
         "$ref": "openapi.json#/components/schemas/V2Update"

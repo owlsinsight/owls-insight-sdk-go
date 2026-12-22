@@ -36,6 +36,11 @@ const (
 	// map[string]map[string]any{"mybookie": {"nba": "*", "changedMarketsOnly": true}};
 	// it then replaces V2EventName("mybookie") for those sports.
 	EventMyBookieMarketsV2Update = "mybookie-markets-v2-update"
+	// EventFanDuelV2Core is FanDuel NBA price changes within about a second, payload
+	// FanDuelV2CoreUpdate: moneyline, spread and total plus main-line points,
+	// rebounds, assists and threes props, prices and lines only. It is sent to every
+	// fanduel v2 subscription for the sport, beside V2EventName("fanduel").
+	EventFanDuelV2Core = "fanduel-v2-core"
 	// EventSubscribed acknowledges subscribe and update-subscription with the
 	// subscription in force.
 	EventSubscribed = "subscribed"
@@ -85,7 +90,7 @@ func knownEvents() map[string]bool {
 		EventOddsUpdate, EventEsportsUpdate, EventPinnacleRealtime, EventPinnacleRealtimeSync,
 		EventPS3838Realtime, EventServerHeartbeat, EventServerNotice, EventProphetXUpdate,
 		EventOneXBetUpdate, EventScoresUpdate, EventPlaysUpdate, EventFanaticsMarketsBooksV2Update,
-		EventMyBookieMarketsV2Update,
+		EventMyBookieMarketsV2Update, EventFanDuelV2Core,
 		EventSubscribed, EventError,
 	} {
 		known[n] = true

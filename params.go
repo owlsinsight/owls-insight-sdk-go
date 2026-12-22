@@ -164,6 +164,10 @@ type PropsParams struct {
 	// is not two letters a 400. Default (empty): New Jersey, the feed's own ids. REST
 	// only: the props WebSocket events carry the New Jersey ids.
 	State string
+	// IncludeWithdrawn also returns lines a book has just stopped listing while the
+	// game stays on its board, marked Withdrawn, for at most five minutes. On
+	// GetBookProps it has an effect for draftkings only.
+	IncludeWithdrawn bool
 }
 
 func (p *PropsParams) query(withBooks bool) url.Values {
@@ -178,6 +182,9 @@ func (p *PropsParams) query(withBooks bool) url.Values {
 		setList(q, "books", p.Books)
 	}
 	setStr(q, "state", p.State)
+	if p.IncludeWithdrawn {
+		q.Set("include_withdrawn", "true")
+	}
 	return q
 }
 

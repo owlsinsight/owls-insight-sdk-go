@@ -4,6 +4,34 @@ All notable changes to this module are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the module uses
 [semantic versioning](https://semver.org/).
 
+## [0.18.0] - 2026-12-22
+
+### Fixed
+
+- `Decode`: a malformed `time.Time`, or on Go 1.26 and earlier a malformed `json.Number`, could fail
+  the whole decode. It is now dropped and the rest decodes, on every Go version. On that second
+  decode, values of your own types with an `UnmarshalJSON` or `UnmarshalText`, of `,string` fields and
+  of embedded structs are kept when they are valid; some were dropped before.
+- CS2 history `Adr`, `Kast` and `Rating` are `*string` (were `*float64`): the API sends decimal
+  strings such as `"66.1"`, so they always came back nil. Code that reads them must parse the string.
+
+### Added
+
+- `Bet365V2BookSubscription` `Ncaab` and `Tennis` (bet365 and bet365 US) and
+  `MyBookieV2BookSubscription` `Soccer` and `Tennis`: sports the API already served.
+- `EventFanDuelV2Core` (`fanduel-v2-core`, payload `FanDuelV2CoreUpdate`): FanDuel NBA price
+  changes within about a second.
+- `PropsParams.IncludeWithdrawn` (on `GetBookProps`, draftkings only), and per-line prop fields (event link, first seen, line since,
+  withdrawn).
+- From the spec: `InPlay` and `CommenceTime` on `/history/props`, eight more tennis history
+  statistics, `HasMore` on the CS2 history paginations.
+
+### Changed
+
+- README and doc comments corrected against the live API: DraftKings same game parlays are Hall of
+  Fame only, and which v2 entries a default response leaves out. The vendored spec is regenerated
+  from the TypeScript SDK 0.103.1.
+
 ## [0.17.0] - 2026-12-21
 
 ### Added
