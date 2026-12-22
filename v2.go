@@ -23,6 +23,9 @@ func (c *Client) GetV2(ctx context.Context, book, sport, league string) (*V2Book
 // the marketIds value that includes them):
 //   - DraftKings stores its US-sport player props one entry per subcategory,
 //     "props-<subcategoryId>": GetV2Markets(ctx, "draftkings", "nfl", "", "props-*").
+//     Further market tabs ("tab-*") and futures ("futures-*") are left out too.
+//   - FanDuel leaves out "extra-*" and "futures-*", Bovada its player props
+//     ("props-*") and theScore Bet its whole game pages ("ev-*").
 //   - Fanatics Markets keeps its live order books as "books-<eventId>-<group>"
 //     entries: GetV2Markets(ctx, "fanaticsmarkets", "nfl", "", "books-*").
 //   - Polymarket US ("polymarketus") serves an event's full market catalog as

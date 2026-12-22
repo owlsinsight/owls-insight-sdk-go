@@ -260,8 +260,9 @@ fields only some books send (`Count`, `TotalCount`, `Leagues`, `Heartbeat`,
 a comma-separated list of market ids and prefixes ending in `*` (at most 50), or `*` for
 every entry. Every v2 book except hardrock, mybookie, stake, thunderpick, underdog and
 underdogpredict reads it. It is also how you ask for the entries a book leaves out by default:
-DraftKings `props-*` (its US-sport player props), Fanatics Markets `books-*` (its live
-order books), Polymarket US `full-*` (each event's full market catalog), OnyxOdds
+DraftKings `props-*` (its US-sport player props), `tab-*` (further market tabs) and
+`futures-*`, FanDuel `extra-*` and `futures-*`, Bovada `props-*`, theScore Bet `ev-*`,
+Fanatics Markets `books-*` (its live order books), Polymarket US `full-*` (each event's full market catalog), OnyxOdds
 `full-*` (each game's whole catalog) and bet365 and bet365us `betbuilder-*` (soccer Bet
 Builder markets) and `futures-*` (futures boards). On a default request `Meta.DefaultExcluded` says how
 many entries were left out and the `marketIds` value that includes them (bet365 and
@@ -655,12 +656,12 @@ ballybet and betmgm (New Jersey), caesars (Colorado) and bet365 (`GetSgpEvents(c
 book)` lists each book's events; draftkings is the default book). `EventID` is a string for
 every book: FanDuel's id is a number in `GetSgpEvents`, every other book's a string.
 
-Books have plan minimums: FanDuel and bet365 are Hall of Fame only, and DraftKings becomes
-Hall of Fame only on 2026-12-16 08:00 UTC (until then a lower plan's DraftKings answers carry
-`Notices`, `owls.SgpNotice`). A book above the plan is a 403 with `Code`
+Books have plan minimums: FanDuel, bet365 and DraftKings are Hall of Fame only. When a
+book's minimum is about to change on a set date, a lower plan's answers for it carry `Notices`
+(`owls.SgpNotice`) until then. A book above the plan is a 403 with `Code`
 `SGP_BOOK_TIER_REQUIRED` (`Details` lists `availableBooks`), refused before anything is
 priced; on `CompareSgp` and `BatchSgp` mode `compare` that book is a `tier-required` status
-instead. Since DraftKings is the default book, from that date `GetSgpEvents` without a book
+instead. Since DraftKings is the default book, `GetSgpEvents` without a book
 below Hall of Fame is that 403: name a book from `availableBooks`. `State` is two letters and
 only a book that prices by state reads it (DraftKings today). On `BuildSgp`, only for such a book
 is a malformed state a 400 `SGP_STATE_INVALID` and a state it does not run in a 400

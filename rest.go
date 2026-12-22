@@ -793,13 +793,11 @@ func (c *Client) CompareParlay(ctx context.Context, p ParlayCompareParams) (*Par
 // server's default when book is empty), fanduel, hardrock, betrivers, ballybet,
 // betmgm, caesars or bet365.
 //
-// Books have plan minimums: FanDuel and bet365 are Hall of Fame only, and
-// DraftKings becomes Hall of Fame only on 2026-12-16 08:00 UTC. A lower plan
-// naming such a book gets a 403 [*APIError] with Code SGP_BOOK_TIER_REQUIRED
-// (Details lists availableBooks, the books the plan prices). DraftKings being the
-// default, from that date an empty book below Hall of Fame is that 403 too: name a
-// book from availableBooks. Until then a lower plan's DraftKings response carries
-// Notices (SgpNotice).
+// Books have plan minimums: FanDuel, bet365 and DraftKings are Hall of Fame
+// only. A lower plan naming such a book gets a 403 [*APIError] with Code
+// SGP_BOOK_TIER_REQUIRED (Details lists availableBooks, the books the plan prices). DraftKings being the
+// default, an empty book below Hall of Fame is that 403 too: name a book from
+// availableBooks.
 func (c *Client) GetSgpEvents(ctx context.Context, sport, book string) (*SgpEventsResponse, error) {
 	q := url.Values{}
 	setStr(q, "book", book)
@@ -812,9 +810,8 @@ func (c *Client) GetSgpEvents(ctx context.Context, sport, book string) (*SgpEven
 // Jersey), "betmgm" (New Jersey), "caesars" (Colorado) or "bet365". It is never
 // retried: every attempt is a real pricing request.
 //
-// Books have plan minimums: FanDuel and bet365 are Hall of Fame only, and
-// DraftKings becomes Hall of Fame only on 2026-12-16 08:00 UTC (until then a lower
-// plan's DraftKings answers carry Notices). A book above the plan is a 403 with
+// Books have plan minimums: FanDuel, bet365 and DraftKings are Hall of Fame
+// only. A book above the plan is a 403 with
 // Code SGP_BOOK_TIER_REQUIRED (Details lists availableBooks), refused before
 // anything is priced. Only FanDuel prices wnba, soccer, tennis and mma (and only
 // FanDuel and bet365 ncaab), so those sports are Hall of Fame only in practice. On a
