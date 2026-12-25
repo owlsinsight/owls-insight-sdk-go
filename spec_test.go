@@ -230,6 +230,9 @@ var handWrittenInputs = map[string]string{
 func modelDrift(schemas map[string]json.RawMessage, types map[string]bool) (missing, extra []string) {
 	named := map[string]bool{}
 	for name := range schemas {
+		if name == "V2OrderBookResponse" { // the two-book union the overlay removes
+			continue
+		}
 		named[goTypeName(name)] = true
 		if _, hand := handWrittenInputs[name]; hand {
 			continue
@@ -391,6 +394,12 @@ func responseTypeMismatches(spec *openAPI) []string {
 	}
 	for path, ops := range spec.Paths {
 		for verb, op := range ops {
+			if op.OperationID == "getV2OrderBook" { // one method per book, each with its own type
+				for _, book := range []string{"Kalshi", "PolymarketUs"} {
+					check(verb+" "+path, "Get"+book+"V2OrderBook", json.RawMessage(`{"$ref":"#/components/schemas/`+book+`V2OrderBookResponse"}`))
+				}
+				continue
+			}
 			name := op.SDKMethod
 			if name == "" {
 				name = op.OperationID

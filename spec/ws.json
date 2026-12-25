@@ -62,8 +62,8 @@
   },
   "info": {
     "title": "Owls Insight WebSocket",
-    "version": "0.103.1",
-    "x-owls-manifest-commit": "b7e6410ce"
+    "version": "0.104.0",
+    "x-owls-manifest-commit": "258026a88"
   },
   "serverEvents": {
     "1xbet-update": {
@@ -176,6 +176,14 @@
         "$ref": "openapi.json#/components/schemas/V2Update"
       }
     },
+    "betparx-v2-update": {
+      "access": "WebSocket access: Hall of Fame, or any paid tier with the WebSocket add-on",
+      "description": "betPARX Source API (v2) deltas delivered verbatim, in the same shape as betrivers-v2-update because the books run on one trading platform: each entry is a whole event with all of its bet offers. Event ids match BetRivers and Bally Bet; prices are betPARX's own.",
+      "documented": true,
+      "payload": {
+        "$ref": "openapi.json#/components/schemas/V2Update"
+      }
+    },
     "betrivers-v2-update": {
       "access": "WebSocket access: Hall of Fame, or any paid tier with the WebSocket add-on",
       "description": "BetRivers Source API (v2) deltas delivered verbatim. Each entry is a whole event with all of its bet offers rather than a single market.",
@@ -282,7 +290,7 @@
     },
     "draftkings-v2-update": {
       "access": "WebSocket access: Hall of Fame, or any paid tier with the WebSocket add-on",
-      "description": "DraftKings Source API (v2) market deltas, one market per message: soccer, WNBA and MMA markets, plus the other US sports' live snapshots unless too large to send; their main catalog is REST only.",
+      "description": "DraftKings Source API (v2) market deltas, one market per message: soccer, WNBA, MMA, and US sports' live unless too large. US sports' whole boards: add board: true; props: boardProps: true.",
       "documented": true,
       "payload": {
         "$ref": "openapi.json#/components/schemas/V2Update"
@@ -366,7 +374,7 @@
     },
     "fanduel-v2-update": {
       "access": "WebSocket access: Hall of Fame, or any paid tier with the WebSocket add-on",
-      "description": "FanDuel Source API (v2) market deltas, one (event, tab) bucket per message, across every FanDuel v2 sport. Alternate lines and prop tabs are included; extra-* tabs are REST only.",
+      "description": "FanDuel Source API (v2) market deltas, one (event, tab) bucket per message, across every FanDuel v2 sport but ncaab. Alternate lines and prop tabs included; extra-* tabs, yourway-* and ncaab are REST only.",
       "documented": true,
       "payload": {
         "$ref": "openapi.json#/components/schemas/V2Update"

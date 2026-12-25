@@ -412,6 +412,9 @@ type BetOnlineV2BookSubscription struct {
 	Tennis *V2LeagueFilter `json:"tennis,omitempty"`
 }
 
+// BetparxV2BookSubscription defines model for BetparxV2BookSubscription.
+type BetparxV2BookSubscription = BetriversV2BookSubscription
+
 // BetriversV2BookSubscription defines model for BetriversV2BookSubscription.
 type BetriversV2BookSubscription struct {
 	// AussieRules Per-sport league filter for v2 WebSocket subscriptions. Use `'*'` to
@@ -1287,9 +1290,19 @@ type DayScheduleWindow struct {
 // (filter by league keys, or `'*'` for all); the others are one league each (pass
 // `'*'`). Soccer, mma and wnba push their markets as they change. nba, nhl, mlb, nfl,
 // ncaab and ncaaf push only the live slice (marketId `live`), unless it is too large
-// to send; their main catalog is REST only. Unknown / unsupported sport keys are
+// to send, until you add `board: true` (their `main` and `game-*` entries) and
+// `boardProps: true` (their `props-*` entries). Unknown / unsupported sport keys are
 // rejected at compile time.
 type DraftKingsV2BookSubscription struct {
+	// Board `true` also pushes the `main` and `game-*` entries of the nba, nhl, mlb, nfl, ncaab and ncaaf
+	// keys beside it, whole each time one changes, and a removal when one leaves the board
+	// (DraftKingsV2RemovedUpdate). `futures-*` and `more-*` are never pushed, nor is an entry
+	// over 4 MB: read those over REST. Only exactly `true` counts.
+	Board *bool `json:"board,omitempty"`
+
+	// BoardProps `true` also pushes those sports' `props-*` player-prop entries, the same way. Independent of `board`.
+	BoardProps *bool `json:"boardProps,omitempty"`
+
 	// Mlb Per-sport league filter for v2 WebSocket subscriptions. Use `'*'` to
 	// receive every league for that sport, or an array of league keys to
 	// filter to a specific set. League keys come from the corresponding
@@ -3175,6 +3188,60 @@ type KalshiV2BookSubscription struct {
 	Wnba *V2LeagueFilter `json:"wnba,omitempty"`
 }
 
+// KalshiV2OrderBook One Kalshi order book.
+type KalshiV2OrderBook struct {
+	League *string `json:"league,omitempty"`
+
+	// OrderbookFp `[price, contracts]` levels as strings. BOTH sides are bids, lowest first, so the best is
+	// the last level; the price to buy yes is 1 minus the best no bid.
+	OrderbookFp *struct {
+		NoDollars  [][]interface{} `json:"no_dollars,omitempty"`
+		YesDollars [][]interface{} `json:"yes_dollars,omitempty"`
+	} `json:"orderbook_fp,omitempty"`
+
+	// Resyncing True while the book is being reloaded and may be behind.
+	Resyncing *bool `json:"resyncing,omitempty"`
+
+	// SnapshotAt When its last full snapshot was taken.
+	SnapshotAt *string `json:"snapshotAt,omitempty"`
+	Ticker     *string `json:"ticker,omitempty"`
+
+	// UpdatedAt When the book last changed.
+	UpdatedAt *string `json:"updatedAt,omitempty"`
+}
+
+// KalshiV2OrderBookResponse Response for GET /api/v2/kalshi/:sport/orderbook.
+type KalshiV2OrderBookResponse struct {
+	Book *string `json:"book,omitempty"`
+
+	// Count Books in `data`.
+	Count *float64 `json:"count,omitempty"`
+
+	// Data Keyed by market ticker in LOWER case (`kxnbagame-26dec25dengsw-den`); each book's own `ticker` is as Kalshi writes it.
+	Data map[string]KalshiV2OrderBook `json:"data,omitempty"`
+
+	// Incomplete True when a market of this page has no book (see `missing`).
+	Incomplete *bool `json:"incomplete,omitempty"`
+	Meta       *struct {
+		Source    *string `json:"source,omitempty"`
+		Timestamp *string `json:"timestamp,omitempty"`
+	} `json:"meta,omitempty"`
+
+	// Missing The markets of this page that have no book, and why.
+	Missing []V2OrderBookMissing `json:"missing,omitempty"`
+
+	// NextCursor Pass back unchanged as `after` for the next page; null on the last.
+	NextCursor *string        `json:"nextCursor,omitempty"`
+	Sport      *KalshiV2Sport `json:"sport,omitempty"`
+	Success    *bool          `json:"success,omitempty"`
+
+	// Total Markets the request covers, over every page.
+	Total *float64 `json:"total,omitempty"`
+}
+
+// KalshiV2Sport defines model for KalshiV2Sport.
+type KalshiV2Sport = string
+
 // LineupsData defines model for LineupsData.
 type LineupsData struct {
 	Away []PlayerLineup `json:"away,omitempty"`
@@ -4681,6 +4748,66 @@ type PlaysUpdateEvent struct {
 	State *string `json:"state,omitempty"`
 }
 
+// PolymarketUsV2OrderBook One Polymarket US order book, the venue's answer as received.
+type PolymarketUsV2OrderBook struct {
+	// FetchedAt When we read it.
+	FetchedAt  *string `json:"fetchedAt,omitempty"`
+	MarketData *struct {
+		Bids         []PolymarketUsV2OrderBookLevel `json:"bids,omitempty"`
+		MarketSlug   *string                        `json:"marketSlug,omitempty"`
+		Offers       []PolymarketUsV2OrderBookLevel `json:"offers,omitempty"`
+		State        *string                        `json:"state,omitempty"`
+		Stats        map[string]interface{}         `json:"stats,omitempty"`
+		TransactTime *string                        `json:"transactTime,omitempty"`
+	} `json:"marketData,omitempty"`
+}
+
+// PolymarketUsV2OrderBookLevel One price level of a Polymarket US book.
+type PolymarketUsV2OrderBookLevel struct {
+	Px *struct {
+		Currency *string `json:"currency,omitempty"`
+		Value    *string `json:"value,omitempty"`
+	} `json:"px,omitempty"`
+	Qty *string `json:"qty,omitempty"`
+}
+
+// PolymarketUsV2OrderBookResponse Response for GET /api/v2/polymarketus/:sport/orderbook.
+type PolymarketUsV2OrderBookResponse struct {
+	Book *string `json:"book,omitempty"`
+
+	// Count Books in `data`.
+	Count *float64 `json:"count,omitempty"`
+
+	// Data Keyed by market slug.
+	Data map[string]PolymarketUsV2OrderBook `json:"data,omitempty"`
+
+	// Incomplete True when a market of this page has no book (see `missing`).
+	Incomplete *bool `json:"incomplete,omitempty"`
+
+	// Meta `maxAgeSeconds`: the oldest a book in this response can be.
+	Meta *struct {
+		MaxAgeSeconds *float64 `json:"maxAgeSeconds,omitempty"`
+		Source        *string  `json:"source,omitempty"`
+		Timestamp     *string  `json:"timestamp,omitempty"`
+	} `json:"meta,omitempty"`
+
+	// Missing The markets of this page that have no book, and why.
+	Missing []V2OrderBookMissing `json:"missing,omitempty"`
+
+	// NextCursor Pass back unchanged as `after` for the next page; null on the last.
+	NextCursor *string `json:"nextCursor,omitempty"`
+
+	// Sport Sports served by `GET /api/v2/polymarketus/{sport}`. Every sport needs `league`.
+	Sport   *PolymarketUsV2Sport `json:"sport,omitempty"`
+	Success *bool                `json:"success,omitempty"`
+
+	// Total Markets the request covers, over every page.
+	Total *float64 `json:"total,omitempty"`
+}
+
+// PolymarketUsV2Sport Sports served by `GET /api/v2/polymarketus/{sport}`. Every sport needs `league`.
+type PolymarketUsV2Sport = string
+
 // PolymarketV2BookSubscription Per-book subscription shape for Polymarket v2 events.
 //
 // Each Polymarket sport is segmented by Polymarket tag slug (e.g.
@@ -5216,6 +5343,7 @@ type PropVerdict = string
 type PropbuilderV2BookSubscription struct {
 	Mlb   *json.RawMessage `json:"mlb,omitempty"`
 	Nba   *json.RawMessage `json:"nba,omitempty"`
+	Ncaab *json.RawMessage `json:"ncaab,omitempty"`
 	Ncaaf *json.RawMessage `json:"ncaaf,omitempty"`
 	Nfl   *json.RawMessage `json:"nfl,omitempty"`
 	Nhl   *json.RawMessage `json:"nhl,omitempty"`
@@ -6560,8 +6688,8 @@ type SgpBatchResult struct {
 }
 
 // SgpBookSelection The book's own ids for a resolved SGP leg on DraftKings, Hard Rock, BetRivers,
-// Bally Bet and BetMGM. Hard Rock's, BetRivers' and Bally Bet's are strings of
-// digits; BetMGM's `marketId` reads `v1:<fixture>:<market>` or
+// Bally Bet, BetMGM, Caesars, bet365, betPARX, theScore Bet and Fanatics. Hard Rock's,
+// BetRivers' and Bally Bet's are strings of digits; BetMGM's `marketId` reads `v1:<fixture>:<market>` or
 // `v2:<fixture>:<market>`, and on NHL `sc:<fixture>:<builderId>` with the
 // option string BetMGM's bet builder lists as `selectionId`.
 type SgpBookSelection struct {
@@ -6612,6 +6740,13 @@ type SgpBuildErrorBody struct {
 type SgpBuildMeta struct {
 	// Book The book the legs were resolved and priced against (`"fanduel"`, `"draftkings"`, ...).
 	Book *string `json:"book,omitempty"`
+
+	// CacheAgeMs With `cached`: the price's age in ms.
+	CacheAgeMs *float64 `json:"cacheAgeMs,omitempty"`
+
+	// Cached `true` when the book's price is one it gave for the same slip a few seconds ago, not a new one
+	// (FanDuel, DraftKings, theScore Bet, Fanatics). Send `fresh: true` to ask for a new one.
+	Cached *bool `json:"cached,omitempty"`
 
 	// CatalogAgeMs The MINIMUM age, in ms, the catalog data already had at `resolvedAt`; the
 	// true age can be higher. Omitted when the age is unknown. API v2.348.0.
@@ -6714,7 +6849,8 @@ type SgpBuildResponse struct {
 	// or when the fair could not be worked out in time.
 	Fair *SgpFairBlock `json:"fair,omitempty"`
 
-	// LegIndex Refused parlay, `line-*` codes only: the leg's index in your `legs` array.
+	// LegIndex Refused parlay: the index in your `legs` array of the leg at fault, on a `line-*` code
+	// and when the book blames one leg (a suspended market, for example).
 	LegIndex *float64         `json:"legIndex,omitempty"`
 	Legs     []SgpResolvedLeg `json:"legs,omitempty"`
 
@@ -7041,8 +7177,11 @@ type SgpCompareResultMeta struct {
 	// CacheAgeMs With `cached`: the quote's age in ms.
 	CacheAgeMs *float64 `json:"cacheAgeMs,omitempty"`
 
-	// Cached `true` when this answer is a quote the book priced for exactly these legs
-	// and this game in the last 15 seconds (`pricedAt` still says when).
+	// Cached `true` when this answer is a stored price for exactly these legs and this game
+	// (`pricedAt` still says when). When the book's own entry is also `cached: true`
+	// (SgpCompareBook.cached) no build was counted; when only this one is, the book's
+	// pricer answered with a price a few seconds old, which can happen with `fresh: true`
+	// too, and it counts as a build.
 	Cached *bool `json:"cached,omitempty"`
 
 	// CatalogAgeMs The MINIMUM age, in ms, the catalog data already had at `resolvedAt`; the
@@ -7108,7 +7247,7 @@ type SgpEvent struct {
 	Competition *string `json:"competition,omitempty"`
 
 	// EventID The book's event id: a number on the wire on FanDuel, a string on every
-	// other book (digits, or BetMGM NFL's `"6:43680"`). Pass it to `buildSgp` as
+	// other book (digits; a UUID on Caesars and theScore Bet; `"6:43680"` on BetMGM NFL). Pass it to `buildSgp` as
 	// `String(event.eventId)`.
 	EventID *json.RawMessage `json:"eventId,omitempty"`
 	Home    *string          `json:"home,omitempty"`
@@ -7434,8 +7573,8 @@ type SgpPrice struct {
 // SgpResolvedLeg A single leg echoed back in a `buildSgp` response, with its resolution.
 type SgpResolvedLeg struct {
 	// BookSelection The book's own ids for a resolved SGP leg on DraftKings, Hard Rock, BetRivers,
-	// Bally Bet and BetMGM. Hard Rock's, BetRivers' and Bally Bet's are strings of
-	// digits; BetMGM's `marketId` reads `v1:<fixture>:<market>` or
+	// Bally Bet, BetMGM, Caesars, bet365, betPARX, theScore Bet and Fanatics. Hard Rock's,
+	// BetRivers' and Bally Bet's are strings of digits; BetMGM's `marketId` reads `v1:<fixture>:<market>` or
 	// `v2:<fixture>:<market>`, and on NHL `sc:<fixture>:<builderId>` with the
 	// option string BetMGM's bet builder lists as `selectionId`.
 	BookSelection *SgpBookSelection `json:"bookSelection,omitempty"`
@@ -7989,6 +8128,7 @@ type TennisStatsResponse struct {
 type TheScoreV2BookSubscription struct {
 	Mlb    *json.RawMessage `json:"mlb,omitempty"`
 	Nba    *json.RawMessage `json:"nba,omitempty"`
+	Ncaab  *json.RawMessage `json:"ncaab,omitempty"`
 	Ncaaf  *json.RawMessage `json:"ncaaf,omitempty"`
 	Nfl    *json.RawMessage `json:"nfl,omitempty"`
 	Nhl    *json.RawMessage `json:"nhl,omitempty"`
@@ -8215,6 +8355,16 @@ type V2OptionAdvisory struct {
 	Sport *string `json:"sport,omitempty"`
 }
 
+// V2OrderBookMissing A market the order-book request covered that has no book in `data`, and why.
+type V2OrderBookMissing struct {
+	// ID Market ticker (Kalshi) or slug (Polymarket US).
+	ID *string `json:"id,omitempty"`
+
+	// Reason Kalshi: `not_loaded`, `unlisted` or `unknown_market`. Polymarket US: `busy` or `timeout` (both
+	// worth asking again) or `not_available`.
+	Reason *string `json:"reason,omitempty"`
+}
+
 // V2Subscription Opt-in subscription for raw pass-through Source API (v2) WebSocket
 // events. Pass on `subscribe()` to start receiving the corresponding
 // `<book>-v2-update` events. Omit (or set the book to `undefined`) to
@@ -8258,6 +8408,7 @@ type V2Subscription struct {
 	// name as a league key (e.g. `{ mlb: ['mlb'] }`) is not a wildcard and will
 	// miss Liga Mexicana, MiLB and anything else the sport carries.
 	Betonline *BetOnlineV2BookSubscription `json:"betonline,omitempty"`
+	Betparx   *BetparxV2BookSubscription   `json:"betparx,omitempty"`
 	Betrivers *BetriversV2BookSubscription `json:"betrivers,omitempty"`
 
 	// Betus Per-sport league filter for `v2: { betus: {...} }`. Any BetUS sport.
@@ -8275,7 +8426,8 @@ type V2Subscription struct {
 	// (filter by league keys, or `'*'` for all); the others are one league each (pass
 	// `'*'`). Soccer, mma and wnba push their markets as they change. nba, nhl, mlb, nfl,
 	// ncaab and ncaaf push only the live slice (marketId `live`), unless it is too large
-	// to send; their main catalog is REST only. Unknown / unsupported sport keys are
+	// to send, until you add `board: true` (their `main` and `game-*` entries) and
+	// `boardProps: true` (their `props-*` entries). Unknown / unsupported sport keys are
 	// rejected at compile time.
 	Draftkings *DraftKingsV2BookSubscription `json:"draftkings,omitempty"`
 
@@ -8408,6 +8560,9 @@ type V2Update struct {
 
 	// Raw The book's own JSON, served verbatim. Decode without strict typing.
 	Raw *RawJSON `json:"raw,omitempty"`
+
+	// Removed DraftKings, with `board` or `boardProps` on: true when the entry `marketId` left the board. Delete it; there is no `data`.
+	Removed *bool `json:"removed,omitempty"`
 
 	// RemovedGhids MyBookie: games that left the league: delete them.
 	RemovedGhids *json.RawMessage `json:"removedGhids,omitempty"`

@@ -4,6 +4,7 @@ import (
 	"context"
 	"encoding/json"
 	"net/url"
+	"strings"
 )
 
 // GetV2 returns a v2 book's raw markets for a sport: GET /api/v2/{book}/{sport}.
@@ -23,9 +24,11 @@ func (c *Client) GetV2(ctx context.Context, book, sport, league string) (*V2Book
 // the marketIds value that includes them):
 //   - DraftKings stores its US-sport player props one entry per subcategory,
 //     "props-<subcategoryId>": GetV2Markets(ctx, "draftkings", "nfl", "", "props-*").
-//     Further market tabs ("tab-*") and futures ("futures-*") are left out too.
-//   - FanDuel leaves out "extra-*" and "futures-*", Bovada its player props
-//     ("props-*") and theScore Bet its whole game pages ("ev-*").
+//     Further market tabs ("tab-*"), futures ("futures-*") and the rest of the
+//     game page ("more-*") are left out too.
+//   - FanDuel leaves out "extra-*", "futures-*" and, on nba and nfl, "yourway-*",
+//     Fanatics nba and nhl "extra-*", Bovada its player props ("props-*"), and
+//     theScore Bet and Courtside their whole game pages ("ev-*").
 //   - Fanatics Markets keeps its live order books as "books-<eventId>-<group>"
 //     entries: GetV2Markets(ctx, "fanaticsmarkets", "nfl", "", "books-*").
 //   - Polymarket US ("polymarketus") serves an event's full market catalog as
@@ -73,6 +76,58 @@ type Bet365V2MarketSource struct {
 // GET /api/v2/{book}/{sport}/leagues.
 func (c *Client) GetV2Leagues(ctx context.Context, book, sport string) (*V2LeaguesResponse, error) {
 	return getInto[V2LeaguesResponse](ctx, c, "/api/v2/"+esc(book)+"/"+esc(sport)+"/leagues", url.Values(nil))
+}
+
+// V2OrderBookParams selects what GetKalshiV2OrderBook and GetPolymarketUsV2OrderBook
+// return: a whole group in pages, or the exact markets you name.
+type V2OrderBookParams struct {
+	// League is a Kalshi series ticker from GetV2Leagues, such as "kxnbagame".
+	// Kalshi only.
+	League string
+	// Event is an event slug, a key of GetV2(ctx, "polymarketus", sport, league)'s
+	// Data. Polymarket US only.
+	Event string
+	// MarketIDs are exact market tickers or slugs, no "*": at most 100 on Kalshi, 25
+	// on Polymarket US. Send it instead of League or Event, not beside them.
+	MarketIDs []string
+	// Limit is the markets per page: 1 to 250 on Kalshi (default 250), 1 to 25 on
+	// Polymarket US (default 25). Not with MarketIDs.
+	Limit int
+	// After is the previous page's NextCursor, unchanged. Not with MarketIDs.
+	After string
+}
+
+func (p V2OrderBookParams) query() url.Values {
+	q := url.Values{}
+	setStr(q, "league", p.League)
+	setStr(q, "event", p.Event)
+	setStr(q, "marketIds", strings.Join(p.MarketIDs, ","))
+	setInt(q, "limit", p.Limit)
+	setStr(q, "after", p.After)
+	return q
+}
+
+// GetKalshiV2OrderBook returns Kalshi order books: GET /api/v2/kalshi/{sport}/orderbook.
+// Set exactly one of League and MarketIDs. A league comes in pages: pass NextCursor
+// back as After until it is nil.
+//
+// Both sides of a book are BIDS, lowest first, so the best is the LAST level, and the
+// price to buy yes is 1 minus the best no bid. Prices and contract counts are strings.
+// Missing lists the markets with no book and why, and Incomplete is true when there is
+// one. A league with no markets, or an unknown one, is an empty answer (Total 0), not
+// an error. REST only.
+func (c *Client) GetKalshiV2OrderBook(ctx context.Context, sport string, p V2OrderBookParams) (*KalshiV2OrderBookResponse, error) {
+	return getInto[KalshiV2OrderBookResponse](ctx, c, "/api/v2/kalshi/"+esc(sport)+"/orderbook", p.query())
+}
+
+// GetPolymarketUsV2OrderBook returns Polymarket US order books:
+// GET /api/v2/polymarketus/{sport}/orderbook. Set exactly one of Event and MarketIDs.
+// An event comes in pages: pass NextCursor back as After until it is nil.
+//
+// Bids and Offers carry the price as Px.Value and the size as Qty, both strings.
+// Missing lists the markets with no book and why. REST only.
+func (c *Client) GetPolymarketUsV2OrderBook(ctx context.Context, sport string, p V2OrderBookParams) (*PolymarketUsV2OrderBookResponse, error) {
+	return getInto[PolymarketUsV2OrderBookResponse](ctx, c, "/api/v2/polymarketus/"+esc(sport)+"/orderbook", p.query())
 }
 
 // V2EventName returns the WebSocket event a v2 book's deltas arrive on:

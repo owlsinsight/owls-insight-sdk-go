@@ -76,7 +76,7 @@ var (
 	// v2StreamBooks are the v2 books with a WebSocket event (V2EventName).
 	v2StreamBooks = []string{
 		"draftkings", "fanduel", "bet365", "mybookie", "kalshi", "polymarket", "thunderpick",
-		"pinnacle", "versus", "betonline", "lowvig", "betrivers", "fanaticsmarkets", "betus",
+		"pinnacle", "versus", "betonline", "lowvig", "betrivers", "betparx", "fanaticsmarkets", "betus",
 		"bet105", "4casters", "tippmixpro", "ballybet", "propbuilder", "bovada", "fanatics",
 		"thescore", "fliff", "onyxodds", "rebet", "bet365us", "sxbet", "sleeper", "parlayplay",
 		"splash", "prizepicks", "dabble", "smarkets",

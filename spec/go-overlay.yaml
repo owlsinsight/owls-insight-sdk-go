@@ -17,6 +17,11 @@ actions:
       operations would add header-parameter and request-body types the spec does not
       define as components.
     remove: true
+  - target: $.components.schemas.V2OrderBookResponse
+    description: >-
+      The two-book union of the order book route. Each book has its own method and type
+      (GetKalshiV2OrderBook, GetPolymarketUsV2OrderBook), and a union needs the runtime.
+    remove: true
   - target: $.components.schemas.RawJson
     description: A book's own JSON, served verbatim. Kept as raw bytes, never re-typed.
     update:

@@ -4,6 +4,20 @@ All notable changes to this module are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the module uses
 [semantic versioning](https://semver.org/).
 
+## [0.19.0] - 2026-12-25
+
+### Added
+
+- **Order books**: `GetKalshiV2OrderBook` and `GetPolymarketUsV2OrderBook` return every resting price of a Kalshi
+  league or a Polymarket US event in pages, or of the exact markets you name. REST only.
+- **betPARX, Courtside and OG** as v2 books. betPARX also pushes `betparx-v2-update`; Courtside
+  and OG are REST only.
+- **DraftKings boards on the WebSocket**: `Board` and `BoardProps` on the DraftKings
+  subscription, and `Removed` on `V2Update` for an entry that left the board.
+- **Same game parlays**: `betparx`, `thescore` and `fanatics` (asked by `CompareSgp`
+  and `BatchSgp` only when named), and `SgpBuildParams.Fresh`.
+- **College basketball** on FanDuel (REST only), theScore Bet, Underdog and Prop Builder.
+
 ## [0.18.0] - 2026-12-22
 
 ### Fixed

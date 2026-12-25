@@ -231,7 +231,7 @@ func TestSgpInputsMatchTheSpec(t *testing.T) {
 	legs := []SgpLeg{leg}
 	full := map[string]any{
 		"SgpLeg":         leg,
-		"SgpBuildParams": SgpBuildParams{EventID: "e", Book: "hardrock", Legs: legs, Fair: true, State: "ny"},
+		"SgpBuildParams": SgpBuildParams{EventID: "e", Book: "hardrock", Legs: legs, Fair: true, State: "ny", Fresh: true},
 		"SgpCompareParams": SgpCompareParams{EventID: "e", Legs: legs, Books: []string{"hardrock"}, DeadlineMs: 8000, FanDuel: "skip", Fair: true, Fresh: true, State: "ny",
 			First: true, Pending: "keep"},
 		"SgpBatchParlay": SgpBatchParlay{Ref: "r", EventID: "e", Legs: legs},

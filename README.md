@@ -248,7 +248,7 @@ for marketID, raw := range markets {
 A new v2 book needs no SDK release; pass its key as the URL has it, including one that
 starts with a digit (`4casters`, `888sport`). `owls.V2EventName(book)` gives its
 WebSocket event (`<book>-v2-update`, except BetOnline's `betonline-realtime`). Some
-books are REST only and send no event: 888sport, betmgm, bookmaker, hardrock, novig, pick6,
+books are REST only and send no event: 888sport, betmgm, bookmaker, courtside, hardrock, novig, og, pick6,
 polymarketus, stake, underdog and underdogpredict. `mma` is REST only on kalshi and polymarket, whose events
 carry their other sports. Every v2 event decodes into `owls.V2Update`. Books differ
 in what they send, so `Markets` (a list of `{marketId, hash, kind, data}` or a count),
@@ -260,8 +260,10 @@ fields only some books send (`Count`, `TotalCount`, `Leagues`, `Heartbeat`,
 a comma-separated list of market ids and prefixes ending in `*` (at most 50), or `*` for
 every entry. Every v2 book except hardrock, mybookie, stake, thunderpick, underdog and
 underdogpredict reads it. It is also how you ask for the entries a book leaves out by default:
-DraftKings `props-*` (its US-sport player props), `tab-*` (further market tabs) and
-`futures-*`, FanDuel `extra-*` and `futures-*`, Bovada `props-*`, theScore Bet `ev-*`,
+DraftKings `props-*` (its US-sport player props), `tab-*` (further market tabs),
+`more-*` (the rest of the game page) and `futures-*`, FanDuel `extra-*`, `futures-*` and
+`yourway-*` (nba and nfl), Fanatics `extra-*` (nba and nhl), Bovada `props-*`, theScore
+Bet and Courtside `ev-*`,
 Fanatics Markets `books-*` (its live order books), Polymarket US `full-*` (each event's full market catalog), OnyxOdds
 `full-*` (each game's whole catalog) and bet365 and bet365us `betbuilder-*` (soccer Bet
 Builder markets) and `futures-*` (futures boards). On a default request `Meta.DefaultExcluded` says how
@@ -275,6 +277,33 @@ seconds since each returned entry was last confirmed.
 books, err := c.GetV2Markets(ctx, "fanaticsmarkets", "nfl", "", "books-*")
 full, err := c.GetV2Markets(ctx, "polymarketus", "nfl", "nfl", "full-*")
 ```
+
+**Order books.** `GetKalshiV2OrderBook` and `GetPolymarketUsV2OrderBook` return every
+resting price, for a whole Kalshi league or Polymarket US event in pages, or for the exact
+`MarketIDs` you name:
+
+```go
+p := owls.V2OrderBookParams{League: "kxnbagame"}
+for {
+	page, err := c.GetKalshiV2OrderBook(ctx, "nba", p)
+	if err != nil {
+		return err
+	}
+	for ticker, b := range page.Data { // both sides are bids, best LAST
+		if n := len(b.OrderbookFp.NoDollars); n > 0 {
+			fmt.Println(ticker, "best no bid", b.OrderbookFp.NoDollars[n-1])
+		}
+	}
+	if page.NextCursor == nil {
+		break
+	}
+	p.After = *page.NextCursor
+}
+```
+
+**DraftKings boards on the WebSocket.** `DraftKingsV2BookSubscription` takes `Board` (the US
+sports' `main` and `game-*` entries) and `BoardProps` (their `props-*` entries). With either
+on, a `V2Update` whose `Removed` is true means the entry `MarketID` left the board: delete it.
 
 **OnyxOdds** (book `onyxodds`) is a sweepstakes social sportsbook. `Data` is keyed by
 OnyxOdds' game id (its `ojId`, such as `54023-24860-2026-11-16`) and holds two kinds of
@@ -652,7 +681,9 @@ res, err := c.BuildSgp(ctx, "mlb", owls.SgpBuildParams{
 
 The API prices parlays on fanduel (Ohio quotes), draftkings (the `State` you send, default
 `nj`; `Meta.State` names the state priced), hardrock (Arizona), betrivers (Pennsylvania),
-ballybet and betmgm (New Jersey), caesars (Colorado) and bet365 (`GetSgpEvents(ctx, sport,
+ballybet and betmgm (New Jersey), caesars (Colorado), bet365, betparx (Pennsylvania),
+thescore (Ontario) and fanatics (`CompareSgp` and `BatchSgp` ask the last three only when
+you name them in `Books`). (`GetSgpEvents(ctx, sport,
 book)` lists each book's events; draftkings is the default book). `EventID` is a string for
 every book: FanDuel's id is a number in `GetSgpEvents`, every other book's a string.
 

@@ -807,7 +807,8 @@ func (c *Client) GetSgpEvents(ctx context.Context, sport, book string) (*SgpEven
 // BuildSgp prices a same game parlay on one book: "fanduel" (Ohio quotes),
 // "draftkings" (the p.State sent, default "nj"; Meta.State names the state
 // priced), "hardrock" (Arizona), "betrivers" (Pennsylvania), "ballybet" (New
-// Jersey), "betmgm" (New Jersey), "caesars" (Colorado) or "bet365". It is never
+// Jersey), "betmgm" (New Jersey), "caesars" (Colorado), "bet365", "betparx"
+// (Pennsylvania), "thescore" (Ontario) or "fanatics". It is never
 // retried: every attempt is a real pricing request.
 //
 // Books have plan minimums: FanDuel, bet365 and DraftKings are Hall of Fame

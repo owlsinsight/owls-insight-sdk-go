@@ -457,8 +457,8 @@ type SgpBuildParams struct {
 	// other book, such as BetMGM NFL's "6:43680" (send it unquoted).
 	EventID string `json:"eventId"`
 	// Book is "fanduel", "draftkings", "hardrock", "betrivers", "ballybet",
-	// "betmgm", "caesars" or "bet365". Any other value is a 400 with code
-	// SGP_BOOK_UNSUPPORTED; a book above the plan's minimum is a 403
+	// "betmgm", "caesars", "bet365", "betparx", "thescore" or "fanatics". Any other
+	// value is a 400 with code SGP_BOOK_UNSUPPORTED; a book above the plan's minimum is a 403
 	// SGP_BOOK_TIER_REQUIRED (see BuildSgp).
 	Book string `json:"book"`
 	// Legs holds 2 to 12 legs.
@@ -477,6 +477,9 @@ type SgpBuildParams struct {
 	// book ignores State, malformed or not. The state priced comes back as
 	// Meta.State.
 	State string `json:"state,omitempty"`
+	// Fresh asks for a new price. FanDuel and DraftKings may otherwise answer with one
+	// they gave for the same slip in the last few seconds (Meta.Cached, Meta.CacheAgeMs).
+	Fresh bool `json:"fresh,omitempty"`
 }
 
 // SgpLeg is one leg of a same game parlay. Type is one of:
@@ -522,8 +525,9 @@ type SgpCompareParams struct {
 	// Legs holds the same legs BuildSgp takes, 1 to 12, sent to every book.
 	Legs []SgpLeg `json:"legs"`
 	// Books are the books to ask ("fanduel", "draftkings", "hardrock",
-	// "betrivers", "ballybet", "betmgm", "caesars", "bet365"). Empty means every
-	// book. A book above the plan's minimum comes back with Status
+	// "betrivers", "ballybet", "betmgm", "caesars", "bet365", "betparx",
+	// "thescore", "fanatics"). Empty means every book but betparx, thescore and
+	// fanatics, which are asked only when named here. A book above the plan's minimum comes back with Status
 	// "tier-required".
 	Books []string `json:"books,omitempty"`
 	// DeadlineMs is how long to wait for the books, 1000 to 15000 ms. 0 sends
