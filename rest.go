@@ -808,8 +808,14 @@ func (c *Client) GetSgpEvents(ctx context.Context, sport, book string) (*SgpEven
 // "draftkings" (the p.State sent, default "nj"; Meta.State names the state
 // priced), "hardrock" (Arizona), "betrivers" (Pennsylvania), "ballybet" (New
 // Jersey), "betmgm" (New Jersey), "caesars" (Colorado), "bet365", "betparx"
-// (Pennsylvania), "thescore" (Ontario) or "fanatics". It is never
+// (Pennsylvania), "thescore" (Ontario), "fanatics" or "novig". It is never
 // retried: every attempt is a real pricing request.
+//
+// Novig (nfl, nba, nhl, ncaaf and ncaab, before the game) is an exchange: market
+// makers price each parlay when you ask, so a new one takes about 3 seconds and one
+// nobody quotes comes back without a price. It charges a parlay fee on top of the
+// stake: Sgp holds the price after it (FeeIncluded true) and Sgp.BeforeFee the price
+// before it.
 //
 // Books have plan minimums: FanDuel, bet365 and DraftKings are Hall of Fame
 // only. A book above the plan is a 403 with

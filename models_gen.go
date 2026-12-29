@@ -267,6 +267,12 @@ type Bet105V2BookSubscription struct {
 // the entire sport is one stream). For single-league sports pass `'*'`;
 // arrays are accepted and coerced to `'*'` server-side.
 type Bet365V2BookSubscription struct {
+	// Darts Per-sport league filter for v2 WebSocket subscriptions. Use `'*'` to
+	// receive every league for that sport, or an array of league keys to
+	// filter to a specific set. League keys come from the corresponding
+	// `/leagues` REST endpoint.
+	Darts *V2LeagueFilter `json:"darts,omitempty"`
+
 	// Mlb Per-sport league filter for v2 WebSocket subscriptions. Use `'*'` to
 	// receive every league for that sport, or an array of league keys to
 	// filter to a specific set. League keys come from the corresponding
@@ -5724,6 +5730,204 @@ type ProphetXSportSlug = string
 // to "all". See the server's validateSubscription() for exact semantics.
 type ProphetXSubscription = json.RawMessage
 
+// PropsChangesGame One game of a PropsChangesPayload. A game you do not hold yet starts empty.
+type PropsChangesGame struct {
+	AwayTeam     *string `json:"awayTeam,omitempty"`
+	CommenceTime *string `json:"commenceTime,omitempty"`
+
+	// Full `true`: replace every row you hold for this game with `props`.
+	Full     *bool   `json:"full,omitempty"`
+	GameID   *string `json:"gameId,omitempty"`
+	HomeTeam *string `json:"homeTeam,omitempty"`
+	IsLive   *bool   `json:"isLive,omitempty"`
+
+	// Props New and changed rows, keyed by `propId` within the game. When a message repeats a `propId` in
+	// one game, keep every row under it.
+	Props []PropsChangesRow `json:"props,omitempty"`
+
+	// RemovedPropIds Rows that left the game: drop them.
+	RemovedPropIds []string `json:"removedPropIds,omitempty"`
+	Sport          *string  `json:"sport,omitempty"`
+}
+
+// PropsChangesPayload Payload of `fanduel-props-changes` and `caesars-props-changes`: changed rows only. Opt in with
+// `subscribeProps({ sports, changesOnly: true }, "fanduel")` (or `"caesars"`); on that connection it
+// replaces the book's `*-props-update` whole boards.
+//
+//   - `full: true` (always the first message, sometimes a later one) carries every row your filters
+//     pass: replace everything you hold for the book.
+//   - Otherwise put each row in place, drop each game's `removedPropIds`, and drop every game in
+//     `removedGames`.
+//   - A re-read that changes nothing is not sent, so a row's `lastUpdate` is as of its last change.
+type PropsChangesPayload struct {
+	// Book `"fanduel"` or `"caesars"`.
+	Book         *string            `json:"book,omitempty"`
+	Full         *bool              `json:"full,omitempty"`
+	Games        []PropsChangesGame `json:"games,omitempty"`
+	RemovedGames []struct {
+		GameID *string `json:"gameId,omitempty"`
+		Sport  *string `json:"sport,omitempty"`
+	} `json:"removedGames,omitempty"`
+
+	// Seq Goes up by 1 per message on your connection; starts at 1 again at each subscribe.
+	Seq       *float64 `json:"seq,omitempty"`
+	Timestamp *string  `json:"timestamp,omitempty"`
+}
+
+// PropsChangesRow One row of a changes-only props message: the row the whole board has, sent whole, plus `changedAt`.
+type PropsChangesRow struct {
+	AlternateLines []PropAlternateLine `json:"alternateLines,omitempty"`
+	Category       *string             `json:"category,omitempty"`
+
+	// CategoryRaw The raw upstream stat/unit string, present ONLY when `category` is `'unknown'`.
+	// Lets you identify a market we have not mapped yet without re-deriving it from
+	// the sportsbook, and tell an unmapped market apart from a genuinely
+	// uncategorisable one. Added Jul 2026.
+	CategoryRaw *string `json:"categoryRaw,omitempty"`
+
+	// ChangedAt ISO time of the first read we compared that showed the row as it is now, not the book's own
+	// change time. `null` when we have not seen it change yet.
+	ChangedAt *string `json:"changedAt,omitempty"`
+
+	// ComboStat Multi-player markets: the stat, e.g. `shots_on_goal`, `points`, `receiving_yards`.
+	ComboStat *string `json:"comboStat,omitempty"`
+
+	// ComboType Multi-player markets (`category: 'combos'`, Oct 2026): the market kind. `combined` prices the
+	// players' total, `either` prices "either player reaches the line"; `other` for anything else.
+	// The market itself is named in `playerName` as `"<players> - <market>"` (e.g.
+	// `"Charlie McAvoy & JJ Peterka - Either Player Shots on Goal"`), so two markets for one pair never
+	// share a name. A same-name twin in one game carries a stable `" (market <id>)"` suffix.
+	ComboType *string `json:"comboType,omitempty"`
+
+	// EventLink Link to this prop at the book. On DraftKings it opens the game with this prop's
+	// Over selected. Absent on books that publish no per-prop link.
+	EventLink *string `json:"event_link,omitempty"`
+
+	// FirstSeenAt When this line (player, category, market structure) first appeared at the book.
+	// Served on books whose feed tracks lines (novig and draftkings, Dec 2026).
+	FirstSeenAt *string `json:"firstSeenAt,omitempty"`
+	LastUpdate  *string `json:"lastUpdate,omitempty"`
+
+	// Line Threshold value as published by the upstream sportsbook. Interpretation
+	// depends on `marketStructure`. As of the DraftKings mapper passthrough
+	// change (May 2026), DK's `milestoneValue` is no longer rebased to the
+	// "industry-standard 0.5" - it is passed through verbatim. Consumers
+	// that previously assumed `line === 0.5` for "1+" markets should read
+	// `marketStructure` and treat `milestone` markets as "Nth+ where N = line".
+	Line *float64 `json:"line,omitempty"`
+
+	// LineSince Since when the current line has held: a point move resets it, a price move does not.
+	LineSince *string `json:"lineSince,omitempty"`
+
+	// Liquidity Exchange liquidity. A UNION across books - which fields are present depends
+	// on which book produced the prop:
+	//
+	// * Kalshi - `volume`, `volume24h`, `openInterest`, `bidSize`, `askSize`
+	//   (contracts).
+	// * Polymarket - `amount`, `volume` (USD).
+	// * Novig - `volume` plus the two order books below.
+	//
+	// ⚠️ Novig's `overBook`/`underBook` levels are NOT shaped like
+	// `Outcome.liquidity` on the main-markets feed. Here `price` is a raw
+	// implied probability (0–1) and size is `qty` (CENTS) with a `qtyDollars`
+	// convenience already computed. There, `price` is American odds and size is
+	// `size` (also cents, no companion field). Same venue, two surfaces, two
+	// shapes - the props side is deliberate raw pass-through.
+	Liquidity *struct {
+		Amount       *float64 `json:"amount,omitempty"`
+		AskSize      *float64 `json:"askSize,omitempty"`
+		BidSize      *float64 `json:"bidSize,omitempty"`
+		OpenInterest *float64 `json:"openInterest,omitempty"`
+
+		// OverBook One side of a Novig player-prop order book.
+		OverBook *PropOrderBook `json:"overBook,omitempty"`
+
+		// UnderBook One side of a Novig player-prop order book.
+		UnderBook *PropOrderBook `json:"underBook,omitempty"`
+		Volume    *float64       `json:"volume,omitempty"`
+		Volume24H *float64       `json:"volume24h,omitempty"`
+	} `json:"liquidity,omitempty"`
+
+	// MarketStructure Market structure as published by the upstream sportsbook. Tells the consumer
+	// how to interpret `line`, `overPrice`, and `underPrice` together. Populated
+	// from upstream signals - not inferred client-side.
+	//
+	// - `over_under`: Both Over and Under selections published with a continuous
+	//   line (e.g. strikeouts 5.5). Standard interpretation.
+	// - `milestone`: Upstream provides an explicit threshold count (e.g. DK's
+	//   `milestoneValue: 1` = "1+ of category"). `line` is the threshold value
+	//   verbatim. `underPrice` is always null.
+	// - `single_sided`: Only one side published (typically Over for rare-event
+	//   props). The missing side is `null`, not inferred.
+	// - `pick_one`: Multi-selection market where each selection is one
+	//   participant's Yes price (e.g. anytime touchdown scorer).
+	//
+	// ABSENT DOES NOT MEAN `over_under`. Treat a missing value as UNKNOWN; see
+	// PlayerProp.marketStructure for why defaulting it is a settlement bug.
+	MarketStructure *MarketStructure `json:"marketStructure,omitempty"`
+
+	// OverPrice American odds for the over.
+	//
+	// On EXCHANGE books (currently `kalshi`) this is the venue's own ASK - the price a
+	// buyer actually pays - as of Sep 2026. It previously carried the bid/ask MIDPOINT,
+	// which nobody can trade at: measured across 40 live kalshi markets the published
+	// number beat the takeable one on 40 of 40, median 3.5c and worst case 48c quoted
+	// against 94c payable, so cross-book comparisons showed edges that had no
+	// counterparty. Read overPriceBasis / underPriceBasis to see which
+	// side each price came from. A kalshi market whose Over has no resting ask is not
+	// listed (Nov 2026).
+	OverPrice *float64 `json:"overPrice,omitempty"`
+
+	// OverPriceBasis Which side of the book overPrice came from. Set only by exchange books,
+	// where the distinction is real:
+	//
+	// * `takeable` - the venue's ask: transactable now.
+	// * `midpoint` - no ask was resting, so this is the bid/ask midpoint. An estimate of
+	//   fair value, NOT a quote. The API stopped serving midpoint prices in Nov 2026 (an
+	//   empty side is now `null`), so current responses carry `takeable` only.
+	//
+	// Absent on traditional sportsbooks, whose posted price is takeable by construction.
+	OverPriceBasis *string `json:"overPriceBasis,omitempty"`
+
+	// OverPriceMid Bid/ask MIDPOINT as American odds, for books publishing a two-sided quote. The
+	// better input to a no-vig fair line; overPrice is what you transact at.
+	// `null` when that side lacks a resting bid or a resting ask (Nov 2026).
+	OverPriceMid *float64 `json:"overPriceMid,omitempty"`
+	PlayerName   *string  `json:"playerName,omitempty"`
+
+	// Players Multi-player markets: the players the market prices, in the book's order.
+	Players []string `json:"players,omitempty"`
+	PropID  *string  `json:"propId,omitempty"`
+
+	// RawMarketName Multi-player markets: the book's own market name, verbatim.
+	RawMarketName *string `json:"rawMarketName,omitempty"`
+	Team          *string `json:"team,omitempty"`
+
+	// UnderPrice American odds for the under, or `null` whenever the book has no under price for
+	// this line: a `milestone` or `single_sided` market, a suspended under, or an
+	// exchange side with nothing resting (on `kalshi`, no resting ask; since Nov 2026 an
+	// empty side is never filled with a midpoint). Do not infer a number from
+	// marketStructure or the book.
+	UnderPrice *float64 `json:"underPrice,omitempty"`
+
+	// UnderPriceBasis Under-side counterpart of overPriceBasis. SEPARATE on purpose: a book can
+	// hold a resting ask on one side and not the other, so a single flag derived from
+	// the over side would label a midpoint under-price `takeable` - a midpoint passed
+	// off as a quote, under the one field meant to prevent that.
+	UnderPriceBasis *string `json:"underPriceBasis,omitempty"`
+
+	// UnderPriceMid Under-side counterpart of overPriceMid.
+	UnderPriceMid *float64 `json:"underPriceMid,omitempty"`
+
+	// Withdrawn The book stopped listing this line while the game stays on its board: the last row
+	// seen, served once more for at most five minutes, only with `include_withdrawn: true`.
+	Withdrawn   *bool   `json:"withdrawn,omitempty"`
+	WithdrawnAt *string `json:"withdrawnAt,omitempty"`
+
+	// WithdrawnReason `suspended` when the book marked the line unavailable, `absent` when it left the fetch.
+	WithdrawnReason *string `json:"withdrawnReason,omitempty"`
+}
+
 // PropsEVOpportunity One +EV price on a player prop (same math as EVOpportunity).
 type PropsEVOpportunity struct {
 	Book             *string  `json:"book,omitempty"`
@@ -5949,8 +6153,11 @@ type PropsStatsResponse struct {
 // PropsSubscription defines model for PropsSubscription.
 type PropsSubscription struct {
 	Categories []string `json:"categories,omitempty"`
-	Games      []string `json:"games,omitempty"`
-	Sports     []Sport  `json:"sports,omitempty"`
+
+	// ChangesOnly Present when the connection gets changed rows only: see PropsSubscribeOptions.changesOnly.
+	ChangesOnly *bool    `json:"changesOnly,omitempty"`
+	Games       []string `json:"games,omitempty"`
+	Sports      []Sport  `json:"sports,omitempty"`
 }
 
 // PublicBettingResponse defines model for PublicBettingResponse.
@@ -6688,7 +6895,7 @@ type SgpBatchResult struct {
 }
 
 // SgpBookSelection The book's own ids for a resolved SGP leg on DraftKings, Hard Rock, BetRivers,
-// Bally Bet, BetMGM, Caesars, bet365, betPARX, theScore Bet and Fanatics. Hard Rock's,
+// Bally Bet, BetMGM, Caesars, bet365, betPARX, theScore Bet, Fanatics and Novig. Hard Rock's,
 // BetRivers' and Bally Bet's are strings of digits; BetMGM's `marketId` reads `v1:<fixture>:<market>` or
 // `v2:<fixture>:<market>`, and on NHL `sc:<fixture>:<builderId>` with the
 // option string BetMGM's bet builder lists as `selectionId`.
@@ -6745,7 +6952,8 @@ type SgpBuildMeta struct {
 	CacheAgeMs *float64 `json:"cacheAgeMs,omitempty"`
 
 	// Cached `true` when the book's price is one it gave for the same slip a few seconds ago, not a new one
-	// (FanDuel, DraftKings, theScore Bet, Fanatics). Send `fresh: true` to ask for a new one.
+	// (FanDuel, DraftKings, theScore Bet, Fanatics; Novig, up to 30 seconds). Send `fresh: true` to
+	// ask for a new one.
 	Cached *bool `json:"cached,omitempty"`
 
 	// CatalogAgeMs The MINIMUM age, in ms, the catalog data already had at `resolvedAt`; the
@@ -7562,7 +7770,17 @@ type SgpPeriod = string
 // SgpPrice The computed parlay price from a successful `buildSgp` call.
 type SgpPrice struct {
 	American *float64 `json:"american,omitempty"`
-	Decimal  *float64 `json:"decimal,omitempty"`
+
+	// BeforeFee With `feeIncluded`: the same parlay's price before that fee. Each leg's `single` is before any fee too.
+	BeforeFee *struct {
+		American *float64 `json:"american,omitempty"`
+		Decimal  *float64 `json:"decimal,omitempty"`
+	} `json:"beforeFee,omitempty"`
+	Decimal *float64 `json:"decimal,omitempty"`
+
+	// FeeIncluded Novig only: `true` when `american` and `decimal` are the price after the fee Novig charges on a
+	// parlay, on top of the stake.
+	FeeIncluded *bool `json:"feeIncluded,omitempty"`
 
 	// IsSGM Always `true` on a 200: the price is the book's correlated same-game price
 	// for exactly the legs sent.
@@ -7573,7 +7791,7 @@ type SgpPrice struct {
 // SgpResolvedLeg A single leg echoed back in a `buildSgp` response, with its resolution.
 type SgpResolvedLeg struct {
 	// BookSelection The book's own ids for a resolved SGP leg on DraftKings, Hard Rock, BetRivers,
-	// Bally Bet, BetMGM, Caesars, bet365, betPARX, theScore Bet and Fanatics. Hard Rock's,
+	// Bally Bet, BetMGM, Caesars, bet365, betPARX, theScore Bet, Fanatics and Novig. Hard Rock's,
 	// BetRivers' and Bally Bet's are strings of digits; BetMGM's `marketId` reads `v1:<fixture>:<market>` or
 	// `v2:<fixture>:<market>`, and on NHL `sc:<fixture>:<builderId>` with the
 	// option string BetMGM's bet builder lists as `selectionId`.
@@ -8316,8 +8534,11 @@ type V2Meta struct {
 	MarketsFilteredOut *float64 `json:"marketsFilteredOut,omitempty"`
 	MarketsOmitted     *float64 `json:"marketsOmitted,omitempty"`
 	Merged             *bool    `json:"merged,omitempty"`
-	Source             *string  `json:"source,omitempty"`
-	Status             *string  `json:"status,omitempty"`
+
+	// MissingMarkets bet365 darts: why a market is not in Data, by market id. Absent when no market is known to be missing.
+	MissingMarkets map[string]Bet365V2MissingMarket `json:"missingMarkets,omitempty"`
+	Source         *string                          `json:"source,omitempty"`
+	Status         *string                          `json:"status,omitempty"`
 
 	// StreamID MyBookie: the changed-markets stream that wrote this board. Apply only the mybookie-markets-v2-update messages with this StreamID (and a later Timestamp). Absent when the board does not name one.
 	StreamID  *string `json:"streamId,omitempty"`

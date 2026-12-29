@@ -114,3 +114,15 @@ actions:
           points-ou. An entry not listed here comes from Source.
         x-go-type: map[string]Bet365V2MarketSource
         x-go-type-skip-optional-pointer: true
+  - target: $.components.schemas.V2Meta.properties
+    description: >-
+      bet365's darts board sends meta.missingMarkets. Added here for the same reason as
+      marketSources, with its value type hand-written in v2.go (Bet365V2MissingMarket).
+    update:
+      missingMarkets:
+        type: object
+        description: >-
+          bet365 darts: why a market is not in Data, by market id. Absent when no market
+          is known to be missing.
+        x-go-type: map[string]Bet365V2MissingMarket
+        x-go-type-skip-optional-pointer: true

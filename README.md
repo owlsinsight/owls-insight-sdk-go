@@ -431,12 +431,22 @@ seconds) and only beside bet365's own entries, unless `marketIds` names only the
 `Meta.Status` and `Meta.AgeSeconds` keep dating bet365's own entries (on `us-*` alone they
 describe only these). REST only: `bet365-v2-update` does not carry them.
 
-**BetMGM** (book `betmgm`) on v2 holds BetMGM futures only: one `futures-<fixtureId>` entry
+**bet365 darts** is pre-match only, by league, while bet365 lists a tournament
+(`GetV2(ctx, "bet365", "darts", "pdc-world-championship")`). A fixture's `startTimeConfirmed`
+is false while its `startTimeUtc` is a time several matches share, and `Meta.MissingMarkets`
+(`owls.Bet365V2MissingMarket`) says why a market is not in `Data`.
+
+**BetMGM** (book `betmgm`) on v2 holds whole soccer games and, on the other sports, futures.
+Soccer is before kickoff, by league (`GetV2(ctx, "betmgm", "soccer", "premier-league")`): one
+`game-<fixtureId>` entry per game with every market BetMGM lists in `optionMarkets`. Pass a
+league, because the merged board is large enough to come back cut short (`Meta.Status`
+`partial`). A market or option is open only while its `status` is `Visible` and the game's
+`isOpenForBetting` is true. The other sports are futures only: one `futures-<fixtureId>` entry
 per futures fixture (champion, conference and division winners, awards, season wins, the
 draft), as BetMGM lists it, with BetMGM's own prices. nba, nfl, nhl, mlb, ncaab and ncaaf are
 one league each (pass an empty league). Game lines and player props are on `GetOdds` and
-`GetProps`, not here. The board is re-read every 10 minutes and `Meta.Status` reads `stale`
-once it is 30 minutes old. REST only.
+`GetProps`, not here. Futures are re-read every 10 minutes and `Meta.Status` reads `stale`
+once they are 30 minutes old. REST only.
 
 **SX Bet** (book `sxbet`) is a peer-to-peer sports exchange whose binary markets are priced
 as implied probabilities. nfl, ncaaf, nba and ncaab are one league each (pass an empty
@@ -594,6 +604,9 @@ output.) Worked example: offers `[{3077, 5939082}, {3125, 87493253}]` back the o
 risking up to 80210174 x 6970 / 1e8 = 5590.6491278 GBP. Subscribe with
 `V2: map[string]map[string]any{"smarkets": {"soccer": []string{"epl", "champions-league"}}}`.
 
+**MyBookie live only.** `GetMyBookieV2Live(ctx, "nba")` returns only the games in play, each
+with only its in-play markets.
+
 **MyBookie changed markets.** Add `"changedMarketsOnly": true` to the mybookie subscription
 (`V2: map[string]map[string]any{"mybookie": {"nba": "*", "changedMarketsOnly": true}}`) to
 receive `owls.EventMyBookieMarketsV2Update` (`mybookie-markets-v2-update`) INSTEAD of
@@ -682,8 +695,9 @@ res, err := c.BuildSgp(ctx, "mlb", owls.SgpBuildParams{
 The API prices parlays on fanduel (Ohio quotes), draftkings (the `State` you send, default
 `nj`; `Meta.State` names the state priced), hardrock (Arizona), betrivers (Pennsylvania),
 ballybet and betmgm (New Jersey), caesars (Colorado), bet365, betparx (Pennsylvania),
-thescore (Ontario) and fanatics (`CompareSgp` and `BatchSgp` ask the last three only when
-you name them in `Books`). (`GetSgpEvents(ctx, sport,
+thescore (Ontario), fanatics and novig (`CompareSgp` and `BatchSgp` ask the last four only
+when you name them in `Books`). Novig charges a parlay fee on top of the stake: `Sgp` is the
+price after it (`FeeIncluded`) and `Sgp.BeforeFee` the price before it. (`GetSgpEvents(ctx, sport,
 book)` lists each book's events; draftkings is the default book). `EventID` is a string for
 every book: FanDuel's id is a number in `GetSgpEvents`, every other book's a string.
 
@@ -907,7 +921,10 @@ messages. If the server does not acknowledge them within 5 s it sends them once 
   alone; an empty one clears it: `Subscription{EventIDs: []string{}}` removes the event
   filter.
 - `SubscribeProps(ctx, book, filter)` and `UnsubscribeProps(ctx, book)` manage the props
-  streams (`""` for Pinnacle's `player-props-update`).
+  streams (`""` for Pinnacle's `player-props-update`). On `fanduel` and `caesars`,
+  `PropsFilter{ChangesOnly: true}` sends only the rows that changed, as
+  `owls.EventFanDuelPropsChanges` / `owls.EventCaesarsPropsChanges`
+  (`owls.PropsChangesPayload`), instead of whole boards.
 
 These return `owls.ErrNotConnected` while the stream is not connected; use
 `WithSubscription` for the first connect. The context only bounds the wait for a send
