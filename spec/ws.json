@@ -62,8 +62,8 @@
   },
   "info": {
     "title": "Owls Insight WebSocket",
-    "version": "0.104.0",
-    "x-owls-manifest-commit": "258026a88"
+    "version": "0.105.0",
+    "x-owls-manifest-commit": "69415eb72"
   },
   "serverEvents": {
     "1xbet-update": {
@@ -208,6 +208,14 @@
         "$ref": "openapi.json#/components/schemas/V2Update"
       }
     },
+    "caesars-props-changes": {
+      "access": "WebSocket access: Hall of Fame, or any paid tier with the WebSocket add-on",
+      "description": "Caesars player props, changed rows only. Opt in with changesOnly: true in the props subscribe message; it replaces caesars-props-update on that connection. Each message is {book, seq, full, timestamp, games, removedGames}. When full is true (always the first, sometimes a later one) it carries every row your filters pass: replace everything you hold. Otherwise it carries only what changed: put each row in place, drop the removedPropIds of a game and drop every game in removedGames. Each game is {sport, gameId, homeTeam, awayTeam, commenceTime, isLive, props, removedPropIds}, with full: true meaning replace that game's rows; a game you do not hold yet starts empty. A row is the same object the whole board has, sent whole and keyed by propId within the game, plus changedAt. changedAt is the time of the first read we compared that showed the row as it is now, not the book's own change time; null means we have not seen it change yet. A re-read that changes nothing is not sent, so a row's lastUpdate is as of its last change. seq goes up by 1 per message on your connection and starts at 1 again when you subscribe; after a reconnect, subscribe again and you get a new full message. Filters must be lists of strings: anything else gets an error and leaves your subscription as it was.",
+      "documented": true,
+      "payload": {
+        "$ref": "openapi.json#/components/schemas/PropsChangesPayload"
+      }
+    },
     "caesars-props-subscribed": {
       "documented": false,
       "payload": {
@@ -334,6 +342,14 @@
       "documented": true,
       "payload": {
         "$ref": "openapi.json#/components/schemas/V2Update"
+      }
+    },
+    "fanduel-props-changes": {
+      "access": "WebSocket access: Hall of Fame, or any paid tier with the WebSocket add-on",
+      "description": "FanDuel player props, changed rows only. Opt in with changesOnly: true in the props subscribe message; it replaces fanduel-props-update on that connection. Each message is {book, seq, full, timestamp, games, removedGames}. When full is true (always the first, sometimes a later one) it carries every row your filters pass: replace everything you hold. Otherwise it carries only what changed: put each row in place, drop the removedPropIds of a game and drop every game in removedGames. Each game is {sport, gameId, homeTeam, awayTeam, commenceTime, isLive, props, removedPropIds}, with full: true meaning replace that game's rows; a game you do not hold yet starts empty. A row is the same object the whole board has, sent whole and keyed by propId within the game, plus changedAt. changedAt is the time of the first read we compared that showed the row as it is now, not the book's own change time; null means we have not seen it change yet. A re-read that changes nothing is not sent, so a row's lastUpdate is as of its last change. seq goes up by 1 per message on your connection and starts at 1 again when you subscribe; after a reconnect, subscribe again and you get a new full message. Filters must be lists of strings: anything else gets an error and leaves your subscription as it was.",
+      "documented": true,
+      "payload": {
+        "$ref": "openapi.json#/components/schemas/PropsChangesPayload"
       }
     },
     "fanduel-props-subscribed": {

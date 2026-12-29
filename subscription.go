@@ -99,6 +99,10 @@ type PropsFilter struct {
 	Sports     []string `json:"sports,omitempty"`
 	Games      []string `json:"games,omitempty"`
 	Categories []string `json:"categories,omitempty"`
+	// ChangesOnly, on "fanduel" and "caesars", sends <book>-props-changes
+	// (PropsChangesPayload: only the rows that changed) instead of the whole
+	// boards of <book>-props-update.
+	ChangesOnly bool `json:"changesOnly,omitempty"`
 }
 
 // mergeSubscription shallow-merges patch into stored, as the server merges an

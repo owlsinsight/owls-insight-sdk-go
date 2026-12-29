@@ -43,11 +43,33 @@ func (c *Client) GetV2(ctx context.Context, book, sport, league string) (*V2Book
 // futures boards ("futures-*") out by default, and on bet365 nba "us-*" selects
 // bet365 US's player over/unders alone (see Bet365V2MarketSource). Books with their
 // own routes (hardrock, mybookie, stake, thunderpick, underdog, underdogpredict)
-// ignore it and return their whole board.
+// ignore it and return their whole board (MyBookie's games in play alone:
+// GetMyBookieV2Live).
 func (c *Client) GetV2Markets(ctx context.Context, book, sport, league, marketIds string) (*V2BookResponse, error) {
 	q := leagueQuery(league)
 	setStr(q, "marketIds", marketIds)
 	return getInto[V2BookResponse](ctx, c, "/api/v2/"+esc(book)+"/"+esc(sport), q)
+}
+
+// GetMyBookieV2Live returns only MyBookie's games in play, each with only its
+// in-play markets: GET /api/v2/mybookie/{sport}?live=true. Each game carries
+// livePricesAt, the newest push among those markets that still hold a price (null
+// when none does). A game can be missing at times during play, so a missing game is
+// not proof that it ended. Closed markets are included as MyBookie sends them: check
+// gma, os and odd before using a price.
+func (c *Client) GetMyBookieV2Live(ctx context.Context, sport string) (*V2BookResponse, error) {
+	return getInto[V2BookResponse](ctx, c, "/api/v2/mybookie/"+esc(sport), url.Values{"live": {"true"}})
+}
+
+// Bet365V2MissingMarket is one entry of V2Meta.MissingMarkets: why a bet365 darts
+// market is not in Data. Reason "closed" means bet365 itself answers that the market
+// is closed, with Since (our first check that saw it closed) and CheckedAt (the
+// latest). "unconfirmed" means our last checks got no answer, so its absence does not
+// mean bet365 closed it.
+type Bet365V2MissingMarket struct {
+	Reason    *string `json:"reason,omitempty"`
+	Since     *string `json:"since,omitempty"`
+	CheckedAt *string `json:"checkedAt,omitempty"`
 }
 
 // Bet365V2MarketSource is one entry of V2Meta.MarketSources: where an entry in a

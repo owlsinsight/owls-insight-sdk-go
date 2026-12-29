@@ -457,8 +457,8 @@ type SgpBuildParams struct {
 	// other book, such as BetMGM NFL's "6:43680" (send it unquoted).
 	EventID string `json:"eventId"`
 	// Book is "fanduel", "draftkings", "hardrock", "betrivers", "ballybet",
-	// "betmgm", "caesars", "bet365", "betparx", "thescore" or "fanatics". Any other
-	// value is a 400 with code SGP_BOOK_UNSUPPORTED; a book above the plan's minimum is a 403
+	// "betmgm", "caesars", "bet365", "betparx", "thescore", "fanatics" or "novig".
+	// Any other value is a 400 with code SGP_BOOK_UNSUPPORTED; a book above the plan's minimum is a 403
 	// SGP_BOOK_TIER_REQUIRED (see BuildSgp).
 	Book string `json:"book"`
 	// Legs holds 2 to 12 legs.
@@ -526,8 +526,8 @@ type SgpCompareParams struct {
 	Legs []SgpLeg `json:"legs"`
 	// Books are the books to ask ("fanduel", "draftkings", "hardrock",
 	// "betrivers", "ballybet", "betmgm", "caesars", "bet365", "betparx",
-	// "thescore", "fanatics"). Empty means every book but betparx, thescore and
-	// fanatics, which are asked only when named here. A book above the plan's minimum comes back with Status
+	// "thescore", "fanatics", "novig"). Empty means every book but betparx, thescore,
+	// fanatics and novig, which are asked only when named here. A book above the plan's minimum comes back with Status
 	// "tier-required".
 	Books []string `json:"books,omitempty"`
 	// DeadlineMs is how long to wait for the books, 1000 to 15000 ms. 0 sends

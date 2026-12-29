@@ -36,6 +36,15 @@ const (
 	// map[string]map[string]any{"mybookie": {"nba": "*", "changedMarketsOnly": true}};
 	// it then replaces V2EventName("mybookie") for those sports.
 	EventMyBookieMarketsV2Update = "mybookie-markets-v2-update"
+	// EventFanDuelPropsChanges and EventCaesarsPropsChanges are the changes-only
+	// props streams (PropsFilter.ChangesOnly), payload PropsChangesPayload. Full
+	// true (always the first message, sometimes a later one) means replace
+	// everything held for the book. Otherwise, for each game in Games drop the rows
+	// in RemovedPropIds and put each row of Props in place by PropID, keeping every
+	// row when one message repeats an id; Full on a game means replace that game's
+	// rows. Then drop every game in RemovedGames.
+	EventFanDuelPropsChanges = "fanduel-props-changes"
+	EventCaesarsPropsChanges = "caesars-props-changes"
 	// EventFanDuelV2Core is FanDuel NBA price changes within about a second, payload
 	// FanDuelV2CoreUpdate: moneyline, spread and total plus main-line points,
 	// rebounds, assists and threes props, prices and lines only. It is sent to every
@@ -91,6 +100,7 @@ func knownEvents() map[string]bool {
 		EventPS3838Realtime, EventServerHeartbeat, EventServerNotice, EventProphetXUpdate,
 		EventOneXBetUpdate, EventScoresUpdate, EventPlaysUpdate, EventFanaticsMarketsBooksV2Update,
 		EventMyBookieMarketsV2Update, EventFanDuelV2Core,
+		EventFanDuelPropsChanges, EventCaesarsPropsChanges,
 		EventSubscribed, EventError,
 	} {
 		known[n] = true

@@ -4,6 +4,19 @@ All notable changes to this module are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the module uses
 [semantic versioning](https://semver.org/).
 
+## [0.20.0] - 2026-12-29
+
+### Added
+
+- **Novig same game parlays** (`Book: "novig"`; nfl, nba, nhl, ncaaf and ncaab, before the game).
+  Novig charges a parlay fee on top of the stake: `Sgp` is the price after it (`FeeIncluded`) and
+  `Sgp.BeforeFee` the price before it. `CompareSgp` and `BatchSgp` ask it only when named.
+- **Changes-only props** for FanDuel and Caesars: `PropsFilter.ChangesOnly`, with
+  `EventFanDuelPropsChanges`, `EventCaesarsPropsChanges` and `PropsChangesPayload`.
+- **MyBookie live only**: `GetMyBookieV2Live`.
+- **BetMGM v2 soccer** (whole games before kickoff, by league) and **bet365 v2 darts** (by league,
+  with `V2Meta.MissingMarkets`), both through `GetV2`.
+
 ## [0.19.0] - 2026-12-25
 
 ### Added

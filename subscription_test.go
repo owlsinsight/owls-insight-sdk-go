@@ -170,7 +170,7 @@ func TestSubscriptionMatchesTheSpec(t *testing.T) {
 		Esports: true, EsportsRealtime: map[string]EsportsRealtimeFilter{}, ProphetX: true, V2: map[string]map[string]any{},
 		OneXBetSoccer: Ptr(true), Scores: true, Plays: true, Realtime: &RealtimeFeeds{},
 	}
-	props := PropsFilter{Sports: []string{"nba"}, Games: []string{"g"}, Categories: []string{"points"}}
+	props := PropsFilter{Sports: []string{"nba"}, Games: []string{"g"}, Categories: []string{"points"}, ChangesOnly: true}
 	for _, bad := range []string{
 		subscriptionKeyMismatch(t, schemas, "SubscribeOptions", full),
 		subscriptionKeyMismatch(t, schemas, "PropsSubscribeOptions", props),
