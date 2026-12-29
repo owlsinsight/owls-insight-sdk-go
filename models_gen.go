@@ -1120,7 +1120,7 @@ type DabbleV2BookSubscription struct {
 	Wnba   *json.RawMessage `json:"wnba,omitempty"`
 }
 
-// DayScheduleBuildWindow The days the schedule is built for: three UTC days back to nine ahead.
+// DayScheduleBuildWindow The days the schedule is built for: three UTC days back to twelve ahead.
 type DayScheduleBuildWindow struct {
 	From *string `json:"from,omitempty"`
 	To   *string `json:"to,omitempty"`
