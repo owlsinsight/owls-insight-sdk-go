@@ -92,6 +92,9 @@ func WithSubscription(sub Subscription) StreamOption {
 // The stream remembers its reconnect delays across calls to Run, so a loop that
 // calls Run again after it returns cannot connect faster than the stream would
 // on its own.
+//
+// A stream made with [WithResume] also hands the server its last position on
+// every reconnect, so the server can send the frames it missed.
 type Stream struct {
 	c         *Client
 	t         timing
@@ -106,6 +109,7 @@ type Stream struct {
 	refused      refusalState // refusal retry schedule
 	retryPending bool         // the next attempt is a refusal retry
 	notBefore    time.Time    // no attempt before this
+	handedCursor bool         // the last handshake sent handed a resume cursor back
 
 	// sendLock orders the replay on connect and the send methods: a
 	// subscription sent while connecting is never overtaken by the older one,
@@ -117,6 +121,15 @@ type Stream struct {
 	props    []propsSub      // props subscriptions in force, in first-subscribe order
 	pending  map[string]bool // acknowledgements still awaited after a replay
 	ackTimer *time.Timer
+	// Resume (WithResume), under mu. See resume.go.
+	resume       bool                // set once, by WithResume
+	cursor       string              // the newest cursor read off a connection; "" until one, and after a Run whose context ended
+	gen          uint64              // counts connections, so an event knows which one it came from
+	waitingGen   uint64              // the open connection that handed a cursor back and whose answer has not been read yet; 0 otherwise
+	waitingSince time.Time           // when that connection opened, moved on by the time spent handing its events to handlers that were behind
+	handingSince time.Time           // when Run began waiting for room in the queue for an event of that connection; zero while it is not
+	givenUp      map[uint64]struct{} // connections given up on (open resumingMax without the answer) while their connect event was still queued: that event does not turn Resuming on
+	resumingGen  uint64              // the connection whose events the handlers are being given, from its connect event to its answer or its disconnect, when it handed a cursor back; 0 otherwise
 
 	hmu      sync.RWMutex
 	handlers map[string][]*handler
@@ -132,6 +145,10 @@ type handler struct{ fn func(json.RawMessage) }
 type event struct {
 	name string
 	data json.RawMessage
+	gen  uint64 // the connection it belongs to; 0 for a refused attempt's connect_error
+	// local marks the SDK's own connect and disconnect events; asked, on a connect
+	// event, that the handshake handed a resume cursor back.
+	local, asked bool
 }
 
 // Stream returns a new, unconnected stream. Call Run to connect.
@@ -394,7 +411,8 @@ func (s *Stream) send(conn *sio.Conn, name string, arg json.RawMessage) error {
 //
 // Only one Run may be active at a time. Once ctx ends, events still queued are
 // dropped, and Run returns when the handler running at that moment (if any) has
-// returned.
+// returned. With WithResume, ending ctx also forgets the stream's position (see
+// WithResume).
 func (s *Stream) Run(ctx context.Context) error {
 	if s.initErr != nil {
 		return s.initErr
@@ -417,6 +435,7 @@ func (s *Stream) Run(ctx context.Context) error {
 	defer func() {
 		close(queue)
 		<-drained
+		s.endRun(ctx.Err() != nil)
 	}()
 
 	connected := false // at least one connection in this Run
@@ -436,7 +455,7 @@ func (s *Stream) Run(ctx context.Context) error {
 			var refusal *RefusalError
 			isRefusal := errors.As(err, &refusal)
 			if isRefusal {
-				s.lifecycle(ctx, queue, EventConnectError, refusal.raw)
+				s.lifecycle(ctx, queue, event{name: EventConnectError, data: refusal.raw})
 			}
 			// A failed attempt counts as a drop of a young connection.
 			s.shortDrops++
@@ -456,7 +475,7 @@ func (s *Stream) Run(ctx context.Context) error {
 		connected = true
 		s.refused.attempt = 0
 		started := time.Now()
-		err = s.serve(ctx, conn, queue)
+		gen, err := s.serve(ctx, conn, queue)
 		if time.Since(started) >= s.t.stableAfter {
 			s.shortDrops = 0
 		} else {
@@ -467,7 +486,7 @@ func (s *Stream) Run(ctx context.Context) error {
 			return ctx.Err()
 		}
 		reason, _ := json.Marshal(map[string]string{"reason": err.Error()})
-		s.lifecycle(ctx, queue, EventDisconnect, reason)
+		s.lifecycle(ctx, queue, event{name: EventDisconnect, data: reason, gen: gen, local: true})
 		if errors.Is(err, ErrServerDisconnect) {
 			return err
 		}
@@ -539,6 +558,16 @@ func (s *Stream) dial(ctx context.Context) (*sio.Conn, error) {
 	s.mu.Lock()
 	if s.desired != nil {
 		auth["subscription"] = s.desired
+	}
+	s.handedCursor = false
+	if s.resume {
+		// true while the stream holds no cursor, else the newest one.
+		if s.cursor != "" {
+			auth["resume"] = s.cursor
+			s.handedCursor = true
+		} else {
+			auth["resume"] = true
+		}
 	}
 	s.mu.Unlock()
 
@@ -638,7 +667,7 @@ func refusalFrom(ce *sio.ConnectError) *RefusalError {
 
 // serve runs one connection: it sends the stored subscriptions, then reads until
 // the connection ends.
-func (s *Stream) serve(ctx context.Context, conn *sio.Conn, queue chan<- event) error {
+func (s *Stream) serve(ctx context.Context, conn *sio.Conn, queue chan<- event) (uint64, error) {
 	// Reads use a context of their own: cancelling a read closes the connection,
 	// and on ctx's end the disconnect below must still be sent.
 	readCtx, cancelRead := context.WithCancel(context.Background())
@@ -655,7 +684,7 @@ func (s *Stream) serve(ctx context.Context, conn *sio.Conn, queue chan<- event) 
 	})
 	defer watchdog.Stop()
 
-	s.attach(conn)
+	gen, asked := s.attach(conn)
 	defer s.detach(conn)
 
 	// On ctx's end: a Socket.IO disconnect, then a normal close. Deferred after
@@ -672,18 +701,18 @@ func (s *Stream) serve(ctx context.Context, conn *sio.Conn, queue chan<- event) 
 	}()
 
 	sid, _ := json.Marshal(map[string]string{"sid": conn.SID})
-	s.lifecycle(ctx, queue, EventConnect, sid)
+	s.lifecycle(ctx, queue, event{name: EventConnect, data: sid, gen: gen, local: true, asked: asked})
 
 	for {
 		frame, err := conn.Read(readCtx)
 		if err != nil {
 			switch {
 			case ctx.Err() != nil:
-				return ctx.Err()
+				return gen, ctx.Err()
 			case silent.Load():
-				return fmt.Errorf("owls: no ping from the server in %v", liveness)
+				return gen, fmt.Errorf("owls: no ping from the server in %v", liveness)
 			}
-			return fmt.Errorf("owls: connection lost: %w", err)
+			return gen, fmt.Errorf("owls: connection lost: %w", err)
 		}
 		p, err := sio.Parse(frame)
 		if err != nil {
@@ -696,42 +725,71 @@ func (s *Stream) serve(ctx context.Context, conn *sio.Conn, queue chan<- event) 
 			err := conn.Write(wctx, sio.Pong)
 			cancel()
 			if err != nil {
-				return fmt.Errorf("owls: answer ping: %w", err)
+				return gen, fmt.Errorf("owls: answer ping: %w", err)
 			}
 		case sio.KindClose:
-			return errors.New("owls: the server closed the transport")
+			return gen, errors.New("owls: the server closed the transport")
 		case sio.KindDisconnect:
-			return ErrServerDisconnect
+			return gen, ErrServerDisconnect
 		case sio.KindConnectError:
-			return errors.New("owls: the server refused the connection after connecting")
+			return gen, errors.New("owls: the server refused the connection after connecting")
 		case sio.KindEvent:
 			s.acked(conn, p.Name)
-			select {
-			case queue <- event{name: p.Name, data: p.Data}:
-			case <-ctx.Done():
-				return ctx.Err()
+			if p.Name == EventResume || p.Name == EventResumeCursor {
+				s.readResume(gen, p.Name, p.Data)
+			}
+			if !s.enqueue(ctx, queue, event{name: p.Name, data: p.Data, gen: gen}) {
+				return gen, ctx.Err()
 			}
 		}
 	}
 }
 
+// enqueue hands ev to the handlers' queue, waiting for room while they are behind.
+// It reports false when ctx ended first. Time spent waiting is the handlers', not
+// the server's: it is taken off the limit for the resume answer (resume.go).
+func (s *Stream) enqueue(ctx context.Context, queue chan<- event, ev event) bool {
+	select {
+	case queue <- ev:
+		return true
+	default:
+	}
+	s.handingOver(ev.gen, true)
+	defer s.handingOver(ev.gen, false)
+	select {
+	case queue <- ev:
+		return true
+	case <-ctx.Done():
+		return false
+	}
+}
+
 // attach makes conn the stream's connection and sends the stored subscription and
-// props subscriptions on it, then waits for their acknowledgements.
-func (s *Stream) attach(conn *sio.Conn) {
+// props subscriptions on it, then waits for their acknowledgements. It returns the
+// connection's number, which its events carry, and whether its handshake handed a
+// resume cursor back.
+func (s *Stream) attach(conn *sio.Conn) (gen uint64, asked bool) {
 	s.sendLock <- struct{}{}
 	defer s.unlockSend()
 	s.mu.Lock()
 	s.conn = conn
+	s.gen++
+	gen, asked = s.gen, s.handedCursor
+	s.waitingGen = 0
+	if asked {
+		s.waitingGen, s.waitingSince = gen, time.Now()
+	}
 	desired, props := s.desired, append([]propsSub(nil), s.props...)
 	s.mu.Unlock()
 	pending := s.sendStored(conn, desired, props, nil)
 	if len(pending) == 0 {
-		return
+		return gen, asked
 	}
 	s.mu.Lock()
 	s.pending = pending
 	s.ackTimer = time.AfterFunc(s.t.ackTimeout, func() { s.resendUnacked(conn) })
 	s.mu.Unlock()
+	return gen, asked
 }
 
 // sendStored emits the stored subscriptions whose acknowledgement is in only (all
@@ -796,6 +854,9 @@ func (s *Stream) detach(conn *sio.Conn) {
 	if s.conn == conn {
 		s.conn = nil
 	}
+	s.expireWaitLocked() // open past the limit without its answer: given up on
+	s.waitingGen = 0     // its answer, if it never came, is not coming now
+	s.handingSince = time.Time{}
 	s.pending = nil
 	if s.ackTimer != nil {
 		s.ackTimer.Stop()
@@ -805,14 +866,12 @@ func (s *Stream) detach(conn *sio.Conn) {
 	conn.CloseNow()
 }
 
-func (s *Stream) lifecycle(ctx context.Context, queue chan<- event, name string, data json.RawMessage) {
-	select {
-	case queue <- event{name: name, data: data}:
-	case <-ctx.Done():
-	}
+func (s *Stream) lifecycle(ctx context.Context, queue chan<- event, ev event) {
+	s.enqueue(ctx, queue, ev)
 }
 
 func (s *Stream) dispatch(ev event) {
+	s.noteDelivery(ev) // before the handlers: Resuming is false inside a resume handler
 	s.hmu.RLock()
 	hs := s.handlers[ev.name]
 	s.hmu.RUnlock()

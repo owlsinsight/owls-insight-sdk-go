@@ -62,8 +62,8 @@
   },
   "info": {
     "title": "Owls Insight WebSocket",
-    "version": "0.105.0",
-    "x-owls-manifest-commit": "69415eb72"
+    "version": "0.106.0",
+    "x-owls-manifest-commit": "f91b93c39"
   },
   "serverEvents": {
     "1xbet-update": {
@@ -574,6 +574,18 @@
       "documented": true,
       "payload": {
         "$ref": "openapi.json#/components/schemas/V2Update"
+      }
+    },
+    "resume": {
+      "documented": false,
+      "payload": {
+        "$ref": "openapi.json#/components/schemas/ResumeResult"
+      }
+    },
+    "resume-cursor": {
+      "documented": false,
+      "payload": {
+        "$ref": "openapi.json#/components/schemas/ResumeCursor"
       }
     },
     "scores-update": {

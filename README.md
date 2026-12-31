@@ -1009,6 +1009,66 @@ the server's `retryAfterMs`, a `Retry-After`, or the dropped-connection backoff)
 around `Run` cannot connect faster than the stream would on its own. Network errors
 never contain your API key.
 
+**Resume after a reconnect.** A reconnect normally starts from nothing: what was sent
+while the stream was away is gone, and you load your state again. A stream made with
+`owls.WithResume()` hands the server its last position on every reconnect, and the server
+sends the frames it missed, as ordinary events, before live delivery goes on:
+
+```go
+s := c.Stream(owls.WithResume(), owls.WithSubscription(owls.Subscription{
+	Sports: []string{"nba"},
+	Scores: []string{"nba"},
+	V2:     map[string]map[string]any{"fanduel": {"nba": "*"}},
+}))
+s.OnResume(func(r *owls.ResumeResult, err error) {
+	if err != nil || r.Status == nil {
+		return
+	}
+	switch *r.Status {
+	case owls.ResumeStatusResumed:
+		// Every stream continued: the frames you missed arrived before this event.
+	case owls.ResumeStatusPartial:
+		for _, item := range r.Reload { // load only these again over REST
+			if item.Stream != nil && item.Reason != nil {
+				log.Printf("reload %s: %s", *item.Stream, *item.Reason)
+			}
+		}
+	default:
+		// ResumeStatusFresh (no position was handed in: a first connect, or a
+		// reconnect made before one arrived), ResumeStatusReload or
+		// ResumeStatusUnavailable: load your state as on any connect.
+		log.Printf("load everything: %s", *r.Status)
+	}
+})
+```
+
+- **What is continued:** `pinnacle-realtime`, `scores-update`, `plays-update` and most v2
+  events, for up to 60 seconds; the busiest v2 books (FanDuel among them) for a shorter
+  time. A stream whose missed frames no longer fit is listed in `Reload` with the reason.
+- **Never continued:** `ps3838-realtime`, Kalshi, Polymarket, Hard Rock and the DraftKings
+  live and board rooms. A `partial` or `reload` answer lists them in `Reload`.
+- **Outside resume:** `odds-update`, the props events and `esports-update` send a snapshot
+  when you subscribe on a new connection already. `prophetx-update`, `1xbet-update` and the esports realtime
+  events are never sent again: after any reconnect, load those as on any connect.
+- **Resume continues a subscription the stream sent.** Give it one with
+  `owls.WithSubscription`, or call `Subscribe` right after it connects (the stream sends it
+  again on every reconnect). A stream left on the server's default subscription can be told
+  to load everything again (`reload`, reason `no-subscription`).
+- **Replay is at least once, and in order within a stream.** Frames you received shortly
+  before the drop can arrive again (usually the last second or two, at times more), and a
+  frame that arrives before the `resume` event of
+  its connection can be up to `WindowMs` old. `s.Resuming()` is true while your handlers
+  are being given the frames of a connection that handed a position back, until its
+  `resume` event has reached them: act on prices after it.
+- **The stream keeps the position for you,** for as long as the context you gave `Run`
+  lives. A `Run` that returned by itself (a server disconnect, a refusal) had given your
+  handlers everything first, so the next `Run` hands the position back: keep your state,
+  or use a new `Stream` to start over. Ending the context drops the events still queued
+  and forgets the position, so the next `Run` is answered `fresh`. `s.ResumeCursor()` is
+  there for logging.
+- While resume is switched off on our side the answer is `unavailable`, and everything
+  else works as without it.
+
 **Connection limits.** The API allows a small number of WebSocket connection attempts
 per IP address per minute (every connect, reconnect and refused attempt counts) and
 blocks the whole address, REST included, for 10 minutes when they are exceeded. Every

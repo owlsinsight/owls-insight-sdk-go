@@ -65,6 +65,50 @@ func ExampleClient_Stream() {
 	}
 }
 
+// A stream that continues after a reconnect: the server sends the frames it missed
+// and then says, per stream, what it continued and what to load again.
+func ExampleWithResume() {
+	c, err := owls.NewClient(os.Getenv("OWLS_INSIGHT_API_KEY"))
+	if err != nil {
+		log.Fatal(err)
+	}
+	s := c.Stream(owls.WithResume(), owls.WithSubscription(owls.Subscription{
+		Sports: []string{"nba"},
+		Scores: []string{"nba"},
+		V2:     map[string]map[string]any{"fanduel": {"nba": "*"}},
+	}))
+	s.OnResume(func(r *owls.ResumeResult, err error) {
+		if err != nil || r.Status == nil {
+			return
+		}
+		switch *r.Status {
+		case owls.ResumeStatusResumed:
+			// Every stream continued: the frames you missed arrived before this event.
+		case owls.ResumeStatusPartial:
+			for _, item := range r.Reload { // load only these again over REST
+				if item.Stream != nil && item.Reason != nil {
+					log.Printf("reload %s: %s", *item.Stream, *item.Reason)
+				}
+			}
+		default:
+			// ResumeStatusFresh (no position was handed in: a first connect, or a
+			// reconnect made before one arrived), ResumeStatusReload or
+			// ResumeStatusUnavailable: load your state as on any connect.
+			log.Printf("load everything: %s", *r.Status)
+		}
+	})
+	s.On(owls.EventScoresUpdate, func(raw json.RawMessage) {
+		// While Resuming, a frame can be one the server is sending again: apply it
+		// to your state, and act on prices once it is false.
+		log.Printf("scores frame, %d bytes, catching up: %v", len(raw), s.Resuming())
+	})
+	ctx, cancel := context.WithTimeout(context.Background(), time.Minute)
+	defer cancel()
+	if err := s.Run(ctx); err != nil && !errors.Is(err, context.DeadlineExceeded) {
+		log.Print(err)
+	}
+}
+
 func ExampleClient_IterHistoryOdds() {
 	c, err := owls.NewClient(os.Getenv("OWLS_INSIGHT_API_KEY"))
 	if err != nil {

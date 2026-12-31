@@ -4,6 +4,24 @@ All notable changes to this module are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the module uses
 [semantic versioning](https://semver.org/).
 
+## [0.21.0] - 2026-12-30
+
+### Added
+
+- **Resume after a reconnect** (`owls.WithResume()`; off unless you ask for it). On every
+  reconnect the stream hands the server its last position, and the server sends the frames you
+  missed before live delivery goes on. `OnResume` is called once per connection with a
+  `*ResumeResult`: `Status` is `ResumeStatusFresh`, `ResumeStatusResumed`, `ResumeStatusPartial`,
+  `ResumeStatusReload` or `ResumeStatusUnavailable`. Only `ResumeStatusResumed` means you missed
+  nothing. On `ResumeStatusPartial`, reload the streams listed in `Reload`; on the other three,
+  load your state as on any connect. `s.Resuming()` is true from the reconnect until your
+  handlers have the answer, and `s.ResumeCursor()` is the position. README, "Resume after a
+  reconnect".
+- From the spec: `Matched` and `TeamID` on `NormalizeResult` and `NormalizeResponse`. `Matched` is
+  true when the name resolved to a team on our roster for that sport; when it is false, `Canonical`
+  is your input, tidied, and should not be used as a join key. `TeamID` is the roster id of the
+  matched team, nil when `Matched` is false.
+
 ## [0.20.0] - 2026-12-29
 
 ### Added

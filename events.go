@@ -50,6 +50,18 @@ const (
 	// rebounds, assists and threes props, prices and lines only. It is sent to every
 	// fanduel v2 subscription for the sport, beside V2EventName("fanduel").
 	EventFanDuelV2Core = "fanduel-v2-core"
+	// EventResume is the server's answer to a stream opened with WithResume, once
+	// per connection: what it continued after a reconnect and what to reload.
+	// Payload ResumeResult ([Stream.OnResume] decodes it). It usually comes as soon
+	// as the subscription reaches the server; a busy server can take about 13
+	// seconds to finish a replay, and one that is not hearing the feed at that
+	// moment answers when it does, within about 8 seconds. Data flows meanwhile.
+	EventResume = "resume"
+	// EventResumeCursor is the stream's position in the feed, on a stream opened
+	// with WithResume: about once a second after an EventResume that carries a
+	// cursor (none follows ResumeStatusUnavailable). Payload ResumeCursor. The
+	// stream keeps the newest one itself.
+	EventResumeCursor = "resume-cursor"
 	// EventSubscribed acknowledges subscribe and update-subscription with the
 	// subscription in force.
 	EventSubscribed = "subscribed"
@@ -101,6 +113,7 @@ func knownEvents() map[string]bool {
 		EventOneXBetUpdate, EventScoresUpdate, EventPlaysUpdate, EventFanaticsMarketsBooksV2Update,
 		EventMyBookieMarketsV2Update, EventFanDuelV2Core,
 		EventFanDuelPropsChanges, EventCaesarsPropsChanges,
+		EventResume, EventResumeCursor,
 		EventSubscribed, EventError,
 	} {
 		known[n] = true

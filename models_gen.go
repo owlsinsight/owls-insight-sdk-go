@@ -3676,10 +3676,16 @@ type NormalizeBatchResponse struct {
 
 // NormalizeResponse defines model for NormalizeResponse.
 type NormalizeResponse struct {
-	Canonical  *string `json:"canonical,omitempty"`
-	Input      *string `json:"input,omitempty"`
+	Canonical *string `json:"canonical,omitempty"`
+	Input     *string `json:"input,omitempty"`
+
+	// Matched See NormalizeResult.matched.
+	Matched    *bool   `json:"matched,omitempty"`
 	Simplified *string `json:"simplified,omitempty"`
 	Sport      *string `json:"sport,omitempty"`
+
+	// TeamID See NormalizeResult.teamId.
+	TeamID *string `json:"teamId,omitempty"`
 }
 
 // NormalizeResult defines model for NormalizeResult.
@@ -3687,8 +3693,17 @@ type NormalizeResult struct {
 	Canonical *string `json:"canonical,omitempty"`
 	Input     *string `json:"input,omitempty"`
 
+	// Matched True when the name resolved to a team on our roster for that sport; `canonical` is then
+	// that team's one name. False when nothing matched: `canonical` is your input, tidied, and
+	// should not be used as a join key. Always false for a sport with no roster (tennis).
+	Matched *bool `json:"matched,omitempty"`
+
 	// Simplified Simplified form (noise words stripped, lowercased). Only for soccer/tennis.
 	Simplified *string `json:"simplified,omitempty"`
+
+	// TeamID The roster id of the matched team, the same value as `home_team_id` / `away_team_id` on
+	// the odds endpoints. Absent, never null, when `matched` is false.
+	TeamID *string `json:"teamId,omitempty"`
 }
 
 // OddsEvent defines model for OddsEvent.
@@ -6504,6 +6519,80 @@ type ResultsResponse struct {
 	Sport     *string      `json:"sport,omitempty"`
 	Success   *bool        `json:"success,omitempty"`
 	Timestamp *string      `json:"timestamp,omitempty"`
+}
+
+// ResumeCursor `resume-cursor`: your position in the feed, about once a second after a `resume` answer that carries a cursor. The client keeps it for you.
+type ResumeCursor struct {
+	Cursor *string `json:"cursor,omitempty"`
+}
+
+// ResumeReloadReason Why a stream, or a whole resume, was not continued. New values can be added.
+type ResumeReloadReason = string
+
+// ResumeResult `resume`: the answer to a connection that asked to resume, once per connection. It usually comes
+// as soon as your subscription reaches the server. A connection that sends none is answered
+// 5 seconds in, from the server's default subscription, and can be told to reload everything
+// (reason `no-subscription`): resume continues a subscription you sent, so send yours
+// when you connect or right after. A busy server can take
+// up to about 13 seconds to finish a replay, and a
+// server that is not hearing the feed at that moment (it has only just started listening,
+// or its feed connection is coming back) answers when it hears it, within about 8 seconds:
+// about 21 seconds at the very worst. Data flows meanwhile.
+//
+//   - `fresh`: the client handed no position in, so there was nothing to continue: a first
+//     connect, or a reconnect when it held none (for example after a connection answered
+//     `unavailable`). Load your state as on any connect.
+//   - `resumed`: every stream of your subscription that resume covers was continued. The
+//     frames you missed arrived, as ordinary events, before this one.
+//   - `partial`: the streams in `streams` were continued; reload only the ones in `reload`.
+//   - `reload`: nothing was continued (`reason` says why). Reload your state as on any connect.
+//   - `unavailable`: no resume on this connection (it is switched off, the server is shutting
+//     down, or it was not hearing the feed in time). Reload as on any connect. No cursor
+//     arrives on this connection; the client keeps the one it had, if any, for the next
+//     reconnect.
+//
+// Cursors can stop arriving on a live connection: the server sends none while it cannot
+// vouch for one (it missed part of the feed, or it is shutting down). The client keeps the
+// last one, and the next reconnect is replayed from there or told to reload.
+//
+// Replay is at least once and in order within a stream: frames you received shortly before
+// the drop (since your last cursor: usually the last second or two, at times more) arrive
+// again first, then everything after them. A frame is either the
+// whole state of what it names or a change you merge by id, so applying them in the
+// order received ends in the right state. A frame that arrives before this event can be
+// up to `windowMs` old: act on prices once this event has arrived (the client's resuming
+// flag is true until then). The answer covers the subscription in force when it is sent.
+// `odds-update`, the props events and `esports-update` send a snapshot when you
+// subscribe on a new connection and are never listed here. `prophetx-update`, `1xbet-update` and the esports
+// realtime events are never sent again: after any reconnect load those as on any connect,
+// whatever this answer says.
+type ResumeResult struct {
+	// Cursor Your position now. An answer that carries it is followed by `resume-cursor` events; an
+	// answer without it promises none (the server could not vouch for a position, resume is off
+	// on it, or it is shutting down), though they can still start later. The client keeps the
+	// newest cursor it has either way.
+	Cursor *string `json:"cursor,omitempty"`
+
+	// Reason Why a stream, or a whole resume, was not continued. New values can be added.
+	Reason *ResumeReloadReason `json:"reason,omitempty"`
+
+	// Reload Streams to reload from REST, each with the reason.
+	Reload []struct {
+		// Reason Why a stream, or a whole resume, was not continued. New values can be added.
+		Reason *ResumeReloadReason `json:"reason,omitempty"`
+		Stream *string             `json:"stream,omitempty"`
+	} `json:"reload,omitempty"`
+
+	// Replayed Frames sent again before this event.
+	Replayed *float64 `json:"replayed,omitempty"`
+	Status   *string  `json:"status,omitempty"`
+
+	// Streams Streams that were continued: `realtime:pinnacle:{sport}`, `scores:{sport}`, `plays:{sport}`, `v2:{book}:{sport}:{league or *}`.
+	Streams []string `json:"streams,omitempty"`
+
+	// WindowMs The longest the server holds a stream, in milliseconds. It is the configured maximum, the
+	// same in every answer: a stream it held for less than you were away is in `reload`.
+	WindowMs *float64 `json:"windowMs,omitempty"`
 }
 
 // ScheduleResponse Response from GET /{sport}/schedule (upcoming games).
