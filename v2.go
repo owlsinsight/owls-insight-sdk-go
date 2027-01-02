@@ -34,7 +34,8 @@ func (c *Client) GetV2(ctx context.Context, book, sport, league string) (*V2Book
 //   - Polymarket US ("polymarketus") serves an event's full market catalog as
 //     "full-<eventSlug>": GetV2Markets(ctx, "polymarketus", "nfl", "nfl", "full-*").
 //   - OnyxOdds ("onyxodds") serves each game's whole catalog as "full-<ojId>":
-//     GetV2Markets(ctx, "onyxodds", "nba", "", "full-*").
+//     GetV2Markets(ctx, "onyxodds", "nba", "", "full-*"). Cloudbet ("cloudbet") does the
+//     same for a few games in play or about to start, as "full-<eventId>".
 //
 // Prop Builder ("propbuilder") keys its entries family first, so
 // GetV2Markets(ctx, "propbuilder", "nfl", "", "ou-*,ss-*") returns every Over/Under

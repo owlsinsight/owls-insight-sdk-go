@@ -248,8 +248,8 @@ for marketID, raw := range markets {
 A new v2 book needs no SDK release; pass its key as the URL has it, including one that
 starts with a digit (`4casters`, `888sport`). `owls.V2EventName(book)` gives its
 WebSocket event (`<book>-v2-update`, except BetOnline's `betonline-realtime`). Some
-books are REST only and send no event: 888sport, betmgm, bookmaker, courtside, hardrock, novig, og, pick6,
-polymarketus, stake, underdog and underdogpredict. `mma` is REST only on kalshi and polymarket, whose events
+books are REST only and send no event: 888sport, betmgm, bookmaker, borgata, bwin, coral, courtside,
+gemini, hardrock, ladbrokes, novig, og, pick6, polymarketus, stake, underdog and underdogpredict. `mma` is REST only on kalshi and polymarket, whose events
 carry their other sports. Every v2 event decodes into `owls.V2Update`. Books differ
 in what they send, so `Markets` (a list of `{marketId, hash, kind, data}` or a count),
 `Timestamp` (epoch milliseconds or an ISO string), `Events`, `Data`, `Raw` and the
@@ -265,7 +265,8 @@ DraftKings `props-*` (its US-sport player props), `tab-*` (further market tabs),
 `yourway-*` (nba and nfl), Fanatics `extra-*` (nba and nhl), Bovada `props-*`, theScore
 Bet and Courtside `ev-*`,
 Fanatics Markets `books-*` (its live order books), Polymarket US `full-*` (each event's full market catalog), OnyxOdds
-`full-*` (each game's whole catalog) and bet365 and bet365us `betbuilder-*` (soccer Bet
+`full-*` (each game's whole catalog), Cloudbet `full-*` (every market of a few games in play or about to
+start) and bet365 and bet365us `betbuilder-*` (soccer Bet
 Builder markets) and `futures-*` (futures boards). On a default request `Meta.DefaultExcluded` says how
 many entries were left out and the `marketIds` value that includes them (bet365 and
 bet365us send a bare count there, which it does not hold: it stays nil); with a filter,
@@ -536,6 +537,21 @@ naming the entries each contributed). `Meta.Status` reads `stale` past 120 secon
 (`sleeper-v2-update`, ...) sends the games that changed, each whole, in batches each second,
 with `RemovedIds`; nothing is sent on subscribe, so load the board on every `connect`.
 Subscribe with `V2: map[string]map[string]any{"prizepicks": {"nba": "*", "soccer": []string{"epl"}}}`.
+
+**Books that share a trading platform** carry the same or nearly the same prices, so do not count them as
+independent opinions:
+
+- `fourwinds`, `desertdiamond`, `unibet`, `leovegas`, `paf`, `atg`, `svenskaspel` and `jacks` run on the platform of `betrivers`,
+  `ballybet` and `betparx`. The shape (`{event, betOffers}` per event id) and the event ids are the same; pass
+  a league for a complete board.
+- `borgata` carries `betmgm`'s prices, and `bwin` mostly does.
+- `ladbrokes` and `coral` are sister brands whose prices mostly match.
+
+**Prices of the new books, as each book sends them.** `gemini` and `robinhood` are prediction markets: prices
+are strings from 0 to 1 per $1 contract, not American odds. `ladbrokes` and `coral` send `priceNum`,
+`priceDen` and `priceDec` as strings. `cloudbet` and `jazzsports` send decimal odds. `matchbook` is a betting
+exchange: each runner's `prices` hold `side` `back` (you can bet on it at that price) and `lay` (you can bet
+against it), with `available-amount` in USD; its commission is not in the prices, and its ids are strings.
 
 **Smarkets** (book `smarkets`) is a UK betting exchange, soccer only: a curated set of major
 competitions keyed `epl`, `laliga`, `champions-league`, ... (`GetV2Leagues(ctx, "smarkets",

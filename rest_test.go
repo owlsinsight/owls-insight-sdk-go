@@ -199,6 +199,10 @@ func TestRequestPaths(t *testing.T) {
 			return err
 		}, "/api/v1/history/odds?eventId=e&limit=10&opening=true"},
 		{func() error {
+			_, err := c.GetHistoryOdds(ctx, HistoryOddsParams{EventID: "e", Opening: true, MondayOpening: true})
+			return err
+		}, "/api/v1/history/odds?eventId=e&opening=monday"},
+		{func() error {
 			_, err := c.GetInjuries(ctx, "nfl", &InjuriesParams{Status: []string{"out", "doubtful"}, IncludeActive: true})
 			return err
 		}, "/api/v1/nfl/injuries?includeActive=true&status=out%2Cdoubtful"},

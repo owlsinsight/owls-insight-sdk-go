@@ -177,6 +177,10 @@
           "playerStats"
         ]
       },
+      "AtgV2BookSubscription": {
+        "$ref": "#/components/schemas/BetriversV2BookSubscription",
+        "description": "Per-book subscription shape for ATG v2 events: `'*'` or league keys, as {@link BetriversV2BookSubscription}."
+      },
       "BallybetV2BookSubscription": {
         "$ref": "#/components/schemas/BetriversV2BookSubscription",
         "description": "Per-book subscription shape for Bally Bet v2 events (`ballybet-v2-update`).\nThe same 25 sports as {@link BetriversV2BookSubscription}. Use `'*'` for a\nwhole sport or exact league keys from\n{@link OwlsInsightRest.getBallyBetV2Leagues }; Bally Bet's price boosts are\nunder `specials` (e.g. `{ specials: ['nfl-boosts'] }`)."
@@ -2055,6 +2059,43 @@
           "yahoo"
         ]
       },
+      "CloudbetV2BookSubscription": {
+        "description": "Per-sport filter for `v2: { cloudbet: {...} }`: `'*'`, or competition keys (`{ soccer: ['england-premier-league'] }`).",
+        "properties": {
+          "aussie-rules": {},
+          "baseball": {},
+          "basketball": {},
+          "boxing": {},
+          "cricket": {},
+          "cs2": {},
+          "cycling": {},
+          "darts": {},
+          "dota2": {},
+          "football": {},
+          "formula1": {},
+          "golf": {},
+          "handball": {},
+          "hockey": {},
+          "lol": {},
+          "mlb": {},
+          "mma": {},
+          "motorsport": {},
+          "nba": {},
+          "ncaab": {},
+          "ncaaf": {},
+          "nfl": {},
+          "nhl": {},
+          "rugby-league": {},
+          "rugby-union": {},
+          "snooker": {},
+          "soccer": {},
+          "table-tennis": {},
+          "tennis": {},
+          "valorant": {},
+          "wnba": {}
+        },
+        "type": "object"
+      },
       "ComputedAverages": {
         "properties": {
           "apg": {
@@ -2634,6 +2675,10 @@
           "start",
           "end"
         ]
+      },
+      "DesertDiamondV2BookSubscription": {
+        "$ref": "#/components/schemas/BetriversV2BookSubscription",
+        "description": "Per-book subscription shape for Desert Diamond v2 events: `'*'` or league keys, as {@link BetriversV2BookSubscription}."
       },
       "DraftKingsV2BookSubscription": {
         "description": "Per-book subscription shape for DraftKings v2 events.\n\nEach key is a sport `draftkings-v2-update` carries. Soccer and mma are multi-league\n(filter by league keys, or `'*'` for all); the others are one league each (pass\n`'*'`). Soccer, mma and wnba push their markets as they change. nba, nhl, mlb, nfl,\nncaab and ncaaf push only the live slice (marketId `live`), unless it is too large\nto send, until you add `board: true` (their `main` and `game-*` entries) and\n`boardProps: true` (their `props-*` entries). Unknown / unsupported sport keys are\nrejected at compile time.",
@@ -5116,6 +5161,10 @@
         },
         "type": "object"
       },
+      "FourWindsV2BookSubscription": {
+        "$ref": "#/components/schemas/BetriversV2BookSubscription",
+        "description": "Per-book subscription shape for Four Winds v2 events: `'*'` or league keys, as {@link BetriversV2BookSubscription}."
+      },
       "FourcastersV2BookSubscription": {
         "description": "Per-sport league filter for `v2: { '4casters': {...} }`.",
         "properties": {
@@ -6307,6 +6356,22 @@
               "matchedEventId": {
                 "description": "On `third_party_archive` answers: the archived bout's own event id the request was matched to.",
                 "type": "string"
+              },
+              "mondayOpen": {
+                "description": "Only with `opening: \"monday\"`: the cutoff used (UTC ISO). `reached` is `false` while the cutoff\nis still ahead, and the answer then holds no rows.",
+                "properties": {
+                  "cutoff": {
+                    "type": "string"
+                  },
+                  "reached": {
+                    "type": "boolean"
+                  }
+                },
+                "type": "object",
+                "x-owls-required": [
+                  "cutoff",
+                  "reached"
+                ]
               },
               "source": {
                 "description": "`third_party_archive` (Nov 2026): an MMA event id with no captured history, answered from the\nUFC odds archive (2019 on). Its rows carry `phase` and a null `recordedAt`; `matchedEventId`\nnames the archived bout the id was matched to, and `archiveNote` explains an empty answer.",
@@ -7703,6 +7768,88 @@
           "spellings"
         ]
       },
+      "JacksV2BookSubscription": {
+        "$ref": "#/components/schemas/BetriversV2BookSubscription",
+        "description": "Per-book subscription shape for JACKS.NL v2 events: `'*'` or league keys, as {@link BetriversV2BookSubscription}."
+      },
+      "JazzSportsV2BookSubscription": {
+        "description": "Per-sport filter for `v2: { jazzsports: {...} }`: `'*'`, or league keys (`{ soccer: ['israel-premier-league'] }`).",
+        "properties": {
+          "alpine-skiing": {},
+          "archery": {},
+          "athletics": {},
+          "aussie-rules": {},
+          "badminton": {},
+          "bandy": {},
+          "baseball": {},
+          "basketball": {},
+          "basketball-3x3": {},
+          "biathlon": {},
+          "bowls": {},
+          "boxing": {},
+          "cfl": {},
+          "chess": {},
+          "cricket": {},
+          "curling": {},
+          "cycling": {},
+          "darts": {},
+          "esports": {},
+          "fencing": {},
+          "field-hockey": {},
+          "floorball": {},
+          "football": {},
+          "formula1": {},
+          "futsal": {},
+          "gaelic-sports": {},
+          "golf": {},
+          "greyhounds": {},
+          "handball": {},
+          "hockey": {},
+          "horse-racing": {},
+          "hurling": {},
+          "judo": {},
+          "kabaddi": {},
+          "kbo": {},
+          "lacrosse": {},
+          "mlb": {},
+          "mma": {},
+          "motorbikes": {},
+          "motorsport": {},
+          "nascar": {},
+          "nba": {},
+          "ncaab": {},
+          "ncaaf": {},
+          "netball": {},
+          "nfl": {},
+          "nhl": {},
+          "npb": {},
+          "olympics": {},
+          "padel": {},
+          "pool": {},
+          "rugby-league": {},
+          "rugby-union": {},
+          "sailing": {},
+          "ski-jumping": {},
+          "snooker": {},
+          "soccer": {},
+          "softball": {},
+          "speedway": {},
+          "squash": {},
+          "sumo": {},
+          "supercars": {},
+          "surfing": {},
+          "table-tennis": {},
+          "taekwondo": {},
+          "tennis": {},
+          "triathlon": {},
+          "trotting": {},
+          "ultimate": {},
+          "volleyball": {},
+          "water-polo": {},
+          "wnba": {}
+        },
+        "type": "object"
+      },
       "KalshiV2BookSubscription": {
         "description": "Per-book subscription shape for Kalshi v2 events.\n\nEach Kalshi sport carries one or more series (game lines, props,\nfutures). Pass `'*'` to receive every series for that sport, or an\narray of Kalshi series tickers / league slugs to filter.",
         "properties": {
@@ -7927,6 +8074,10 @@
           "valorant",
           "wnba"
         ]
+      },
+      "LeoVegasV2BookSubscription": {
+        "$ref": "#/components/schemas/BetriversV2BookSubscription",
+        "description": "Per-book subscription shape for LeoVegas v2 events: `'*'` or league keys, as {@link BetriversV2BookSubscription}."
       },
       "LineupsData": {
         "properties": {
@@ -8691,6 +8842,39 @@
           "data"
         ]
       },
+      "MatchbookV2BookSubscription": {
+        "description": "Per-sport filter for `v2: { matchbook: {...} }`: `'*'`, or competition keys (`{ soccer: ['english-premier-league'] }`).",
+        "properties": {
+          "aussie-rules": {},
+          "baseball": {},
+          "basketball": {},
+          "boxing": {},
+          "cricket": {},
+          "cycling": {},
+          "darts": {},
+          "football": {},
+          "formula1": {},
+          "golf": {},
+          "handball": {},
+          "hockey": {},
+          "mlb": {},
+          "mma": {},
+          "motorsport": {},
+          "nba": {},
+          "ncaab": {},
+          "ncaaf": {},
+          "nfl": {},
+          "nhl": {},
+          "rugby-league": {},
+          "rugby-union": {},
+          "snooker": {},
+          "soccer": {},
+          "table-tennis": {},
+          "tennis": {},
+          "wnba": {}
+        },
+        "type": "object"
+      },
       "MyBookieV2BookSubscription": {
         "description": "Per-book subscription shape for MyBookie v2 events.\n\nMyBookie is single-league per sport (mlb, nba, nhl, nfl, ncaab, ncaaf, soccer, tennis) —\npass `'*'`.",
         "properties": {
@@ -9209,6 +9393,14 @@
           "market": {
             "type": "string"
           },
+          "openingBasis": {
+            "description": "Only with `opening: \"monday\"`: `monday` when the row is the line as it stood at the cutoff,\n`first_after_monday` when no usable line was recorded by then and the row is the first one after\nit that is not known to be in play.",
+            "type": "string",
+            "x-extensible-enum": [
+              "first_after_monday",
+              "monday"
+            ]
+          },
           "phase": {
             "description": "Only on UFC third-party archive rows (`meta.source` `third_party_archive`): which price of the\nbout this is. `open` and `close` are that book's opening and closing price; `current` is the last\nprice the archive kept for that book, with no time (the only price it kept for most bouts\nbefore November 2023). Absent on every captured row.",
             "type": "string",
@@ -9556,6 +9748,10 @@
           "name",
           "price"
         ]
+      },
+      "PafV2BookSubscription": {
+        "$ref": "#/components/schemas/BetriversV2BookSubscription",
+        "description": "Per-book subscription shape for Paf v2 events: `'*'` or league keys, as {@link BetriversV2BookSubscription}."
       },
       "ParlayBook": {
         "description": "One book in a {@link ParlayCompareResponse}.",
@@ -15555,6 +15751,18 @@
           "windowMs"
         ]
       },
+      "RobinhoodV2BookSubscription": {
+        "description": "Per-sport filter for `v2: { robinhood: {...} }`: `'*'`, or soccer competition keys (`{ soccer: ['epl'] }`).",
+        "properties": {
+          "nba": {},
+          "ncaab": {},
+          "ncaaf": {},
+          "nfl": {},
+          "nhl": {},
+          "soccer": {}
+        },
+        "type": "object"
+      },
       "RotateWebhookSecretParams": {
         "properties": {
           "expire_previous_after_hours": {
@@ -19706,6 +19914,10 @@
           "sports"
         ]
       },
+      "SvenskaSpelV2BookSubscription": {
+        "$ref": "#/components/schemas/BetriversV2BookSubscription",
+        "description": "Per-book subscription shape for Svenska Spel v2 events: `'*'` or league keys, as {@link BetriversV2BookSubscription}."
+      },
       "SxBetV2BookSubscription": {
         "description": "Per-sport filter for `v2: { sxbet: {...} }`. nfl, ncaaf, nba and ncaab are one league each: pass\n`'*'`. soccer: `'*'` or SX league keys from `getSxBetV2Leagues('soccer')`.",
         "properties": {
@@ -20178,6 +20390,10 @@
         },
         "type": "object"
       },
+      "UnibetV2BookSubscription": {
+        "$ref": "#/components/schemas/BetriversV2BookSubscription",
+        "description": "Per-book subscription shape for Unibet v2 events: `'*'` or league keys, as {@link BetriversV2BookSubscription}."
+      },
       "UpdateWebhookParams": {
         "properties": {
           "description": {
@@ -20558,6 +20774,10 @@
             "$ref": "#/components/schemas/FourcastersV2BookSubscription",
             "description": "Delivers `4casters-v2-update`. A peer-to-peer EXCHANGE: each entry is a whole\nevent carrying its order book, every offer with its own price and the size\nleft on it. Odds are AMERICAN and may carry a half point. Quoted key because\nthe book's name starts with a digit.\n\n⚠️ KEEP YOUR BASE `sports`/`books` SUBSCRIPTION NARROW when you use this.\nOn connect the server queues the whole initial odds snapshot (~6 MB, ~3,178\ngames) into your socket BEFORE any v2 delivery, and a socket whose backlog\npasses 8 MB is force-disconnected. Subscribing to every sport and book and\nthen adding a large v2 filter can cross that cap on the first sweep, so you\nreconnect in a loop and receive nothing — with no error naming the cause.\nMeasured: `{nfl, soccer, esports, mlb}` on top of the default subscription\nreconnected 18 times and received zero events; the same client with\n`sports:['nfl'], books:['pinnacle']` held one connection and received\nevents immediately.\n\n⚠️ PREFER PER-LEAGUE FILTERS OVER `'*'` FOR SOCCER — it is 37 leagues and\n~6 MB, republished whole on a sweep. `nfl` is ~1 MB, `esports` under 1 MB.\n\nA league only pushes while it holds a live or imminent game (30s tier);\neverything else moves on a 150s sweep and only when something changed. So\nsubscribing to `nfl` midweek and seeing nothing is correct, not broken."
           },
+          "atg": {
+            "$ref": "#/components/schemas/AtgV2BookSubscription",
+            "description": "Delivers `atg-v2-update`. Same Kambi platform, sports and payload shape as betrivers. The board: atg.se (Sweden)."
+          },
           "ballybet": {
             "$ref": "#/components/schemas/BallybetV2BookSubscription",
             "description": "Delivers `ballybet-v2-update`. Same Kambi platform, sports and payload\nshape as betrivers, with Bally Bet's own prices."
@@ -20593,9 +20813,17 @@
             "$ref": "#/components/schemas/BovadaV2BookSubscription",
             "description": "Bovada. Delivers `bovada-v2-update`. Every sport is one league: pass `'*'`\n(`{ nfl: '*' }`, `{ mma: '*' }`). The events that changed, each whole, in\nbatches each second."
           },
+          "cloudbet": {
+            "$ref": "#/components/schemas/CloudbetV2BookSubscription",
+            "description": "Cloudbet. Delivers `cloudbet-v2-update`: the games that changed, each whole with its main markets,\nin batches each second, plus `removedIds` (`full-*` entries are REST only). nba, ncaab, wnba, nfl,\nncaaf, nhl and mlb take `'*'`; the others `'*'` or competition keys\n(`{ soccer: ['england-premier-league'] }`)."
+          },
           "dabble": {
             "$ref": "#/components/schemas/DabbleV2BookSubscription",
             "description": "Dabble (pick'em; Dabble's own decimal price per side, not odds). Delivers `dabble-v2-update`: the\ngames that changed, each whole, in batches each second, plus `removedIds`. Every sport takes\n`'*'`; soccer `'*'` or competition keys (`{ soccer: ['epl'] }`)."
+          },
+          "desertdiamond": {
+            "$ref": "#/components/schemas/DesertDiamondV2BookSubscription",
+            "description": "Delivers `desertdiamond-v2-update`. Same Kambi platform, sports and payload shape as betrivers. The board: Desert Diamond's Arizona sportsbook."
           },
           "draftkings": {
             "$ref": "#/components/schemas/DraftKingsV2BookSubscription"
@@ -20615,12 +20843,32 @@
             "$ref": "#/components/schemas/FliffV2BookSubscription",
             "description": "Fliff. Delivers `fliff-v2-update`. US sports and cfl are one league: pass `'*'`;\nsoccer, tennis, mma and boxing take `'*'` or league keys (`{ mma: ['ufc'] }`). The\ngames that changed, each whole, in batches each second."
           },
+          "fourwinds": {
+            "$ref": "#/components/schemas/FourWindsV2BookSubscription",
+            "description": "Delivers `fourwinds-v2-update`. Same Kambi platform, sports and payload shape as betrivers. The board: Four Winds' Michigan sportsbook."
+          },
+          "jacks": {
+            "$ref": "#/components/schemas/JacksV2BookSubscription",
+            "description": "Delivers `jacks-v2-update`. Same Kambi platform, sports and payload shape as betrivers. The board: jacks.nl (the Netherlands)."
+          },
+          "jazzsports": {
+            "$ref": "#/components/schemas/JazzSportsV2BookSubscription",
+            "description": "Jazz Sports (prematch only). Delivers `jazzsports-v2-update`: the events that changed, each whole,\nin batches. Events that leave the board are not announced. Every sport takes `'*'` or league keys."
+          },
           "kalshi": {
             "$ref": "#/components/schemas/KalshiV2BookSubscription"
+          },
+          "leovegas": {
+            "$ref": "#/components/schemas/LeoVegasV2BookSubscription",
+            "description": "Delivers `leovegas-v2-update`. Same Kambi platform, sports and payload shape as betrivers. The board: the international leovegas.com, as shown to a visitor from Canada."
           },
           "lowvig": {
             "$ref": "#/components/schemas/LowvigV2BookSubscription",
             "description": "Delivers `lowvig-v2-update`. Same upstream as betonline, different prices."
+          },
+          "matchbook": {
+            "$ref": "#/components/schemas/MatchbookV2BookSubscription",
+            "description": "Matchbook (a betting exchange; decimal odds, back and lay). Delivers `matchbook-v2-update`: the\nchanged events that are in play or start within two hours, each whole, in batches each second, plus\n`removedIds`. Changes to later events are on REST only. nba, ncaab, wnba, nfl, ncaaf, nhl and mlb\ntake `'*'`; the others `'*'` or competition keys (`{ soccer: ['english-premier-league'] }`)."
           },
           "mybookie": {
             "$ref": "#/components/schemas/MyBookieV2BookSubscription"
@@ -20628,6 +20876,10 @@
           "onyxodds": {
             "$ref": "#/components/schemas/OnyxOddsV2BookSubscription",
             "description": "OnyxOdds. Delivers `onyxodds-v2-update`: OnyxOdds' own socket frames (odds, locks, status) for\neach game that moved, unchanged, in batches each second; apply them by `semanticId` to the board\nfrom `getOnyxOddsV2`, and on `gap: true` reload that league once its entries refresh (within\n90 s). Single-league sports take `'*'`; the others `'*'` or league keys."
+          },
+          "paf": {
+            "$ref": "#/components/schemas/PafV2BookSubscription",
+            "description": "Delivers `paf-v2-update`. Same Kambi platform, sports and payload shape as betrivers. The board: paf.com, as shown to a visitor from Finland."
           },
           "parlayplay": {
             "$ref": "#/components/schemas/ParlayPlayV2BookSubscription",
@@ -20651,6 +20903,10 @@
             "$ref": "#/components/schemas/RebetV2BookSubscription",
             "description": "Rebet. Delivers `rebet-v2-update`: the games that changed, each whole, in batches each second.\nUS sports and cfl are one league: pass `'*'`; soccer, tennis and mma take `'*'` or league keys."
           },
+          "robinhood": {
+            "$ref": "#/components/schemas/RobinhoodV2BookSubscription",
+            "description": "Robinhood (prediction market; dollars per $1 contract, not odds). Delivers `robinhood-v2-update`:\nthe games that changed, each whole, in batches each second, plus `removedIds`. Every sport takes\n`'*'`; soccer `'*'` or competition keys (`{ soccer: ['epl'] }`)."
+          },
           "sleeper": {
             "$ref": "#/components/schemas/SleeperV2BookSubscription",
             "description": "Sleeper Picks (pick'em; payout multipliers, not odds). Delivers `sleeper-v2-update`: the games\nthat changed, each whole, in batches each second, plus `removedIds`. Every sport takes `'*'`;\nsoccer `'*'` or competition keys (`{ soccer: ['england-premier-league'] }`)."
@@ -20662,6 +20918,10 @@
           "splash": {
             "$ref": "#/components/schemas/SplashV2BookSubscription",
             "description": "Splash Sports (pick'em; probabilities, not odds). Delivers `splash-v2-update`: the games that\nchanged, each whole, in batches each second, plus `removedIds`. Every sport takes `'*'`; soccer\n`'*'` or competition keys."
+          },
+          "svenskaspel": {
+            "$ref": "#/components/schemas/SvenskaSpelV2BookSubscription",
+            "description": "Delivers `svenskaspel-v2-update`. Same Kambi platform, sports and payload shape as betrivers. The board: spela.svenskaspel.se (Sweden)."
           },
           "sxbet": {
             "$ref": "#/components/schemas/SxBetV2BookSubscription",
@@ -20677,6 +20937,10 @@
           "tippmixpro": {
             "$ref": "#/components/schemas/TippmixproV2BookSubscription",
             "description": "TippmixPro (Hungary, EveryMatrix). Multi-league sports need league keys\n(from getTippmixproV2Leagues); nfl/ncaaf/nba/ncaab/nhl/mlb take `'*'`.\nDeltas are PUSHED as upstream changes them, one market per entry."
+          },
+          "unibet": {
+            "$ref": "#/components/schemas/UnibetV2BookSubscription",
+            "description": "Delivers `unibet-v2-update`. Same Kambi platform, sports and payload shape as betrivers. The board: the international unibet.com, as shown to a visitor from Finland."
           },
           "versus": {
             "$ref": "#/components/schemas/VersusV2BookSubscription"
@@ -22359,8 +22623,8 @@
   "info": {
     "description": "Generated from the Owls Insight API manifest and the owls-insight-ts SDK types. Schemas are deliberately lenient: every field is optional, enums are open (x-extensible-enum), and unknown fields may appear. Decode accordingly.",
     "title": "Owls Insight API",
-    "version": "0.106.0",
-    "x-owls-manifest-commit": "f91b93c39"
+    "version": "0.108.0",
+    "x-owls-manifest-commit": "321fe91df"
   },
   "openapi": "3.1.0",
   "paths": {
@@ -23096,7 +23360,7 @@
     },
     "/api/v1/history/odds": {
       "get": {
-        "description": "Returns the odds snapshots recorded for an archived game, optionally narrowed to a book, market and side, or reduced to opening lines.\n\nEach row is the book main line for that market and side: one per book, market and side. Alternate rungs need alternates=true; team totals are not stored; a period market (first_half_h2h, first_half_spreads, first_half_totals) is stored under its own key, never under totals or spreads. Rows recorded before the one-line rule was enforced at capture, and rows from the pinnacle_mqtt source, can carry such lines under totals or spreads for some books; dataQuality.mainLineNote repeats this on every response.\n\ninPlay is true when the game was in play when the row was captured and false when it was pre-game. It is absent when the phase was not recorded: every row captured before it was introduced, every cs2 row, and ps3838 or older pinnacle_mqtt rows.\n\nTo keep pre-game rows only, compare recordedAtUtc against commenceTime from /history/games; where inPlay is present it is the same test as the book reported it, and is right on a delayed start where the clock alone is not.\n\nrecordedAt is the time as stored, US Eastern for most rows stored before 2026-09-16 despite the Z; recordedAtUtc is the UTC capture time, null where unknown (most rows before 2026-03-28, pinnacle before 2026-04-10).\n\npinnacle_mqtt and ps3838 are the real-time Pinnacle sources; pinnacle is the polled book. They are stored as separate books; pinnacle_mqtt holds tennis pre-game from 2026-09-23, from the real-time feed.\n\npriceDecimal carries the exact upstream decimal price for decimal-native books and is null otherwise.\n\nmeta.source is archive when a completed game is served from the archive copy and live when it is read on request; the payload shape is identical either way, and meta.archiveBuiltAt says when the archive copy was built.\n\nalternates=true returns every alternate rung of a game: one row when a rung first appears and one each time its price changes. A point is in this series only while it is not the book main line, and a rung the book pulls gets no closing row, so its last row is the last price seen. Books: BetMGM, Caesars, Novig and Pinnacle from 2026-12-22 01:58 UTC, DraftKings and FanDuel (nba, nfl, nhl, ncaaf) from later that day; nothing earlier exists. Markets: spreads, totals, first_half_spreads and first_half_totals, any other is a 400. Without startTime and endTime it reads from 30 days before the game date to 3 days after it. Rungs are kept meta.alternates.retentionDays days and are never served from the archive copy.\n\npointValue is point as a number (null when the market has no point); point itself keeps the type it always had.\n\nUFC bouts (event ids mma:{away}@{home}-YYYYMMDD) with no captured rows are answered from a third-party odds archive (2019-04 on) when it holds the bout: meta.source is third_party_archive, meta.matchedEventId names the archived bout, meta.awayTeam and meta.homeTeam are the fighter names in the order of the requested id (its name keys are sorted, so they are not display names), markets are h2h and totals (point is the rounds line), and each row adds phase (open, close or current) and bookRegion (the state of a state-licensed book, or null). The archive keeps no quote times, so recordedAt, recordedAtUtc and priceDecimal are null; opening=true returns the open rows, and meta.archiveNote says what was left out or why an answer is empty. A UFC bout answered from captured rows (meta.source live) carries meta.awayTeam and meta.homeTeam too when the archive holds the bout.\n\nRows whose price could not be stored accurately are excluded; dataQuality explains the filter on every response.\n\nA plural spelling (books, markets, sides) carrying a comma-separated list or an unknown value is not applied; it is reported in meta.ignored_params with the reason. Each filter takes one value; the singular spelling with an unknown value returns 400.\n\nQuery parameters this endpoint does not read are reported in meta.ignored_params rather than rejected; a value the endpoint read but could not apply (an unknown market, a comma list where one value is allowed, a book alias with no valid key) is reported too, with the reason in meta.ignored_reasons.\n\nHistorical endpoints share a per-key in-flight limit that is lower than the general concurrent-request limit. A request beyond it returns 429 with a Retry-After header giving the delay in seconds; wait that long and resend.\n\n503 with a Retry-After header means the archive could not serve that request: the query was too expensive to run in one request, or the archive read path was busy. Wait the indicated seconds before resending; if it repeats, narrow the request with the filters this endpoint accepts.\n\nPage one event at a time with limit and offset and stop when a page comes back shorter than limit. Do not fan out one request per book or market in parallel.\n\nPass the event's eventId field, the {sport}:{away}@{home}-{YYYYMMDD} form. The numeric id field beside it is the sportsbook's own and returns 400 here rather than an empty result. The date in eventId is the UTC start date, except for MLB games starting from 2026-10-11T10:00Z, which carry the US Eastern date; earlier MLB games keep the UTC date. Before that change, an MLB game starting at 8 PM ET or later and the next day's game between the same teams could share one eventId. NBA and NHL stay UTC-dated. NBA has about one pair of games a season sharing an eventId. NHL has about one pair a season of the same teams on one date, home and away swapped: two eventIds, but the /api/v1/history endpoints match both orderings, so each id returns both games' rows.",
+        "description": "Returns the odds snapshots recorded for an archived game, optionally narrowed to a book, market and side, or reduced to opening lines.\n\nEach row is the book main line for that market and side: one per book, market and side. Alternate rungs need alternates=true; team totals are not stored; a period market (first_half_h2h, first_half_spreads, first_half_totals) is stored under its own key, never under totals or spreads. Rows recorded before the one-line rule was enforced at capture, and rows from the pinnacle_mqtt source, can carry such lines under totals or spreads for some books; dataQuality.mainLineNote repeats this on every response.\n\ninPlay is true when the game was in play when the row was captured and false when it was pre-game. It is absent when the phase was not recorded: every row captured before it was introduced, every cs2 row, and ps3838 or older pinnacle_mqtt rows.\n\nTo keep pre-game rows only, compare recordedAtUtc against commenceTime from /history/games; where inPlay is present it is the same test as the book reported it, and is right on a delayed start where the clock alone is not.\n\nrecordedAt is the time as stored, US Eastern for most rows stored before 2026-09-16 despite the Z; recordedAtUtc is the UTC capture time, null where unknown (most rows before 2026-03-28, pinnacle before 2026-04-10).\n\npinnacle_mqtt and ps3838 are the real-time Pinnacle sources; pinnacle is the polled book. They are stored as separate books; pinnacle_mqtt holds tennis pre-game from 2026-09-23, from the real-time feed.\n\npriceDecimal carries the exact upstream decimal price for decimal-native books and is null otherwise.\n\nmeta.source is archive when a completed game is served from the archive copy and live when it is read on request; the payload shape is identical either way, and meta.archiveBuiltAt says when the archive copy was built.\n\nalternates=true returns every alternate rung of a game: one row when a rung first appears and one each time its price changes. A point is in this series only while it is not the book main line, and a rung the book pulls gets no closing row, so its last row is the last price seen. Books: BetMGM, Caesars, Novig and Pinnacle from 2026-12-22 01:58 UTC, DraftKings and FanDuel (nba, nfl, nhl, ncaaf) from later that day; nothing earlier exists. Markets: spreads, totals, first_half_spreads and first_half_totals, any other is a 400. Without startTime and endTime it reads from 30 days before the game date to 3 days after it. Rungs are kept meta.alternates.retentionDays days and are never served from the archive copy.\n\nopening=true is the first line we recorded, which for an NFL game can be months before it. opening=monday (nfl, ncaaf) returns, per book, market and side, the last snapshot recorded at or before meta.mondayOpen.cutoff: 9:00 AM ET on the Monday of the game week, and for a Monday night game, or one that starts on a Tuesday before 7 PM ET, the Monday of the week before (exactly: the last Monday that falls before the day before the eventId date). openingBasis on each row is monday, or first_after_monday when no usable line was recorded by then and the row is the first one after it that is not known to be in play (see inPlay). Until the cutoff passes meta.mondayOpen.reached is false and snapshots is empty. Rows are always recorded lines, never estimates. Covers games whose Monday is 2026-09-21 or later.\n\npointValue is point as a number (null when the market has no point); point itself keeps the type it always had.\n\nUFC bouts (event ids mma:{away}@{home}-YYYYMMDD) with no captured rows are answered from a third-party odds archive (2019-04 on) when it holds the bout: meta.source is third_party_archive, meta.matchedEventId names the archived bout, meta.awayTeam and meta.homeTeam are the fighter names in the order of the requested id (its name keys are sorted, so they are not display names), markets are h2h and totals (point is the rounds line), and each row adds phase (open, close or current) and bookRegion (the state of a state-licensed book, or null). The archive keeps no quote times, so recordedAt, recordedAtUtc and priceDecimal are null; opening=true returns the open rows, and meta.archiveNote says what was left out or why an answer is empty. A UFC bout answered from captured rows (meta.source live) carries meta.awayTeam and meta.homeTeam too when the archive holds the bout.\n\nRows whose price could not be stored accurately are excluded; dataQuality explains the filter on every response.\n\nA plural spelling (books, markets, sides) carrying a comma-separated list or an unknown value is not applied; it is reported in meta.ignored_params with the reason. Each filter takes one value; the singular spelling with an unknown value returns 400.\n\nQuery parameters this endpoint does not read are reported in meta.ignored_params rather than rejected; a value the endpoint read but could not apply (an unknown market, a comma list where one value is allowed, a book alias with no valid key) is reported too, with the reason in meta.ignored_reasons.\n\nHistorical endpoints share a per-key in-flight limit that is lower than the general concurrent-request limit. A request beyond it returns 429 with a Retry-After header giving the delay in seconds; wait that long and resend.\n\n503 with a Retry-After header means the archive could not serve that request: the query was too expensive to run in one request, or the archive read path was busy. Wait the indicated seconds before resending; if it repeats, narrow the request with the filters this endpoint accepts.\n\nPage one event at a time with limit and offset and stop when a page comes back shorter than limit. Do not fan out one request per book or market in parallel.\n\nPass the event's eventId field, the {sport}:{away}@{home}-{YYYYMMDD} form. The numeric id field beside it is the sportsbook's own and returns 400 here rather than an empty result. The date in eventId is the UTC start date, except for MLB games starting from 2026-10-11T10:00Z, which carry the US Eastern date; earlier MLB games keep the UTC date. Before that change, an MLB game starting at 8 PM ET or later and the next day's game between the same teams could share one eventId. NBA and NHL stay UTC-dated. NBA has about one pair of games a season sharing an eventId. NHL has about one pair a season of the same teams on one date, home and away swapped: two eventIds, but the /api/v1/history endpoints match both orderings, so each id returns both games' rows.",
         "operationId": "getHistoryOdds",
         "parameters": [
           {
@@ -23231,7 +23495,7 @@
             }
           },
           {
-            "description": "Set to true to return only the first recorded snapshot per book, market and side (the opening lines); with alternates=true, per point too.",
+            "description": "Set to true to return only the first recorded snapshot per book, market and side (the opening lines); with alternates=true, per point too. Set to monday (nfl and ncaaf) for the line at 9:00 AM ET on the Monday of the game week instead; it cannot be combined with alternates, startTime or endTime.",
             "in": "query",
             "name": "opening",
             "schema": {
@@ -28050,7 +28314,7 @@
     },
     "/api/v2/{book}/{sport}": {
       "get": {
-        "description": "Returns a sportsbook's native markets for a sport exactly as the source publishes them: no mapping, no team normalization, no merging. Each entry in data is one raw market blob keyed by the source's own market id.\n\nmarketIds narrows data to the listed market ids and prefixes (main,props-* or props-9524; case does not matter). Only those entries are returned, dated in meta.ageSeconds and hashed into the ETag, so a caller of one family keeps its 304s while another family moves. meta.marketIds echoes the filter and meta.marketsFilteredOut counts the entries left out. When the stored board exists but nothing matches, data is empty with meta.cached true and the status and age of the board's primary entries (those outside a family with its own freshness threshold, such as DraftKings game-* and props-*), so it is not mistaken for an outage; if none of those is left (for example only DraftKings game-* and props-* are stored), meta.status is no-data. An entry that is neither an id (letters, digits, - or _) nor a prefix ending in * is a 400. hardrock, mybookie, stake, thunderpick, underdog and underdogpredict ignore marketIds and always return their whole board (mybookie has live=true instead). bet365 and bet365us honour it since 2026-11-25 with a smaller contract: exact ids, prefixes ending in *, or * for everything; an entry that matches nothing is ignored rather than a 400, and the response carries no meta.marketIds echo. Without marketIds, bet365 soccer leaves its per-game Bet Builder entries (betbuilder-<fixtureId>: the game's per-player markets) out and reports how many in meta.defaultExcluded; ask for them with marketIds=betbuilder-* (REST only, never on the WebSocket). mybookie also reports meta.discoveryAt (ISO) and meta.discoveryAgeSeconds, when its game list was last refreshed from MyBookie; both are absent on a no-data or partial-miss response and on a board written before 2026-11-23, and both are null when the list has never been refreshed. A list older than 45 minutes reads meta.status stale even while prices keep arriving for the games on it, because a new slate is missing from it. Since 2026-11-24 mybookie also reports meta.pricesAt (ISO) and meta.pricesAgeSeconds, the newest moment any price on the board was pushed by MyBookie or confirmed from its site over the games still to start, null when none of them holds a price, and absent (like discoveryAt) on a no-data or partial-miss response, on a board written before 2026-11-24, and once no listed game is still to start; prices older than 45 minutes read meta.status stale too. The main lines (moneyline, spread, total) are refreshed from MyBookie's site about every 10 minutes when its push feed is quiet: a market whose price the site changed carries source \"page\" (one the site merely agreed with is left as pushed), and when the push feed carried one side of it, the other side comes from the site as a row with null opid and Spanish/Portuguese names; one the push feed never described carries source \"page-built\" with no fav, ghl or ghs and null opid and Spanish/Portuguese names on every row; a main line the push feed never described and the site no longer shows is dropped. Since 2026-11-28 a game whose board looks stale (a main the push feed never carried, or two rungs of one ladder priced in an order a book cannot offer) has its whole ladder re-read from MyBookie's site, a few games every cycle: a market the site re-priced carries source \"ladder\", a full-game alternate spread or total the push feed never described carries source \"ladder-built\" (same nulls as \"page-built\"), and a full-game spread or total the site no longer offers is served closed (gma false, every row odd null and os false, source \"ladder\") rather than at its last price. A player market whose game's page has been read carries playerName, statisticTitle and marketName (\"Baker Mayfield\", \"Passing yards (incl. overtime)\"), taken from the section the page lists it under by its exact market id; a market the page does not name stays without them (NFL and NCAAF player over/unders are read for this, a few games every 5 minutes, so on a busy slate a name can follow the market by an hour or more, and after a restart on our side names are read again the same way). mybookie soccer covers the major leagues only (Premier League, La Liga, Serie A, Bundesliga, Ligue 1, MLS, Liga MX, Champions League, Europa League; each game's leagueId says which), and its three-way moneyline is never refreshed from the site.\n\nDraftKings nba, nfl, nhl, mlb, ncaab and ncaaf hold main (the league page: game lines), live (the live feed snapshot, when it fits) and one props-<subcategoryId> entry per player-prop subcategory; nba, nfl and ncaaf also hold one game-<subcategoryId> entry per game-market subcategory: 1st half, 1st quarter, team totals, for football alternate spread and alternate total, for the NFL game-9319 (Total Touchdowns, Total Touchdowns - Exact and the touchdown yardage markets) and game-17056 (Total Field Goals Made, and per half), for college football game-9319, and for the NBA the game leaders (game-16471 Most Points, game-16472 Most Rebounds, game-16473 Most Assists, game-16474 Most Threes, game-16475 Most Points + Rebounds + Assists) and the first scorers (game-16305 1st Points Scorer, the first basket; game-16324 1st Scorer Type, each player by 2-point, 3-point or free throw; game-14280 each team's First Field Goal Scorer): one market per game (per team for 14280) whose selections are the players, as DraftKings prices them. The NBA props-* entries include the 1st quarter player milestones (props-16551 points, props-16552 assists, props-16553 rebounds). game-* entries are in the default response, refresh about every 30 seconds and are judged against their own 90 second threshold. A default request's meta.status is judged by main and live: a game-* entry kept through a failed refresh does not turn it stale (meta.marketAges shows its age), and when main and live are both gone it reads stale. A marketIds request that includes game-* is judged by those entries too. Each props-* entry is DraftKings' response for that subcategory as received (parsed and re-serialized, not mapped), with its events, markets and selections. props-* entries refresh about every 3 to 5 minutes. On the WebSocket, main and game-* are pushed only to a connection that adds board: true to its draftkings subscription (v2: { draftkings: { nfl: '*', board: true } }), and props-* only to one that adds boardProps: true: draftkings-v2-update then carries an entry whole each time it changes, or { marketId, removed: true } when it leaves the board. Subscribe, load the REST board, then replace entries by marketId, ignoring one whose timestamp is older than the one you hold. An entry over 4 MB is not pushed; read it over REST. props-* entries are left out unless marketIds asks for them; meta.defaultExcluded then gives their count and the marketIds value that includes them. props-* entries are judged fresh against their own 480 second threshold, so they do not turn meta.status stale; meta.marketAges gives each returned entry's age in seconds. When one subcategory's request fails, its previous entry is kept for a cycle; if it reaches its 10 minute lifetime first, a request that includes it reads meta.status partial until the entry is cleared, at the latest on the next cycle. nba, nfl, nhl, mlb, ncaab and ncaaf also hold one futures-<subcategoryId> entry per season-long outright board DraftKings offers: league champion, conference and division winners, the awards (MVP and the rest), regular-season win totals, and to make or miss the playoffs, each DraftKings' response for that subcategory as received (events, markets, selections). futures-* entries are REST only (no draftkings-v2-update message) and, like props-*, are left out of a default response (meta.defaultExcluded gives the count and the marketIds value that includes them), and are judged against their own 420 second threshold so they do not turn meta.status stale; ask for them with marketIds=futures-* or marketIds=*. They refresh about every 3 minutes, and which subcategories exist shifts through the season as awards settle and win-total and playoff boards come and go. nba, nfl, ncaaf, nhl and ncaab also hold one more-<subcategoryId> entry per further game-market subcategory DraftKings lists: half and quarter alternate spreads and totals for the NBA, NFL and college football; 2nd half and 2nd to 4th quarter lines, 3-way period winners and period team totals for the NFL and college football; period lines, the 60 minute line, 3-way period winners and team totals for the NHL; alternate spreads and totals, half lines and team totals for college basketball. Each is DraftKings' response for that subcategory as received. They are left out of a default response (ask with marketIds=more-* or marketIds=*), are REST only, refresh about every 1.5 to 5 minutes (slower when the next game is more than a day away or the board is large) and are judged against their own 480 second threshold. DraftKings lists some of them only close to game time, and on the largest college slates the least used ones can be left out. DraftKings soccer holds one entry per subcategory of the league: the subcategories this board has always carried (game lines, halves, cards, corners, specials) under their DraftKings subcategoryId, and every other tab of the league page (both teams to score, draw no bet, team totals, goalscorers, shots, correct score and the rest) as tab-<subcategoryId>. The tab-* entries are left out of a default response like props-* (meta.defaultExcluded says so): ask with marketIds=tab-* or marketIds=*. They refresh about every 10 minutes and are judged against their own 900 second threshold.\n\nFanDuel ncaab (men's college basketball) is REST only: fanduel-v2-update does not carry it. FanDuel nba, nhl, nfl, ncaaf and ncaab also hold extra-<eventId>-<tab> entries: event-page tabs stored only for the games that list them, such as the in-play Live SGP and Featured tabs, player threes, combos and defense (NBA), points and assists, game props and live player props (NHL), quarter props, player yards by quarter (NFL), and in-play TD scorer props (NCAAF). They have the same shape as the {eventId}-<tab> entries. They are left out unless marketIds asks for them (extra-* or *); meta.defaultExcluded then gives their count. They are REST only: fanduel-v2-update does not carry them. A tab appears once its game lists it and it carries a market none of the game's {eventId}-<tab> entries carries (within about one refresh), and disappears when FanDuel takes it down or it no longer adds one. The {eventId}-<tab> entries are unchanged. FanDuel nba, nfl, nhl, mlb, ncaaf and wnba also hold futures-<eventId> entries: the season-long outright boards (league champion, conference and division winners, the awards, regular-season win totals, and to make or miss the playoffs), one entry per FanDuel outright grouping event (NBA Futures, NBA Player Awards, NFL Futures / Draft / Specials, NHL Futures / Daily Specials, and so on), each the event page's markets as received. Like extra-*, futures-* are left out unless marketIds asks for them (futures-* or *), are REST only (not on fanduel-v2-update), and refresh more slowly than the game lines. Only the sport's own outright competitions are included, so a sibling league on the same FanDuel page (women's college futures, WNBA on the NBA page) is never mixed in. FanDuel nfl and nba also hold yourway-<eventId> entries: FanDuel YourWay, its adjustable-line product, for games that have not started, at FanDuel's default lines (REST only; ask with marketIds=yourway-*). Each entry is FanDuel's answer for the game: experience holds the cards (team win or tie, totals, player props, head-to-heads) with the line ranges a player can choose from, and choices holds every selection by id. A choice's odds is the price FanDuel quoted for it and quotedAt is when; odds is null, with unpriced saying why, when FanDuel gave no price, so never read a missing price as 0. A YourWay selection is its own bet with its own id: it is not the marketId and selectionId pair of the other entries and cannot be put on a regular slip with them. Entries refresh every few minutes and are removed when the game starts.\n\nPinnacle nba, ncaab, nfl, nhl, ncaaf and mlb also have a futures league, <sport>-futures (league=nba-futures), listed by /leagues while it holds an entry. It holds one futures-<matchupId> entry per Pinnacle matchup with no game attached (one future, with all of its markets), such as the champion, awards (Defensive Player of the Year), regular-season win totals, to make the playoffs and series prices. Each entry has the shape of the other Pinnacle entries, { id, league: { id, name }, topics: { \"rest/lg/<leagueId>\": <Pinnacle's matchup record> } }, where the record's league is { id, name } and the record carries its straight markets in markets as Pinnacle publishes them: American prices, limits (maxRiskStake) and cutoffAt. A market whose cutoffAt has passed is left out, and so is a future left with no open market. The entries refresh about every 10 to 30 seconds, and meta.ageSeconds is the time since their prices were read; if a refresh fails they keep their last prices and read stale after 240 seconds, like the rest of the Pinnacle board. They are REST only: pinnacle-v2-update carries no message for them.\n\nmeta.status is ok, stale, partial or no-data. It flips to stale once ageSeconds passes the book's own freshness threshold, which is set to that book's refresh cadence. Entries in a family with its own threshold (DraftKings game-* and props-*, bet365 futures-*) are judged against that threshold instead, and only when the request asked for them. A bet365 or bet365us board other than soccer reads stale when its game lines bucket (mainlines on nba, game-lines elsewhere) is gone while a bucket other than the in-play live-* ones holds a price and a game the game lines last listed has not started; ageSeconds still dates what shipped.\n\nbet365 and bet365us also date when the prices last CHANGED, beside ageSeconds (when they were last captured): meta.contentChangedAt (ISO) and meta.contentAgeSeconds for the oldest shipped entry that holds a price, and meta.marketContentChangedAt, the same time for each shipped entry ({ <marketId>: ISO }). meta.marketCheckedAt ({ <marketId>: ISO }) is when each shipped entry was last checked, changed or not. bet365 serves many pre-match boards from a cache that changes about once an hour, so a board can be captured seconds ago (ageSeconds small, status ok) with prices that have not moved for much longer. A capture with the same prices as the stored entry changes nothing: no rewrite, no WebSocket snapshot, and the ETag stays the same, so If-None-Match answers 304 until a price moves. meta.status is judged on ageSeconds only. These fields are absent on a no-data response.\n\nbet365 tennis fixtures also carry competition: bet365's own name for the section a match is listed under, verbatim. On to-win-match it is the tournament and round (W35 Pune - Round 1), on total-sets the tournament (M15 Antalya). It is omitted when the market names no section, and on every other sport; league keeps its meaning (empty on tennis).\n\nbet365 darts (/api/v2/bet365/darts, not bet365us) is pre-match only and needs ?league= (pdc-world-championship; /api/v2/bet365/darts/leagues lists what is on). Markets: match-winner, total-180s, player-180s and player-180s-alt (one market per player, named after the player), most-180s and highest-checkout (player, Tie, player), highest-checkout-ou (the checkout score, over or under) and match-double (match winner with most 180s, or with highest checkout; each priced outcome has legs: [{ market, selection }]; the last one is named with the column it stands in, as in \"Most 180s: Any Other Outcome\"). The prop markets use their own fixtureId for a match: join markets by description. startTimeConfirmed on each fixture is false while startTimeUtc is a time several matches share or shared, which bet365 lists before it sets the order of play: do not read it as the start of that match. A match is removed when bet365 shows it under way, or 2 minutes after a confirmed start. meta.status follows the match-winner market. meta.missingMarkets says why a market is not in data: { <marketId>: { reason: \"closed\", since, checkedAt } } when bet365 itself answers that the market is closed (since is our first check that saw it closed, checkedAt the latest), or { reason: \"unconfirmed\" } when our last checks got no answer, so its absence does not mean bet365 closed it. A changed reason moves the ETag; a later checkedAt alone does not, so a 304 means the reasons still stand. A market that returns leaves missingMarkets and is back in data. The field is absent when no market is known to be missing. There are darts prices only while bet365 lists a tournament.\n\nbet365 nba (/api/v2/bet365/nba) also carries two entries from bet365's US book (bet365us), because bet365's international site lists no NBA player over/unders, only N+ milestone ladders: us-player-ou (bet365us player-ou: one market per player, the Assists, Rebounds, Threes Made, Steals, Blocks and combination O/Us read from each game's page) and us-points-ou (bet365us points-ou: the Points O/U coupon). Each is the bet365us entry exactly as stored (its own marketId inside still reads player-ou or points-ou), is in the default response, is selected by marketIds=us-* or by its id, and is listed in meta.marketSources as { <marketId>: { source: \"bet365us-v2\", marketId (the bet365us id), cacheTimestamp, ageSeconds } }; an entry not listed there comes from meta.source. An entry ships only while bet365us would read it fresh (captured within the last 750 s) and is otherwise absent. They ship only beside at least one of bet365's own entries, unless every marketIds entry names a us- entry (us-player-ou, us-points-ou, or a prefix starting with us-, such as us-*; * alone, or any entry naming one of bet365's own ids, does not count): a request for bet365's own board while it is gone answers exactly as before (no-data, partial or stale). They never change meta.status, meta.ageSeconds, meta.cacheTimestamp, meta.contentChangedAt or meta.contentAgeSeconds, which keep dating bet365's own entries. A request whose marketIds names only us- entries (marketIds=us-*) gets them on their own, whether or not bet365's own board is up, and there those fields describe only them: status ok while they ship, partial when one's data has just expired, no-data when none is fresh. marketCount, totalFixtures, totalOutcomes and meta.marketContentChangedAt include them, and a change to either moves the ETag. player-ou without the prefix is bet365's own entry. REST only: bet365-v2-update does not carry them; /api/v2/bet365us/nba serves the same entries under their own ids.\n\nSend If-None-Match with the ETag response header, quoted exactly as received (a leading W/ is fine), to receive 304 when nothing changed. The body etag is the same value without quotes, so a bare etag never matches. A 304 on /api/v2 does not count toward your monthly quota; it still counts toward your per-minute limit and appears in your usage log. A key that has used up its monthly quota gets 429 even when the request would have been a 304.\n\nmeta.cached is false only when there is no stored board to serve (no-data, and partial-miss on the books that report it). It is not a freshness signal: read meta.ageSeconds and meta.status for that.\n\nFor a multi-league sport without league, most books return 400 with a hint to the /leagues index. Books flagged mergeWhenUnspecified instead return a merged board with league null, a leagues index attributing every market to its competition, and meta.merged true; if the merge had to truncate, meta.status is partial, meta.truncated says what was omitted, and meta.omittedIds lists the first 100 omitted market ids, to fetch with marketIds (50 per request) or by passing league.\n\nA few books key data by event rather than by market, so one entry holds a whole game. Each book's sport set, single-league sports and league rules are in the v2Books entries of this manifest.\n\nThe SDKs expose one method per book: get<Book>V2 in TypeScript and get_<book>_v2 in Python.\n\nmybookie, thunderpick, underdog and underdogpredict use their own envelope: { success, sport, count, data, meta: { source, cached, status, timestamp, ageSeconds, hash, now } } (mybookie's meta adds the fields described below), with no league, marketCount or etag at the top level. Their data is the board as stored: an array of events on mybookie and thunderpick, an object on underdog and underdogpredict.\n\nmybookie takes live=true (/api/v2/mybookie/nba?live=true): only the games in play, each with only its in-play markets (those MyBookie flags ghl true), without the pre-match markets and props that make up most of the board, and meta.live is true. data is [] with meta.status ok when no listed game has an in-play market. A game is missing while MyBookie has no in-play market for it, and also while it is off our MyBookie game list, which can happen during the game, so a missing game is not proof that it ended and an empty data is not proof that nothing is in play; a game that has just ended can stay until it leaves the board. Checked on live nba, nhl, nfl, ncaab and ncaaf games; not yet checked on live soccer, tennis or mlb games. Closed markets are included as MyBookie sends them: check gma, os and odd before using a price. Each game carries livePricesAt (ISO), the newest push among its in-play markets that still hold a price, null when none does; meta.pricesAt is the newest of them, absent when no game has one. One frozen game does not change meta.status while others move, so check livePricesAt per game. meta.status reads stale when that is older than 30 minutes, when the game list is older than 45 minutes, or when our connection to the book is down. It has its own ETag. Any value other than true or false is a 400. mybookie only: other books ignore live.\n\nThe stake board is the exception to the meta shape above: it serves meta { source, cached, status, timestamp, ageSeconds, hash, now } on every response, with data as an array of fixtures. On no-data and partial-miss, timestamp, ageSeconds and hash are null because there is no board to date, and now is the response clock; never read freshness from a null timestamp.\n\nOn stake ice-hockey and basketball, a fixture also carries swish when Stake prices player props for it: Stake's player props (ice hockey: shots on goal, goals, assists, points, hits, plus minus, power play points, blocked shots, and goalie saves once Stake prices them; NBA: points, rebounds, assists, points+assists+rebounds, threes made, double-double, triple-double and first scorer) as { id, status, startTime, players: [{ id, name, position, markets: [{ id, stat: { name }, lines: [{ id, name, line, over, under, balanced, suspended }] }] }] }, over and under in decimal odds. A market lists every line Stake offers: balanced true marks Stake's main line and the others are its alternate lines. Markets with no line are left out, and a game in progress has no swish block because Stake pulls player props once it starts.\n\npropbuilder (Prop Builder) holds one entry per game and market family, family first: game-<gameId> (the game record with home, away, startTime and entries, the ids stored for that game), gfm-<gameId>-<statistic>-<hash> (one game-market group), ou-<gameId>-<statistic>-<hash> (Over/Under lines for one statistic), ss-<gameId>-<statistic>-<hash> (an N+ milestone ladder), ppd-<gameId> (Player Doubles) and h2h-<gameId> (player vs player). marketIds=ou-* returns every Over/Under entry, and game-<gameId>,ou-<gameId>-*,ss-<gameId>-*,gfm-<gameId>-*,ppd-<gameId>,h2h-<gameId> returns one game. gameId is the board's own game id, not the eventId of the /api/v1 endpoints. Odds are decimal, and a market's oddsOverride replaces odds when it is greater than 1. Games are listed until they start, and a market the board suspends or withdraws leaves its entry, as on the board itself. The board sells the game markets (gfm) as parlay legs only, and a leg's price is not the price of a parlay. Several sportsbooks embed this board, and its prices were identical on every site we compared. propbuilder-v2-update pushes changed entries within seconds: load this board on every connect, then apply the messages.\n\nbovada holds one entry per event, keyed by Bovada's own event id: the whole Bovada event as Bovada publishes it, with its markets. bovada-v2-update pushes the entries that changed, in batches each second, each in full under the same marketId, plus removedIds for events that left the board: load this board on every connect, then replace entries as messages arrive and delete the removed ones. When the board stops refreshing, its events age out of this response with no removal message: reload the board when meta.status reads stale.\n\nfanatics (Fanatics Sportsbook, not the prediction market) holds one entry per game, keyed by Fanatics' event id: { id, name, startTime, live (true while Fanatics offers in-game betting on it), homeTeam, awayTeam, markets }, teams as { name, abbreviation, nickname }, with every market Fanatics prices for it (moneyline, the full spread and total ladders, team totals, halves and quarters, player milestone props). Each market is { name, bets }, and each bet { id, marketId, name, side, line: { label, value }, status, american, decimal } in Fanatics' own ids: id is the selection id and marketId the market id, so one market of a ladder can hold several Fanatics market ids; side is HOME, AWAY, DRAW, YES or NO where the market has sides; line.label is the line as shown (+3.5, 48, 10+) and line.value its number without the sign (3.5; on correct-score markets read label). Moneyline is two-way in US sports and three-way (with a DRAW side) in soccer; Moneyline 3-Way is the regulation three-way for nba, nhl and ncaaf; Half Time Result is two-way in nfl and ncaaf and three-way in soccer. Only priced selections are listed. A game appears once Fanatics prices it, and while Fanatics prices nothing on it (a suspension) it stays listed with markets [] for up to 30 minutes. Prices are read about every 20 seconds; meta.ageSeconds is the time since the read that last confirmed the game, because the feed carries no change timestamp. meta.marketAges gives every game's age in seconds, and meta.staleMarkets names the games older than 60 seconds: skip those, or check them against the book. meta.status is ok when no game is (or a single one, or a tenth of them, none in play), partial when a game in play or more than a tenth is, and stale when half or more are. A game may carry unconfirmed, the names of its markets with a price we could not confirm as current. nba, nfl, nhl, mlb, ncaaf and ncaab are single-league; soccer is keyed by competition (premier-league, la-liga, serie-a, bundesliga, ligue-1, champions-league, mls) and merges without league. Changes are pushed on the fanatics-v2-update WebSocket event, in batches each second, each entry a whole game. nba and nhl also hold one extra-<eventId> entry per upcoming game Fanatics has these markets for (within about 4 days), left out of a default response (ask with marketIds=extra-*) and REST only: for nba points + rebounds, points + assists, rebounds + assists and points + rebounds + assists (over/unders and milestone ladders), plus rebounds, steals and blocks the game's own entry lacks; for nhl first goalscorer, player points, assists and saves, and period spreads and goal totals per period and per team (each period's and each team's own market name; a team's full-game total includes overtime and penalties). Same shape, plus coverage { since, incomplete, withheld }: a market Fanatics has can be missing, and the entry goes when the game starts. Read each bet's status: a line Fanatics has taken down stays listed as SUSPENDED.\n\npick6 (DraftKings Pick6) is a pick'em board, not a sportsbook: there are no odds, only More/Less picks on players' stat lines, each side with a multiplier. Entries are Pick6's own responses, verbatim: pickgroups is the sport's pick-group list (pickGroups with each pickGroupId, its start times and the games in gameSet.competitionIds, plus competitions), and cards-{pickGroupId}-{pickCategoryId} is one category's board (Points, Rebounds, Kills, ...). In a cards entry, pickCardByPickableId holds one card per player: entities names the player (dkId, looked up in entityInfoByDkId) and the games (compIds, in competitionById), and activePickableMarkets lists the lines, each with its stat (pickSixMarketId, named in pickSixMarketById), targetValue (the line), isPaused, isLive and activeSelections: statLinePropositionId 1 is More and 2 is Less (names in pickSixMarketById[].propositionNameById), each with its standingsMultiplier. Most lines offer More only: activeSelections lists the sides a line offers. promoPickTypeId is 1 on every line read so far; the other ids are the promotions named in promotionalPickConfigurationsByPromotionTypeId (Gimme Pick, Stat Slice, Power Up). Every sport is single-league; marketIds=cards-* returns every category without the pick-group list, and cards-{pickGroupId}-* one pick group. The board is read about every 60 seconds; meta.ageSeconds is the age of the oldest entry returned, counted from the read that returned it, and meta.status reads stale after 240 seconds. A sport leaves the list when Pick6 offers no picks in it. REST only.\n\nunderdogpredict (Underdog Predict) is Underdog's prediction-markets board, not its pick'em board (that is underdog): event contracts with a price on each side. The response has the same shape as underdog: count is the number of lines, and data holds over_under_lines (one per contract line; options[] are its sides, each priced in odds.prediction as american, decimal and probability), games, solo_games, appearances and players, every object as Underdog sends it, plus providers, which names the venue a line's provider_id points to (nadex, shown as Crypto.com, on every line when the book was added in November 2026). Lines are game contracts (moneyline, 3-way moneyline, spread, total, quarter and half lines, both teams to score) and season futures. meta is { source, cached, status, timestamp, ageSeconds, hash, now }, and status turns stale after 30 s. REST only.\n\nsxbet (SX Bet) is a peer-to-peer exchange: prices are implied probabilities, not odds. data holds two entries per SX event, keyed by SX's event id lower-cased: <id> is the catalog ({ eventId, sport, league: { key, name, sxLeagueId }, fixture, markets, liveScore }, markets being SX's own rows, each binary with outcomeOneName, outcomeTwoName, marketHash, type and, on spreads and totals, line and mainLine) and odds-<id> is { eventId, bestOdds, oddsAt }. An event has no odds-<id> entry until its first price is read, and a market with no row in bestOdds has not been priced yet. bestOdds maps a marketHash to SX's best price level on each side, outcomeOne and outcomeTwo, each { percentageOdds, size } or null when no order rests on that side. Both numbers are strings in the MAKER's frame: percentageOdds is the implied probability of the makers' own outcome x 1e20, size the makers' total stake at that price in USDC base units (6 decimals). To back outcome one, take the orders resting on outcomeTwo: your implied probability is 1 - outcomeTwo.percentageOdds / 1e20, decimal odds 1 divided by it, and you can stake up to size x (1e20 - percentageOdds) / percentageOdds base units against it (the reverse for outcome two). Example: outcomeTwo { percentageOdds: \"59000000000000000000\", size: \"5698520000\" } offers outcome one at 0.41, decimal 2.44, American +144, for up to 3,959.98 USDC. oddsAt is when we last applied a price change for the event (epoch ms, our clock): a quiet event keeps an old oddsAt while its prices are still current, so read freshness from meta.ageSeconds and meta.status. sxbet-v2-update pushes changed catalog and odds-<id> entries, each whole, plus removedIds.\n\ncourtside (Courtside, a social sportsbook) holds two entries per game, each as Courtside publishes it, without image links and a few internal ids, keyed by Courtside's fixtureId in lower case: main-<id> is the game with its main lines (moneyline, spread, total) and ev-<id> is every market of the game, player props included. ev entries are left out unless marketIds asks for them (ev-* for all, or marketIds=ev-<id> for one game); a full NFL game is about 1.6 MB. markets maps each market to its selections: lastPrice is American odds, selectionPoints the line, selectionLine over or under, isLocked true while the selection cannot be bet. Prices refresh about once a minute for games in play or starting soon, and more slowly for later ones. An entry's age in meta.marketAges counts from the time Courtside last updated that board (oddsAsOf), so a quiet game days away can be hours old and still current; meta.status turns stale once an entry is older than is normal for how close the game is (5 minutes in play). A game leaves at its start time unless Courtside shows it in play. REST only.\n\nog (OG.com, Crypto.com's prediction market) holds one entry per game, keyed by OG's event id: { event, contracts }, OG's listing of the game and its contracts answer as received. contracts.sections groups the contracts by market and period (winner, spread, total, player props). In a contract, yes is the price to buy yes and no the price to buy no, both 0 to 1 per $1 contract, so the best bid for yes is 1 minus no; an empty string means no quote, and sizes are not in the answer. Games that are over are removed, and tennis is served before its start time only. Games in play or starting within 24 hours refresh far more often than later ones, so read each game's age in meta.marketAges: meta.ageSeconds is the oldest game's. REST only.\n\nlowvig gives each entry's age in seconds in meta.marketAges: the time since our feed last confirmed it. A live line LowVig still lists is confirmed about every 2 minutes even when its price has not moved. A line LowVig has taken down is not confirmed again and stays in data with its last price for up to 10 minutes, so during a live game an entry older than 180 seconds, while others are younger, has normally been taken down. A line taken down or replaced in the last 3 minutes can still show a lower age. If every live entry is older than that, our feed is behind or the game has been stopped for more than 30 minutes; it does not mean LowVig took them all down. One such entry is enough to make meta.status read stale while the other lines are current. An entry's age is not part of the ETag: a 304 means the prices are the same, not that they were confirmed again, so make the request without If-None-Match to read current ages.\n\nfanaticsmarkets holds one entry per event (the event as Fanatics Markets publishes it, each outcome with its Nadex symbol and probability) and, for every event and market group with a live order book, a books-<eventId>-<group> entry (group: moneyline, spread, over_and_under and so on). books entries are left out unless marketIds asks for them (books-* for all, or marketIds=*). A books entry is { eventId, group, books: { <symbol>: { yes: { bids, asks }, no: { bids, asks }, asOf, live } } }, prices 0 to 1 and sizes in contracts. It is rewritten the moment a book moves on Fanatics Markets; when its group has no book left or the event leaves the board, it is deleted. Over WebSocket the books come on their own event, fanaticsmarkets-books-v2-update, only when you subscribe with books: true next to your fanaticsmarkets sports (v2: { fanaticsmarkets: { nfl: '*', books: true } }); fanaticsmarkets-v2-update keeps carrying the events alone. Each message arrives within about a second of the move and carries books entries (kind books), either whole (replace the entry) or with patch true, carrying only the books that changed (merge them by symbol; null means that book is gone); a deleted entry arrives in removedIds, and about once a minute a group carries ids, the full list of that league's books entries (drop any other entry of that league; other leagues are not affected). To sync: subscribe, hold the messages, load the books entries over REST (?marketIds=books-* with league), then apply what you held. For every message, keep per symbol the book with the later asOf (on a tie, take the message); a null removes the symbol. On a patch for an entry you do not hold, and after every reconnect, load it again over REST. Every entry is also sent whole about every 10 minutes, and once more shortly after a restart on our side. asOf is the time that book last CHANGED on Fanatics Markets, not when we read it: a quiet book keeps an old asOf while still current. live true means the book is held on our open subscription; live false means it is the last state we hold and is not confirmed: our subscription dropped or is reconnecting, or an update arrived for it that we could not apply (it turns true again with the next full book). meta.marketAges gives each entry's age: for a books entry, the seconds since we last confirmed it (at most about 30 while every book in it is live; it keeps growing while one is not); for an event, the seconds since its last refresh (a few minutes). The books response is stale once any books entry is 90 seconds old. The orderbook inside an event entry is a copy taken at the event's refresh, with live as of that refresh (false while our subscription is down, or after an update for it that we could not apply: it is then the last book we hold); read the books entries for live depth.\n\nOn nba, nfl, nhl, mlb, ncaab and ncaaf, betmgm holds BetMGM futures only: one futures-<fixtureId> entry per BetMGM futures fixture (for example 2026/27 NFL: Futures, 2026/27 NBA: Awards, 2026/27 NHL: Team futures), stored as BetMGM lists it: its markets in games (champion, conference and division winners, the awards, regular-season wins and other season specials, the draft), each selection in results with BetMGM's own prices (americanOdds, odds). Each of these sports is one league, so no league parameter, and their game lines and player props are not on this board (they are on /api/v1/{sport}/odds and /api/v1/{sport}/props). Futures are re-read every 10 minutes; meta.status reads stale once they are 30 minutes old.\n\nbetmgm soccer holds whole games, before kickoff only: one game-<fixtureId> entry per game with every market BetMGM lists for it. Pass league: premier-league, la-liga, champions-league, serie-a or bundesliga (/leagues says which are listed now); without it the leagues are merged. Markets are in optionMarkets, each with name, status, parameters and options, and each option has name, status and price (americanOdds, odds). A market or option is open only while its status is Visible and the entry's isOpenForBetting is true. Any player markets BetMGM lists on the game are in the same entry. Games starting within a day are re-read about every 2 minutes and later ones every 5 to 10; meta.marketAges gives each game's age in seconds, and a game leaves the board at its start time. REST only.",
+        "description": "Returns a sportsbook's native markets for a sport exactly as the source publishes them: no mapping, no team normalization, no merging. Each entry in data is one raw market blob keyed by the source's own market id.\n\nmarketIds narrows data to the listed market ids and prefixes (main,props-* or props-9524; case does not matter). Only those entries are returned, dated in meta.ageSeconds and hashed into the ETag, so a caller of one family keeps its 304s while another family moves. meta.marketIds echoes the filter and meta.marketsFilteredOut counts the entries left out. When the stored board exists but nothing matches, data is empty with meta.cached true and the status and age of the board's primary entries (those outside a family with its own freshness threshold, such as DraftKings game-* and props-*), so it is not mistaken for an outage; if none of those is left (for example only DraftKings game-* and props-* are stored), meta.status is no-data. An entry that is neither an id (letters, digits, - or _) nor a prefix ending in * is a 400. hardrock, mybookie, stake, thunderpick, underdog and underdogpredict ignore marketIds and always return their whole board (mybookie has live=true instead). bet365 and bet365us honour it since 2026-11-25 with a smaller contract: exact ids, prefixes ending in *, or * for everything; an entry that matches nothing is ignored rather than a 400, and the response carries no meta.marketIds echo. Without marketIds, bet365 soccer leaves its per-game Bet Builder entries (betbuilder-<fixtureId>: the game's per-player markets) out and reports how many in meta.defaultExcluded; ask for them with marketIds=betbuilder-* (REST only, never on the WebSocket). mybookie also reports meta.discoveryAt (ISO) and meta.discoveryAgeSeconds, when its game list was last refreshed from MyBookie; both are absent on a no-data or partial-miss response and on a board written before 2026-11-23, and both are null when the list has never been refreshed. A list older than 45 minutes reads meta.status stale even while prices keep arriving for the games on it, because a new slate is missing from it. Since 2026-11-24 mybookie also reports meta.pricesAt (ISO) and meta.pricesAgeSeconds, the newest moment any price on the board was pushed by MyBookie or confirmed from its site over the games still to start, null when none of them holds a price, and absent (like discoveryAt) on a no-data or partial-miss response, on a board written before 2026-11-24, and once no listed game is still to start; prices older than 45 minutes read meta.status stale too. The main lines (moneyline, spread, total) are refreshed from MyBookie's site about every 10 minutes when its push feed is quiet: a market whose price the site changed carries source \"page\" (one the site merely agreed with is left as pushed), and when the push feed carried one side of it, the other side comes from the site as a row with null opid and Spanish/Portuguese names; one the push feed never described carries source \"page-built\" with no fav, ghl or ghs and null opid and Spanish/Portuguese names on every row; a main line the push feed never described and the site no longer shows is dropped. Since 2026-11-28 a game whose board looks stale (a main the push feed never carried, or two rungs of one ladder priced in an order a book cannot offer) has its whole ladder re-read from MyBookie's site, a few games every cycle: a market the site re-priced carries source \"ladder\", a full-game alternate spread or total the push feed never described carries source \"ladder-built\" (same nulls as \"page-built\"), and a full-game spread or total the site no longer offers is served closed (gma false, every row odd null and os false, source \"ladder\") rather than at its last price. A player market whose game's page has been read carries playerName, statisticTitle and marketName (\"Baker Mayfield\", \"Passing yards (incl. overtime)\"), taken from the section the page lists it under by its exact market id; a market the page does not name stays without them (NFL and NCAAF player over/unders are read for this, a few games every 5 minutes, so on a busy slate a name can follow the market by an hour or more, and after a restart on our side names are read again the same way). mybookie soccer covers the major leagues only (Premier League, La Liga, Serie A, Bundesliga, Ligue 1, MLS, Liga MX, Champions League, Europa League; each game's leagueId says which), and its three-way moneyline is never refreshed from the site.\n\nDraftKings nba, nfl, nhl, mlb, ncaab and ncaaf hold main (the league page: game lines), live (the live feed snapshot, when it fits) and one props-<subcategoryId> entry per player-prop subcategory; nba, nfl and ncaaf also hold one game-<subcategoryId> entry per game-market subcategory: 1st half, 1st quarter, team totals, for football alternate spread and alternate total, for the NFL game-9319 (Total Touchdowns, Total Touchdowns - Exact and the touchdown yardage markets) and game-17056 (Total Field Goals Made, and per half), for college football game-9319, and for the NBA the game leaders (game-16471 Most Points, game-16472 Most Rebounds, game-16473 Most Assists, game-16474 Most Threes, game-16475 Most Points + Rebounds + Assists) and the first scorers (game-16305 1st Points Scorer, the first basket; game-16324 1st Scorer Type, each player by 2-point, 3-point or free throw; game-14280 each team's First Field Goal Scorer): one market per game (per team for 14280) whose selections are the players, as DraftKings prices them. The NBA props-* entries include the 1st quarter player milestones (props-16551 points, props-16552 assists, props-16553 rebounds). game-* entries are in the default response, refresh about every 30 seconds and are judged against their own 90 second threshold. A default request's meta.status is judged by main and live: a game-* entry kept through a failed refresh does not turn it stale (meta.marketAges shows its age), and when main and live are both gone it reads stale. A marketIds request that includes game-* is judged by those entries too. Each props-* entry is DraftKings' response for that subcategory as received (parsed and re-serialized, not mapped), with its events, markets and selections. props-* entries refresh about every 3 to 5 minutes. On the WebSocket, main and game-* are pushed only to a connection that adds board: true to its draftkings subscription (v2: { draftkings: { nfl: '*', board: true } }), and props-* only to one that adds boardProps: true: draftkings-v2-update then carries an entry whole each time it changes, or { marketId, removed: true } when it leaves the board. Subscribe, load the REST board, then replace entries by marketId, ignoring one whose timestamp is older than the one you hold. An entry over 4 MB is not pushed; read it over REST. props-* entries are left out unless marketIds asks for them; meta.defaultExcluded then gives their count and the marketIds value that includes them. props-* entries are judged fresh against their own 480 second threshold, so they do not turn meta.status stale; meta.marketAges gives each returned entry's age in seconds. When one subcategory's request fails, its previous entry is kept for a cycle; if it reaches its 10 minute lifetime first, a request that includes it reads meta.status partial until the entry is cleared, at the latest on the next cycle. nba, nfl, nhl, mlb, ncaab and ncaaf also hold one futures-<subcategoryId> entry per season-long outright board DraftKings offers: league champion, conference and division winners, the awards (MVP and the rest), regular-season win totals, and to make or miss the playoffs, each DraftKings' response for that subcategory as received (events, markets, selections). futures-* entries are REST only (no draftkings-v2-update message) and, like props-*, are left out of a default response (meta.defaultExcluded gives the count and the marketIds value that includes them), and are judged against their own 420 second threshold so they do not turn meta.status stale; ask for them with marketIds=futures-* or marketIds=*. They refresh about every 3 minutes, and which subcategories exist shifts through the season as awards settle and win-total and playoff boards come and go. nba, nfl, ncaaf, nhl and ncaab also hold one more-<subcategoryId> entry per further game-market subcategory DraftKings lists: half and quarter alternate spreads and totals for the NBA, NFL and college football; 2nd half and 2nd to 4th quarter lines, 3-way period winners and period team totals for the NFL and college football; period lines, the 60 minute line, 3-way period winners and team totals for the NHL; alternate spreads and totals, half lines and team totals for college basketball. Each is DraftKings' response for that subcategory as received. They are left out of a default response (ask with marketIds=more-* or marketIds=*), are REST only, refresh about every 1.5 to 5 minutes (slower when the next game is more than a day away or the board is large) and are judged against their own 480 second threshold. DraftKings lists some of them only close to game time, and on the largest college slates the least used ones can be left out. DraftKings soccer holds one entry per subcategory of the league: the subcategories this board has always carried (game lines, halves, cards, corners, specials) under their DraftKings subcategoryId, and every other tab of the league page (both teams to score, draw no bet, team totals, goalscorers, shots, correct score and the rest) as tab-<subcategoryId>. The tab-* entries are left out of a default response like props-* (meta.defaultExcluded says so): ask with marketIds=tab-* or marketIds=*. They refresh about every 10 minutes and are judged against their own 900 second threshold.\n\nFanDuel ncaab (men's college basketball) is REST only: fanduel-v2-update does not carry it. FanDuel nba, nhl, nfl, ncaaf and ncaab also hold extra-<eventId>-<tab> entries: event-page tabs stored only for the games that list them, such as the in-play Live SGP and Featured tabs, player threes, combos and defense (NBA), points and assists, game props and live player props (NHL), quarter props, player yards by quarter (NFL), and in-play TD scorer props (NCAAF). They have the same shape as the {eventId}-<tab> entries. They are left out unless marketIds asks for them (extra-* or *); meta.defaultExcluded then gives their count. They are REST only: fanduel-v2-update does not carry them. A tab appears once its game lists it and it carries a market none of the game's {eventId}-<tab> entries carries (within about one refresh), and disappears when FanDuel takes it down or it no longer adds one. The {eventId}-<tab> entries are unchanged. FanDuel nba, nfl, nhl, mlb, ncaaf and wnba also hold futures-<eventId> entries: the season-long outright boards (league champion, conference and division winners, the awards, regular-season win totals, and to make or miss the playoffs), one entry per FanDuel outright grouping event (NBA Futures, NBA Player Awards, NFL Futures / Draft / Specials, NHL Futures / Daily Specials, and so on), each the event page's markets as received. Like extra-*, futures-* are left out unless marketIds asks for them (futures-* or *), are REST only (not on fanduel-v2-update), and refresh more slowly than the game lines. Only the sport's own outright competitions are included, so a sibling league on the same FanDuel page (women's college futures, WNBA on the NBA page) is never mixed in. FanDuel nfl and nba also hold yourway-<eventId> entries: FanDuel YourWay, its adjustable-line product, for games that have not started, at FanDuel's default lines (REST only; ask with marketIds=yourway-*). Each entry is FanDuel's answer for the game: experience holds the cards (team win or tie, totals, player props, head-to-heads) with the line ranges a player can choose from, and choices holds every selection by id. A choice's odds is the price FanDuel quoted for it and quotedAt is when; odds is null, with unpriced saying why, when FanDuel gave no price, so never read a missing price as 0. A YourWay selection is its own bet with its own id: it is not the marketId and selectionId pair of the other entries and cannot be put on a regular slip with them. Entries refresh every few minutes and are removed when the game starts.\n\nPinnacle nba, ncaab, nfl, nhl, ncaaf and mlb also have a futures league, <sport>-futures (league=nba-futures), listed by /leagues while it holds an entry. It holds one futures-<matchupId> entry per Pinnacle matchup with no game attached (one future, with all of its markets), such as the champion, awards (Defensive Player of the Year), regular-season win totals, to make the playoffs and series prices. Each entry has the shape of the other Pinnacle entries, { id, league: { id, name }, topics: { \"rest/lg/<leagueId>\": <Pinnacle's matchup record> } }, where the record's league is { id, name } and the record carries its straight markets in markets as Pinnacle publishes them: American prices, limits (maxRiskStake) and cutoffAt. A market whose cutoffAt has passed is left out, and so is a future left with no open market. The entries refresh about every 10 to 30 seconds, and meta.ageSeconds is the time since their prices were read; if a refresh fails they keep their last prices and read stale after 240 seconds, like the rest of the Pinnacle board. They are REST only: pinnacle-v2-update carries no message for them.\n\nmeta.status is ok, stale, partial or no-data. It flips to stale once ageSeconds passes the book's own freshness threshold, which is set to that book's refresh cadence. Entries in a family with its own threshold (DraftKings game-* and props-*, bet365 futures-*) are judged against that threshold instead, and only when the request asked for them. A bet365 or bet365us board other than soccer reads stale when its game lines bucket (mainlines on nba, game-lines elsewhere) is gone while a bucket other than the in-play live-* ones holds a price and a game the game lines last listed has not started; ageSeconds still dates what shipped.\n\nbet365 and bet365us also date when the prices last CHANGED, beside ageSeconds (when they were last captured): meta.contentChangedAt (ISO) and meta.contentAgeSeconds for the oldest shipped entry that holds a price, and meta.marketContentChangedAt, the same time for each shipped entry ({ <marketId>: ISO }). meta.marketCheckedAt ({ <marketId>: ISO }) is when each shipped entry was last checked, changed or not. bet365 serves many pre-match boards from a cache that changes about once an hour, so a board can be captured seconds ago (ageSeconds small, status ok) with prices that have not moved for much longer. A capture with the same prices as the stored entry changes nothing: no rewrite, no WebSocket snapshot, and the ETag stays the same, so If-None-Match answers 304 until a price moves. meta.status is judged on ageSeconds only. These fields are absent on a no-data response.\n\nbet365 tennis fixtures also carry competition: bet365's own name for the section a match is listed under, verbatim. On to-win-match it is the tournament and round (W35 Pune - Round 1), on total-sets the tournament (M15 Antalya). It is omitted when the market names no section, and on every other sport; league keeps its meaning (empty on tennis).\n\nbet365 darts (/api/v2/bet365/darts, not bet365us) is pre-match only and needs ?league= (pdc-world-championship; /api/v2/bet365/darts/leagues lists what is on). Markets: match-winner, total-180s, player-180s and player-180s-alt (one market per player, named after the player), most-180s and highest-checkout (player, Tie, player), highest-checkout-ou (the checkout score, over or under) and match-double (match winner with most 180s, or with highest checkout; each priced outcome has legs: [{ market, selection }]; the last one is named with the column it stands in, as in \"Most 180s: Any Other Outcome\"). The prop markets use their own fixtureId for a match: join markets by description. startTimeConfirmed on each fixture is false while startTimeUtc is a time several matches share or shared, which bet365 lists before it sets the order of play: do not read it as the start of that match. A match is removed when bet365 shows it under way, or 2 minutes after a confirmed start. meta.status follows the match-winner market. meta.missingMarkets says why a market is not in data: { <marketId>: { reason: \"closed\", since, checkedAt } } when bet365 itself answers that the market is closed (since is our first check that saw it closed, checkedAt the latest), or { reason: \"unconfirmed\" } when our last checks got no answer, so its absence does not mean bet365 closed it. A changed reason moves the ETag; a later checkedAt alone does not, so a 304 means the reasons still stand. A market that returns leaves missingMarkets and is back in data. The field is absent when no market is known to be missing. There are darts prices only while bet365 lists a tournament.\n\nbet365 nba (/api/v2/bet365/nba) also carries two entries from bet365's US book (bet365us), because bet365's international site lists no NBA player over/unders, only N+ milestone ladders: us-player-ou (bet365us player-ou: one market per player, the Assists, Rebounds, Threes Made, Steals, Blocks and combination O/Us read from each game's page) and us-points-ou (bet365us points-ou: the Points O/U coupon). Each is the bet365us entry exactly as stored (its own marketId inside still reads player-ou or points-ou), is in the default response, is selected by marketIds=us-* or by its id, and is listed in meta.marketSources as { <marketId>: { source: \"bet365us-v2\", marketId (the bet365us id), cacheTimestamp, ageSeconds } }; an entry not listed there comes from meta.source. An entry ships only while bet365us would read it fresh (captured within the last 750 s) and is otherwise absent. They ship only beside at least one of bet365's own entries, unless every marketIds entry names a us- entry (us-player-ou, us-points-ou, or a prefix starting with us-, such as us-*; * alone, or any entry naming one of bet365's own ids, does not count): a request for bet365's own board while it is gone answers exactly as before (no-data, partial or stale). They never change meta.status, meta.ageSeconds, meta.cacheTimestamp, meta.contentChangedAt or meta.contentAgeSeconds, which keep dating bet365's own entries. A request whose marketIds names only us- entries (marketIds=us-*) gets them on their own, whether or not bet365's own board is up, and there those fields describe only them: status ok while they ship, partial when one's data has just expired, no-data when none is fresh. marketCount, totalFixtures, totalOutcomes and meta.marketContentChangedAt include them, and a change to either moves the ETag. player-ou without the prefix is bet365's own entry. REST only: bet365-v2-update does not carry them; /api/v2/bet365us/nba serves the same entries under their own ids.\n\nSend If-None-Match with the ETag response header, quoted exactly as received (a leading W/ is fine), to receive 304 when nothing changed. The body etag is the same value without quotes, so a bare etag never matches. A 304 on /api/v2 does not count toward your monthly quota; it still counts toward your per-minute limit and appears in your usage log. A key that has used up its monthly quota gets 429 even when the request would have been a 304.\n\nmeta.cached is false only when there is no stored board to serve (no-data, and partial-miss on the books that report it). It is not a freshness signal: read meta.ageSeconds and meta.status for that.\n\nFor a multi-league sport without league, most books return 400 with a hint to the /leagues index. Books flagged mergeWhenUnspecified instead return a merged board with league null, a leagues index attributing every market to its competition, and meta.merged true; if the merge had to truncate, meta.status is partial, meta.truncated says what was omitted, and meta.omittedIds lists the first 100 omitted market ids, to fetch with marketIds (50 per request) or by passing league.\n\nA few books key data by event rather than by market, so one entry holds a whole game. Each book's sport set, single-league sports and league rules are in the v2Books entries of this manifest.\n\nThe SDKs expose one method per book: get<Book>V2 in TypeScript and get_<book>_v2 in Python.\n\nmybookie, thunderpick, underdog and underdogpredict use their own envelope: { success, sport, count, data, meta: { source, cached, status, timestamp, ageSeconds, hash, now } } (mybookie's meta adds the fields described below), with no league, marketCount or etag at the top level. Their data is the board as stored: an array of events on mybookie and thunderpick, an object on underdog and underdogpredict.\n\nmybookie takes live=true (/api/v2/mybookie/nba?live=true): only the games in play, each with only its in-play markets (those MyBookie flags ghl true), without the pre-match markets and props that make up most of the board, and meta.live is true. data is [] with meta.status ok when no listed game has an in-play market. A game is missing while MyBookie has no in-play market for it, and also while it is off our MyBookie game list, which can happen during the game, so a missing game is not proof that it ended and an empty data is not proof that nothing is in play; a game that has just ended can stay until it leaves the board. Checked on live nba, nhl, nfl, ncaab and ncaaf games; not yet checked on live soccer, tennis or mlb games. Closed markets are included as MyBookie sends them: check gma, os and odd before using a price. Each game carries livePricesAt (ISO), the newest push among its in-play markets that still hold a price, null when none does; meta.pricesAt is the newest of them, absent when no game has one. One frozen game does not change meta.status while others move, so check livePricesAt per game. meta.status reads stale when that is older than 30 minutes, when the game list is older than 45 minutes, or when our connection to the book is down. It has its own ETag. Any value other than true or false is a 400. mybookie only: other books ignore live.\n\nThe stake board is the exception to the meta shape above: it serves meta { source, cached, status, timestamp, ageSeconds, hash, now } on every response, with data as an array of fixtures. On no-data and partial-miss, timestamp, ageSeconds and hash are null because there is no board to date, and now is the response clock; never read freshness from a null timestamp.\n\nOn stake ice-hockey and basketball, a fixture also carries swish when Stake prices player props for it: Stake's player props (ice hockey: shots on goal, goals, assists, points, hits, plus minus, power play points, blocked shots, and goalie saves once Stake prices them; NBA: points, rebounds, assists, points+assists+rebounds, threes made, double-double, triple-double and first scorer) as { id, status, startTime, players: [{ id, name, position, markets: [{ id, stat: { name }, lines: [{ id, name, line, over, under, balanced, suspended }] }] }] }, over and under in decimal odds. A market lists every line Stake offers: balanced true marks Stake's main line and the others are its alternate lines. Markets with no line are left out, and a game in progress has no swish block because Stake pulls player props once it starts.\n\npropbuilder (Prop Builder) holds one entry per game and market family, family first: game-<gameId> (the game record with home, away, startTime and entries, the ids stored for that game), gfm-<gameId>-<statistic>-<hash> (one game-market group), ou-<gameId>-<statistic>-<hash> (Over/Under lines for one statistic), ss-<gameId>-<statistic>-<hash> (an N+ milestone ladder), ppd-<gameId> (Player Doubles) and h2h-<gameId> (player vs player). marketIds=ou-* returns every Over/Under entry, and game-<gameId>,ou-<gameId>-*,ss-<gameId>-*,gfm-<gameId>-*,ppd-<gameId>,h2h-<gameId> returns one game. gameId is the board's own game id, not the eventId of the /api/v1 endpoints. Odds are decimal, and a market's oddsOverride replaces odds when it is greater than 1. Games are listed until they start, and a market the board suspends or withdraws leaves its entry, as on the board itself. The board sells the game markets (gfm) as parlay legs only, and a leg's price is not the price of a parlay. Several sportsbooks embed this board, and its prices were identical on every site we compared. propbuilder-v2-update pushes changed entries within seconds: load this board on every connect, then apply the messages.\n\nbovada holds one entry per event, keyed by Bovada's own event id: the whole Bovada event as Bovada publishes it, with its markets. bovada-v2-update pushes the entries that changed, in batches each second, each in full under the same marketId, plus removedIds for events that left the board: load this board on every connect, then replace entries as messages arrive and delete the removed ones. When the board stops refreshing, its events age out of this response with no removal message: reload the board when meta.status reads stale.\n\nfanatics (Fanatics Sportsbook, not the prediction market) holds one entry per game, keyed by Fanatics' event id: { id, name, startTime, live (true while Fanatics offers in-game betting on it), homeTeam, awayTeam, markets }, teams as { name, abbreviation, nickname }, with every market Fanatics prices for it (moneyline, the full spread and total ladders, team totals, halves and quarters, player milestone props). Each market is { name, bets }, and each bet { id, marketId, name, side, line: { label, value }, status, american, decimal } in Fanatics' own ids: id is the selection id and marketId the market id, so one market of a ladder can hold several Fanatics market ids; side is HOME, AWAY, DRAW, YES or NO where the market has sides; line.label is the line as shown (+3.5, 48, 10+) and line.value its number without the sign (3.5; on correct-score markets read label). Moneyline is two-way in US sports and three-way (with a DRAW side) in soccer; Moneyline 3-Way is the regulation three-way for nba, nhl and ncaaf; Half Time Result is two-way in nfl and ncaaf and three-way in soccer. Only priced selections are listed. A game appears once Fanatics prices it, and while Fanatics prices nothing on it (a suspension) it stays listed with markets [] for up to 30 minutes. Prices are read about every 20 seconds; meta.ageSeconds is the time since the read that last confirmed the game, because the feed carries no change timestamp. meta.marketAges gives every game's age in seconds, and meta.staleMarkets names the games older than 60 seconds: skip those, or check them against the book. meta.status is ok when no game is (or a single one, or a tenth of them, none in play), partial when a game in play or more than a tenth is, and stale when half or more are. A game may carry unconfirmed, the names of its markets with a price we could not confirm as current. nba, nfl, nhl, mlb, ncaaf and ncaab are single-league; soccer is keyed by competition (premier-league, la-liga, serie-a, bundesliga, ligue-1, champions-league, mls) and merges without league. Changes are pushed on the fanatics-v2-update WebSocket event, in batches each second, each entry a whole game. nba and nhl also hold one extra-<eventId> entry per upcoming game Fanatics has these markets for (within about 4 days), left out of a default response (ask with marketIds=extra-*) and REST only: for nba points + rebounds, points + assists, rebounds + assists and points + rebounds + assists (over/unders and milestone ladders), plus rebounds, steals and blocks the game's own entry lacks; for nhl first goalscorer, player points, assists and saves, and period spreads and goal totals per period and per team (each period's and each team's own market name; a team's full-game total includes overtime and penalties). Same shape, plus coverage { since, incomplete, withheld }: a market Fanatics has can be missing, and the entry goes when the game starts. Read each bet's status: a line Fanatics has taken down stays listed as SUSPENDED.\n\npick6 (DraftKings Pick6) is a pick'em board, not a sportsbook: there are no odds, only More/Less picks on players' stat lines, each side with a multiplier. Entries are Pick6's own responses, verbatim: pickgroups is the sport's pick-group list (pickGroups with each pickGroupId, its start times and the games in gameSet.competitionIds, plus competitions), and cards-{pickGroupId}-{pickCategoryId} is one category's board (Points, Rebounds, Kills, ...). In a cards entry, pickCardByPickableId holds one card per player: entities names the player (dkId, looked up in entityInfoByDkId) and the games (compIds, in competitionById), and activePickableMarkets lists the lines, each with its stat (pickSixMarketId, named in pickSixMarketById), targetValue (the line), isPaused, isLive and activeSelections: statLinePropositionId 1 is More and 2 is Less (names in pickSixMarketById[].propositionNameById), each with its standingsMultiplier. Most lines offer More only: activeSelections lists the sides a line offers. promoPickTypeId is 1 on every line read so far; the other ids are the promotions named in promotionalPickConfigurationsByPromotionTypeId (Gimme Pick, Stat Slice, Power Up). Every sport is single-league; marketIds=cards-* returns every category without the pick-group list, and cards-{pickGroupId}-* one pick group. The board is read about every 60 seconds; meta.ageSeconds is the age of the oldest entry returned, counted from the read that returned it, and meta.status reads stale after 240 seconds. A sport leaves the list when Pick6 offers no picks in it. REST only.\n\nunderdogpredict (Underdog Predict) is Underdog's prediction-markets board, not its pick'em board (that is underdog): event contracts with a price on each side. The response has the same shape as underdog: count is the number of lines, and data holds over_under_lines (one per contract line; options[] are its sides, each priced in odds.prediction as american, decimal and probability), games, solo_games, appearances and players, every object as Underdog sends it, plus providers, which names the venue a line's provider_id points to (nadex, shown as Crypto.com, on every line when the book was added in November 2026). Lines are game contracts (moneyline, 3-way moneyline, spread, total, quarter and half lines, both teams to score) and season futures. meta is { source, cached, status, timestamp, ageSeconds, hash, now }, and status turns stale after 30 s. REST only.\n\nsxbet (SX Bet) is a peer-to-peer exchange: prices are implied probabilities, not odds. data holds two entries per SX event, keyed by SX's event id lower-cased: <id> is the catalog ({ eventId, sport, league: { key, name, sxLeagueId }, fixture, markets, liveScore }, markets being SX's own rows, each binary with outcomeOneName, outcomeTwoName, marketHash, type and, on spreads and totals, line and mainLine) and odds-<id> is { eventId, bestOdds, oddsAt }. An event has no odds-<id> entry until its first price is read, and a market with no row in bestOdds has not been priced yet. bestOdds maps a marketHash to SX's best price level on each side, outcomeOne and outcomeTwo, each { percentageOdds, size } or null when no order rests on that side. Both numbers are strings in the MAKER's frame: percentageOdds is the implied probability of the makers' own outcome x 1e20, size the makers' total stake at that price in USDC base units (6 decimals). To back outcome one, take the orders resting on outcomeTwo: your implied probability is 1 - outcomeTwo.percentageOdds / 1e20, decimal odds 1 divided by it, and you can stake up to size x (1e20 - percentageOdds) / percentageOdds base units against it (the reverse for outcome two). Example: outcomeTwo { percentageOdds: \"59000000000000000000\", size: \"5698520000\" } offers outcome one at 0.41, decimal 2.44, American +144, for up to 3,959.98 USDC. oddsAt is when we last applied a price change for the event (epoch ms, our clock): a quiet event keeps an old oddsAt while its prices are still current, so read freshness from meta.ageSeconds and meta.status. sxbet-v2-update pushes changed catalog and odds-<id> entries, each whole, plus removedIds.\n\ncourtside (Courtside, a social sportsbook) holds two entries per game, each as Courtside publishes it, without image links and a few internal ids, keyed by Courtside's fixtureId in lower case: main-<id> is the game with its main lines (moneyline, spread, total) and ev-<id> is every market of the game, player props included. ev entries are left out unless marketIds asks for them (ev-* for all, or marketIds=ev-<id> for one game); a full NFL game is about 1.6 MB. markets maps each market to its selections: lastPrice is American odds, selectionPoints the line, selectionLine over or under, isLocked true while the selection cannot be bet. Prices refresh about once a minute for games in play or starting soon, and more slowly for later ones. An entry's age in meta.marketAges counts from the time Courtside last updated that board (oddsAsOf), so a quiet game days away can be hours old and still current; meta.status turns stale once an entry is older than is normal for how close the game is (5 minutes in play). A game leaves at its start time unless Courtside shows it in play. REST only.\n\nog (OG.com, Crypto.com's prediction market) holds one entry per game, keyed by OG's event id: { event, contracts }, OG's listing of the game and its contracts answer as received. contracts.sections groups the contracts by market and period (winner, spread, total, player props). In a contract, yes is the price to buy yes and no the price to buy no, both 0 to 1 per $1 contract, so the best bid for yes is 1 minus no; an empty string means no quote, and sizes are not in the answer. Games that are over are removed, and tennis is served before its start time only. Games in play or starting within 24 hours refresh far more often than later ones, so read each game's age in meta.marketAges: meta.ageSeconds is the oldest game's. REST only.\n\ngemini (Gemini's prediction markets, a US exchange regulated by the CFTC) holds one entry per game, keyed by Gemini's game id (lower-cased, other characters as hyphens): the game's main event as Gemini lists it, whole and as received. Its contracts are the moneyline (soccer: the 90-minute result, with a Tie contract) and its events are the game's other markets (spreads, totals, halves and quarters, props), each with its own contracts. In a contract's prices, buy.yes is the price to buy yes and buy.no the price to buy no, both 0 to 1 per $1 contract and sent as strings; sell holds the prices to sell each side, and bestBid, bestAsk and lastTradePrice are the yes side's. A price nobody is quoting is absent, and the prices carry no sizes. Sports are nfl, ncaaf, nba, ncaab, nhl and soccer; soccer is keyed by competition, and without league every competition is merged. Every game is read again about every 120 s, and a game in play or starting within the hour about every 20 s. We aim to keep a game in play or starting within the hour under 90 s old and every other game under 300 s; each game's age is in meta.marketAges, and the games past their bar are named in meta.staleMarkets. REST only.\n\nrobinhood (Robinhood's prediction markets, federally regulated in the US by the CFTC) holds one entry per game, keyed by Robinhood's id of the game's winner event (a UUID): { event, events, quotes, eventState }, each part as Robinhood answers it. event is the game, and its eventContracts are the winner contracts; events holds the game's other markets (spreads, totals; soccer also both teams to score), each with its own eventContracts; quotes maps a contract id to its latest quote (yes_bid_price, yes_ask_price, no_bid_price and no_ask_price, 0 to 1 per $1 contract and sent as strings, with bid and ask sizes and the last trade); eventState is Robinhood's status, score and volume for the game. A contract with no key in quotes has no quote. Only contracts listed on Robinhood's own exchange are served: the contracts it shows from other exchanges are left out, and so are season futures. Each contract keeps its exchange and symbol. Sports are nfl, ncaaf, nba, ncaab, nhl and soccer; soccer is keyed by competition, and without league every competition is merged. Quotes are read again about every 30 s for a game in play, every 60 s for one starting within the hour, every 5 minutes for one within 24 hours and every 30 minutes for later ones, and more slowly on a busy board. We aim to keep a game in play or starting within the hour under 300 s old, one starting within 24 hours under 1500 s and later ones under 3000 s, so read each game's age in meta.marketAges: meta.ageSeconds is the oldest game's. Also pushed as robinhood-v2-update.\n\nborgata (Borgata, a US sportsbook; our feed reads its New Jersey site) holds one entry per game, keyed game-<fixture id>: Borgata's own object for the game with these fields: id, name, sport, stage, fixtureType, startDate, cutOffDate, isOpenForBetting, totalMarketsCount, scoreboard, competition, region, participants, optionMarkets and games (images, signatures and data-supplier references are left out). Markets are in games on some sports and in optionMarkets on others, so read both: a result in games has odds (decimal) and americanOdds, and an option in optionMarkets has them in price. Every listed game carries its main lines. Full markets come for as many games as our request budget allows: games in play first, then those starting within 3 hours, then by start time. totalMarketsCount is Borgata's own market count for the game, so an entry holding far fewer markets is a main-lines entry. Borgata runs on the same trading platform as BetMGM and carries the same prices, so do not count it as a second opinion. nfl, ncaaf, nba, ncaab, nhl and mlb are single-league; the other sports are keyed by competition. Games in play are read about every 30 s, those starting within 3 hours about every 60 s and later ones about every 4 minutes, more slowly on a busy board. We aim to keep every game under 360 s old; each game's age is in meta.marketAges. REST only.\n\nbwin (bwin, an international sportsbook) holds one entry per game, keyed game-<fixture id>: bwin's own object for the game with these fields: id, name, sport, stage, fixtureType, startDate, cutOffDate, isOpenForBetting, totalMarketsCount, scoreboard, competition, region, participants, optionMarkets and games (images, signatures and data-supplier references are left out). Markets are in games on some sports and in optionMarkets on others, so read both: a result in games has odds (decimal) and americanOdds, and an option in optionMarkets has them in price. Every listed game carries its main lines. Full markets come for as many games as our request budget allows: games in play first, then those starting within 3 hours, then by start time. totalMarketsCount is bwin's own market count for the game, so an entry holding far fewer markets is a main-lines entry. bwin runs on the same trading platform as BetMGM and its prices are mostly the same, with differences seen on the soccer match result. nfl, ncaaf, nba, ncaab, nhl and mlb are single-league; the other sports (boxing, cs2 and lol among them) are keyed by competition. Games in play are read about every 30 s, those starting within 3 hours about every 60 s and later ones about every 4 minutes, more slowly on a busy board. We aim to keep every game under 360 s old; each game's age is in meta.marketAges. REST only.\n\nladbrokes (Ladbrokes, a UK sportsbook) holds one entry per event, keyed event-<event id>: the event as Ladbrokes publishes it, with its markets, their outcomes and prices nested in children (event.children[].market.children[].outcome.children[].price). A price has priceNum and priceDen (fractional) and priceDec (decimal), all strings; an outcome with no price inside has none on offer. A price's id is left out. Every event in play or starting within 48 hours carries its full markets, up to 600 events, nearest first; on a very busy day the furthest ones can be left out. Later events are not listed. Ladbrokes and Coral are sister brands whose prices mostly match, with differences seen on some soccer markets. nfl, ncaaf, nba, ncaab and nhl are single-league; soccer, tennis, mma, boxing, cricket, rugby, darts, snooker and handball are keyed by competition, and the two brands name some competitions differently, so read /leagues for each. Events in play are read about every 30 s, those starting within 3 hours about every 90 s and later ones about every 4 minutes. We aim to keep every event under 420 s old; each event's age is in meta.marketAges. REST only.\n\ncoral (Coral, a UK sportsbook) holds one entry per event, keyed event-<event id>: the event as Coral publishes it, with its markets, their outcomes and prices nested in children (event.children[].market.children[].outcome.children[].price). A price has priceNum and priceDen (fractional) and priceDec (decimal), all strings; an outcome with no price inside has none on offer. A price's id is left out. Every event in play or starting within 48 hours carries its full markets, up to 600 events, nearest first; on a very busy day the furthest ones can be left out. Later events are not listed. Coral and Ladbrokes are sister brands whose prices mostly match, with differences seen on some soccer markets. nfl, ncaaf, nba, ncaab and nhl are single-league; soccer, tennis, mma, boxing, cricket, rugby, darts, snooker and handball are keyed by competition, and the two brands name some competitions differently, so read /leagues for each. Events in play are read about every 30 s, those starting within 3 hours about every 90 s and later ones about every 4 minutes. We aim to keep every event under 420 s old; each event's age is in meta.marketAges. REST only.\n\nmatchbook (Matchbook) is a betting exchange: customers bet against each other, so every outcome has prices to back it and prices to lay it. data holds one entry per event, keyed event-<event id>: the event as Matchbook returns it, with markets, each market's runners, and each runner's prices, a ladder of up to 5 offers a side, best first: { side, odds, decimal-odds, available-amount, currency, odds-type, exchange-type }. side is back (you can bet on the runner at that price) or lay (you can bet against it), odds are decimal and available-amount is the money waiting at that price in USD. Matchbook's commission is not in the prices. Every id is a string, because Matchbook's ids are too long for a JSON number. nba, ncaab, wnba, nfl, ncaaf, nhl and mlb are single-league; every other sport is keyed by competition, and without league the competitions are merged up to a size limit (meta.status partial when some are left out), so pass league for a large soccer board. The whole board is read about every 40 s, and events in play or starting within 2 hours about every 10 s. We aim to keep every event under 180 s old; each event's age is in meta.marketAges. Also pushed as matchbook-v2-update, for events in play or starting within 2 hours; later events change over REST only.\n\ncloudbet (Cloudbet, a crypto sportsbook licensed abroad) holds two kinds of entry. event-<id> is one game of the next 3 days, { sport, competition, event }, with its main markets: event.markets.<market>.submarkets.<period>.selections[], each { outcome, params, price, probability, status, side, minStake, maxStake, marketUrl }. price is decimal odds, params holds the line, and event.status is TRADING before the start and TRADING_LIVE in play. full-<id> is the same game with every market Cloudbet offers on it (up to 1.5 MB); it is held only for games in play or starting within 30 minutes, at most 3 at a time, US leagues first, and is left out unless marketIds asks for it (full-* for all). nba, ncaab, wnba, nfl, ncaaf, nhl and mlb are single-league; every other sport is keyed by competition. Cloudbet allows few requests, so the board is read about every 5 minutes and games in play about every minute: we aim to keep every game under 420 s old and a game in play under 150 s. Each game's age is in meta.marketAges. A game Cloudbet has closed stays with its last price for up to 10 minutes, so treat one older than 420 s as closed. If Cloudbet stops answering us the board empties within 10 minutes and reads no-data; it never shows old prices as current. Also pushed as cloudbet-v2-update (event- entries only).\n\njazzsports (Jazz Sports, a sportsbook licensed abroad) holds one entry per event before its start, keyed by event id: { eventId, plane, league, competitors, startTime, marketCount, unnamedMarkets, inferredNames, state, markets[] }, the same shape as betus and bet105, with player props as markets inside the event. Odds are decimal. There are no in-play prices: plane is always prematch, and an event leaves at its start. Up to 600 events are carried at a time, the US leagues first and the other sports sharing what is left; an event with no priced full-game market is not listed. Every sport is keyed by league; without league the leagues are merged up to a size limit. Each entry is written again at least once a minute and on every price change. We aim to keep every event under 180 s old; each event's age is in meta.marketAges. Also pushed as jazzsports-v2-update.\n\nlowvig gives each entry's age in seconds in meta.marketAges: the time since our feed last confirmed it. A live line LowVig still lists is confirmed about every 2 minutes even when its price has not moved. A line LowVig has taken down is not confirmed again and stays in data with its last price for up to 10 minutes, so during a live game an entry older than 180 seconds, while others are younger, has normally been taken down. A line taken down or replaced in the last 3 minutes can still show a lower age. If every live entry is older than that, our feed is behind or the game has been stopped for more than 30 minutes; it does not mean LowVig took them all down. One such entry is enough to make meta.status read stale while the other lines are current. An entry's age is not part of the ETag: a 304 means the prices are the same, not that they were confirmed again, so make the request without If-None-Match to read current ages.\n\nfanaticsmarkets holds one entry per event (the event as Fanatics Markets publishes it, each outcome with its Nadex symbol and probability) and, for every event and market group with a live order book, a books-<eventId>-<group> entry (group: moneyline, spread, over_and_under and so on). books entries are left out unless marketIds asks for them (books-* for all, or marketIds=*). A books entry is { eventId, group, books: { <symbol>: { yes: { bids, asks }, no: { bids, asks }, asOf, live } } }, prices 0 to 1 and sizes in contracts. It is rewritten the moment a book moves on Fanatics Markets; when its group has no book left or the event leaves the board, it is deleted. Over WebSocket the books come on their own event, fanaticsmarkets-books-v2-update, only when you subscribe with books: true next to your fanaticsmarkets sports (v2: { fanaticsmarkets: { nfl: '*', books: true } }); fanaticsmarkets-v2-update keeps carrying the events alone. Each message arrives within about a second of the move and carries books entries (kind books), either whole (replace the entry) or with patch true, carrying only the books that changed (merge them by symbol; null means that book is gone); a deleted entry arrives in removedIds, and about once a minute a group carries ids, the full list of that league's books entries (drop any other entry of that league; other leagues are not affected). To sync: subscribe, hold the messages, load the books entries over REST (?marketIds=books-* with league), then apply what you held. For every message, keep per symbol the book with the later asOf (on a tie, take the message); a null removes the symbol. On a patch for an entry you do not hold, and after every reconnect, load it again over REST. Every entry is also sent whole about every 10 minutes, and once more shortly after a restart on our side. asOf is the time that book last CHANGED on Fanatics Markets, not when we read it: a quiet book keeps an old asOf while still current. live true means the book is held on our open subscription; live false means it is the last state we hold and is not confirmed: our subscription dropped or is reconnecting, or an update arrived for it that we could not apply (it turns true again with the next full book). meta.marketAges gives each entry's age: for a books entry, the seconds since we last confirmed it (at most about 30 while every book in it is live; it keeps growing while one is not); for an event, the seconds since its last refresh (a few minutes). The books response is stale once any books entry is 90 seconds old. The orderbook inside an event entry is a copy taken at the event's refresh, with live as of that refresh (false while our subscription is down, or after an update for it that we could not apply: it is then the last book we hold); read the books entries for live depth.\n\nOn nba, nfl, nhl, mlb, ncaab and ncaaf, betmgm holds BetMGM futures only: one futures-<fixtureId> entry per BetMGM futures fixture (for example 2026/27 NFL: Futures, 2026/27 NBA: Awards, 2026/27 NHL: Team futures), stored as BetMGM lists it: its markets in games (champion, conference and division winners, the awards, regular-season wins and other season specials, the draft), each selection in results with BetMGM's own prices (americanOdds, odds). Each of these sports is one league, so no league parameter, and their game lines and player props are not on this board (they are on /api/v1/{sport}/odds and /api/v1/{sport}/props). Futures are re-read every 10 minutes; meta.status reads stale once they are 30 minutes old.\n\nbetmgm soccer holds whole games, before kickoff only: one game-<fixtureId> entry per game with every market BetMGM lists for it. Pass league: premier-league, la-liga, champions-league, serie-a or bundesliga (/leagues says which are listed now); without it the leagues are merged. Markets are in optionMarkets, each with name, status, parameters and options, and each option has name, status and price (americanOdds, odds). A market or option is open only while its status is Visible and the entry's isOpenForBetting is true. Any player markets BetMGM lists on the game are in the same entry. Games starting within a day are re-read about every 2 minutes and later ones every 5 to 10; meta.marketAges gives each game's age in seconds, and a game leaves the board at its start time. REST only.",
         "operationId": "getV2",
         "parameters": [
           {
@@ -28062,6 +28326,7 @@
               "x-extensible-enum": [
                 "4casters",
                 "888sport",
+                "atg",
                 "ballybet",
                 "bet105",
                 "bet365",
@@ -28072,20 +28337,33 @@
                 "betrivers",
                 "betus",
                 "bookmaker",
+                "borgata",
                 "bovada",
+                "bwin",
+                "cloudbet",
+                "coral",
                 "courtside",
                 "dabble",
+                "desertdiamond",
                 "draftkings",
                 "fanatics",
                 "fanaticsmarkets",
                 "fanduel",
                 "fliff",
+                "fourwinds",
+                "gemini",
+                "jacks",
+                "jazzsports",
                 "kalshi",
+                "ladbrokes",
+                "leovegas",
                 "lowvig",
+                "matchbook",
                 "mybookie",
                 "novig",
                 "og",
                 "onyxodds",
+                "paf",
                 "parlayplay",
                 "pick6",
                 "pinnacle",
@@ -28094,16 +28372,19 @@
                 "prizepicks",
                 "propbuilder",
                 "rebet",
+                "robinhood",
                 "sleeper",
                 "smarkets",
                 "splash",
                 "stake",
+                "svenskaspel",
                 "sxbet",
                 "thescore",
                 "thunderpick",
                 "tippmixpro",
                 "underdog",
                 "underdogpredict",
+                "unibet",
                 "versus"
               ]
             }
@@ -28125,7 +28406,7 @@
             }
           },
           {
-            "description": "Comma-separated market ids and/or prefixes ending in *, e.g. main or props-*, to return only those entries of data; * returns every entry. Without it, or with it empty, a book returns its default set (DraftKings US sports leave out props-*; FanDuel nba, nhl, nfl, ncaaf and ncaab leave out extra-*, and nba and nfl also yourway-*; bovada leaves out props-<eventId> player props; onyxodds and polymarketus leave out full-* whole-game catalogs; thescore leaves out ev-<eventId> game pages and courtside ev-<id> game pages; bet365 soccer leaves out betbuilder-*). Ask for those with their prefix, e.g. marketIds=full-*. meta.defaultExcluded says how many were left out.",
+            "description": "Comma-separated market ids and/or prefixes ending in *, e.g. main or props-*, to return only those entries of data; * returns every entry. Without it, or with it empty, a book returns its default set (DraftKings US sports leave out props-*; FanDuel nba, nhl, nfl, ncaaf and ncaab leave out extra-*, and nba and nfl also yourway-*; bovada leaves out props-<eventId> player props; onyxodds, polymarketus and cloudbet leave out full-* whole-game catalogs; thescore leaves out ev-<eventId> game pages and courtside ev-<id> game pages; bet365 soccer leaves out betbuilder-*). Ask for those with their prefix, e.g. marketIds=full-*. meta.defaultExcluded says how many were left out.",
             "in": "query",
             "name": "marketIds",
             "schema": {
@@ -28166,7 +28447,7 @@
     },
     "/api/v2/{book}/{sport}/leagues": {
       "get": {
-        "description": "Returns the league index for a sport at one book: each league key with its name and market count, for use as the league parameter on the markets endpoint.\n\nSingle-league sports still answer, with one entry, except bet365 and bet365us: there /leagues serves only soccer, tennis and darts, and any other sport is a 400 (use /api/v2/bet365/{sport} directly); a league parameter on such a sport is a 400 too.\n\nmarketCount counts the entries a request without marketIds returns. Books that leave some entries out by default (DraftKings US sports: props-*, futures-* and more-*; FanDuel nba, nhl, nfl, ncaaf and ncaab: extra-*, and nba and nfl: yourway-*; bovada: props-*; onyxodds and polymarketus: full-*; thescore and courtside: ev-*; fanatics nba and nhl: extra-*) also give marketCountExcludedByDefault, the entries reachable only with marketIds.\n\nThe SDKs expose one method per book: get<Book>V2Leagues in TypeScript and get_<book>_v2_leagues in Python.",
+        "description": "Returns the league index for a sport at one book: each league key with its name and market count, for use as the league parameter on the markets endpoint.\n\nSingle-league sports still answer, with one entry, except bet365 and bet365us: there /leagues serves only soccer, tennis and darts, and any other sport is a 400 (use /api/v2/bet365/{sport} directly); a league parameter on such a sport is a 400 too.\n\nmarketCount counts the entries a request without marketIds returns. Books that leave some entries out by default (DraftKings US sports: props-*, futures-* and more-*; FanDuel nba, nhl, nfl, ncaaf and ncaab: extra-*, and nba and nfl: yourway-*; bovada: props-*; onyxodds, polymarketus and cloudbet: full-*; thescore and courtside: ev-*; fanatics nba and nhl: extra-*) also give marketCountExcludedByDefault, the entries reachable only with marketIds.\n\nThe SDKs expose one method per book: get<Book>V2Leagues in TypeScript and get_<book>_v2_leagues in Python.",
         "operationId": "getV2Leagues",
         "parameters": [
           {
@@ -28178,6 +28459,7 @@
               "x-extensible-enum": [
                 "4casters",
                 "888sport",
+                "atg",
                 "ballybet",
                 "bet105",
                 "bet365",
@@ -28188,19 +28470,32 @@
                 "betrivers",
                 "betus",
                 "bookmaker",
+                "borgata",
                 "bovada",
+                "bwin",
+                "cloudbet",
+                "coral",
                 "courtside",
                 "dabble",
+                "desertdiamond",
                 "draftkings",
                 "fanatics",
                 "fanaticsmarkets",
                 "fanduel",
                 "fliff",
+                "fourwinds",
+                "gemini",
+                "jacks",
+                "jazzsports",
                 "kalshi",
+                "ladbrokes",
+                "leovegas",
                 "lowvig",
+                "matchbook",
                 "novig",
                 "og",
                 "onyxodds",
+                "paf",
                 "parlayplay",
                 "pick6",
                 "pinnacle",
@@ -28209,12 +28504,15 @@
                 "prizepicks",
                 "propbuilder",
                 "rebet",
+                "robinhood",
                 "sleeper",
                 "smarkets",
                 "splash",
+                "svenskaspel",
                 "sxbet",
                 "thescore",
                 "tippmixpro",
+                "unibet",
                 "versus"
               ]
             }
@@ -28799,6 +29097,37 @@
       "wsEvent": null
     },
     {
+      "book": "atg",
+      "sports": [
+        "aussie-rules",
+        "boxing",
+        "cricket",
+        "cycling",
+        "darts",
+        "formula1",
+        "golf",
+        "handball",
+        "mlb",
+        "mma",
+        "motorsport",
+        "nba",
+        "ncaab",
+        "ncaaf",
+        "nfl",
+        "nhl",
+        "rugby-league",
+        "rugby-union",
+        "snooker",
+        "soccer",
+        "specials",
+        "surfing",
+        "table-tennis",
+        "tennis",
+        "wnba"
+      ],
+      "wsEvent": "atg-v2-update"
+    },
+    {
       "book": "ballybet",
       "sports": [
         "aussie-rules",
@@ -29134,6 +29463,27 @@
       "wsEvent": null
     },
     {
+      "book": "borgata",
+      "sports": [
+        "cricket",
+        "darts",
+        "handball",
+        "mlb",
+        "mma",
+        "nba",
+        "ncaab",
+        "ncaaf",
+        "nfl",
+        "nhl",
+        "rugby-league",
+        "rugby-union",
+        "snooker",
+        "soccer",
+        "tennis"
+      ],
+      "wsEvent": null
+    },
+    {
       "book": "bovada",
       "sports": [
         "mlb",
@@ -29146,6 +29496,88 @@
         "soccer"
       ],
       "wsEvent": "bovada-v2-update"
+    },
+    {
+      "book": "bwin",
+      "sports": [
+        "boxing",
+        "cricket",
+        "cs2",
+        "darts",
+        "handball",
+        "lol",
+        "mlb",
+        "mma",
+        "nba",
+        "ncaab",
+        "ncaaf",
+        "nfl",
+        "nhl",
+        "rugby-league",
+        "rugby-union",
+        "snooker",
+        "soccer",
+        "tennis"
+      ],
+      "wsEvent": null
+    },
+    {
+      "book": "cloudbet",
+      "sports": [
+        "aussie-rules",
+        "baseball",
+        "basketball",
+        "boxing",
+        "cricket",
+        "cs2",
+        "cycling",
+        "darts",
+        "dota2",
+        "football",
+        "formula1",
+        "golf",
+        "handball",
+        "hockey",
+        "lol",
+        "mlb",
+        "mma",
+        "motorsport",
+        "nba",
+        "ncaab",
+        "ncaaf",
+        "nfl",
+        "nhl",
+        "rugby-league",
+        "rugby-union",
+        "snooker",
+        "soccer",
+        "table-tennis",
+        "tennis",
+        "valorant",
+        "wnba"
+      ],
+      "wsEvent": "cloudbet-v2-update"
+    },
+    {
+      "book": "coral",
+      "sports": [
+        "boxing",
+        "cricket",
+        "darts",
+        "handball",
+        "mma",
+        "nba",
+        "ncaab",
+        "ncaaf",
+        "nfl",
+        "nhl",
+        "rugby-league",
+        "rugby-union",
+        "snooker",
+        "soccer",
+        "tennis"
+      ],
+      "wsEvent": null
     },
     {
       "book": "courtside",
@@ -29177,6 +29609,37 @@
         "wnba"
       ],
       "wsEvent": "dabble-v2-update"
+    },
+    {
+      "book": "desertdiamond",
+      "sports": [
+        "aussie-rules",
+        "boxing",
+        "cricket",
+        "cycling",
+        "darts",
+        "formula1",
+        "golf",
+        "handball",
+        "mlb",
+        "mma",
+        "motorsport",
+        "nba",
+        "ncaab",
+        "ncaaf",
+        "nfl",
+        "nhl",
+        "rugby-league",
+        "rugby-union",
+        "snooker",
+        "soccer",
+        "specials",
+        "surfing",
+        "table-tennis",
+        "tennis",
+        "wnba"
+      ],
+      "wsEvent": "desertdiamond-v2-update"
     },
     {
       "book": "draftkings",
@@ -29262,6 +29725,49 @@
       "wsEvent": "fliff-v2-update"
     },
     {
+      "book": "fourwinds",
+      "sports": [
+        "aussie-rules",
+        "boxing",
+        "cricket",
+        "cycling",
+        "darts",
+        "formula1",
+        "golf",
+        "handball",
+        "mlb",
+        "mma",
+        "motorsport",
+        "nba",
+        "ncaab",
+        "ncaaf",
+        "nfl",
+        "nhl",
+        "rugby-league",
+        "rugby-union",
+        "snooker",
+        "soccer",
+        "specials",
+        "surfing",
+        "table-tennis",
+        "tennis",
+        "wnba"
+      ],
+      "wsEvent": "fourwinds-v2-update"
+    },
+    {
+      "book": "gemini",
+      "sports": [
+        "nba",
+        "ncaab",
+        "ncaaf",
+        "nfl",
+        "nhl",
+        "soccer"
+      ],
+      "wsEvent": null
+    },
+    {
       "book": "hardrock",
       "sports": [
         "AMERICAN_FOOTBALL",
@@ -29282,6 +29788,115 @@
         "VOLLEYBALL"
       ],
       "wsEvent": null
+    },
+    {
+      "book": "jacks",
+      "sports": [
+        "aussie-rules",
+        "boxing",
+        "cricket",
+        "cycling",
+        "darts",
+        "formula1",
+        "golf",
+        "handball",
+        "mlb",
+        "mma",
+        "motorsport",
+        "nba",
+        "ncaab",
+        "ncaaf",
+        "nfl",
+        "nhl",
+        "rugby-league",
+        "rugby-union",
+        "snooker",
+        "soccer",
+        "specials",
+        "surfing",
+        "table-tennis",
+        "tennis",
+        "wnba"
+      ],
+      "wsEvent": "jacks-v2-update"
+    },
+    {
+      "book": "jazzsports",
+      "sports": [
+        "alpine-skiing",
+        "archery",
+        "athletics",
+        "aussie-rules",
+        "badminton",
+        "bandy",
+        "baseball",
+        "basketball",
+        "basketball-3x3",
+        "biathlon",
+        "bowls",
+        "boxing",
+        "cfl",
+        "chess",
+        "cricket",
+        "curling",
+        "cycling",
+        "darts",
+        "esports",
+        "fencing",
+        "field-hockey",
+        "floorball",
+        "football",
+        "formula1",
+        "futsal",
+        "gaelic-sports",
+        "golf",
+        "greyhounds",
+        "handball",
+        "hockey",
+        "horse-racing",
+        "hurling",
+        "judo",
+        "kabaddi",
+        "kbo",
+        "lacrosse",
+        "mlb",
+        "mma",
+        "motorbikes",
+        "motorsport",
+        "nascar",
+        "nba",
+        "ncaab",
+        "ncaaf",
+        "netball",
+        "nfl",
+        "nhl",
+        "npb",
+        "olympics",
+        "padel",
+        "pool",
+        "rugby-league",
+        "rugby-union",
+        "sailing",
+        "ski-jumping",
+        "snooker",
+        "soccer",
+        "softball",
+        "speedway",
+        "squash",
+        "sumo",
+        "supercars",
+        "surfing",
+        "table-tennis",
+        "taekwondo",
+        "tennis",
+        "triathlon",
+        "trotting",
+        "ultimate",
+        "volleyball",
+        "water-polo",
+        "wnba"
+      ],
+      "wsEvent": "jazzsports-v2-update"
     },
     {
       "book": "kalshi",
@@ -29308,6 +29923,58 @@
       "wsEvent": "kalshi-v2-update"
     },
     {
+      "book": "ladbrokes",
+      "sports": [
+        "boxing",
+        "cricket",
+        "darts",
+        "handball",
+        "mma",
+        "nba",
+        "ncaab",
+        "ncaaf",
+        "nfl",
+        "nhl",
+        "rugby-league",
+        "rugby-union",
+        "snooker",
+        "soccer",
+        "tennis"
+      ],
+      "wsEvent": null
+    },
+    {
+      "book": "leovegas",
+      "sports": [
+        "aussie-rules",
+        "boxing",
+        "cricket",
+        "cycling",
+        "darts",
+        "formula1",
+        "golf",
+        "handball",
+        "mlb",
+        "mma",
+        "motorsport",
+        "nba",
+        "ncaab",
+        "ncaaf",
+        "nfl",
+        "nhl",
+        "rugby-league",
+        "rugby-union",
+        "snooker",
+        "soccer",
+        "specials",
+        "surfing",
+        "table-tennis",
+        "tennis",
+        "wnba"
+      ],
+      "wsEvent": "leovegas-v2-update"
+    },
+    {
       "book": "lowvig",
       "sports": [
         "boxing",
@@ -29327,6 +29994,39 @@
         "wnba"
       ],
       "wsEvent": "lowvig-v2-update"
+    },
+    {
+      "book": "matchbook",
+      "sports": [
+        "aussie-rules",
+        "baseball",
+        "basketball",
+        "boxing",
+        "cricket",
+        "cycling",
+        "darts",
+        "football",
+        "formula1",
+        "golf",
+        "handball",
+        "hockey",
+        "mlb",
+        "mma",
+        "motorsport",
+        "nba",
+        "ncaab",
+        "ncaaf",
+        "nfl",
+        "nhl",
+        "rugby-league",
+        "rugby-union",
+        "snooker",
+        "soccer",
+        "table-tennis",
+        "tennis",
+        "wnba"
+      ],
+      "wsEvent": "matchbook-v2-update"
     },
     {
       "book": "mybookie",
@@ -29393,6 +30093,37 @@
         "wnba"
       ],
       "wsEvent": "onyxodds-v2-update"
+    },
+    {
+      "book": "paf",
+      "sports": [
+        "aussie-rules",
+        "boxing",
+        "cricket",
+        "cycling",
+        "darts",
+        "formula1",
+        "golf",
+        "handball",
+        "mlb",
+        "mma",
+        "motorsport",
+        "nba",
+        "ncaab",
+        "ncaaf",
+        "nfl",
+        "nhl",
+        "rugby-league",
+        "rugby-union",
+        "snooker",
+        "soccer",
+        "specials",
+        "surfing",
+        "table-tennis",
+        "tennis",
+        "wnba"
+      ],
+      "wsEvent": "paf-v2-update"
     },
     {
       "book": "parlayplay",
@@ -29545,6 +30276,18 @@
       "wsEvent": "rebet-v2-update"
     },
     {
+      "book": "robinhood",
+      "sports": [
+        "nba",
+        "ncaab",
+        "ncaaf",
+        "nfl",
+        "nhl",
+        "soccer"
+      ],
+      "wsEvent": "robinhood-v2-update"
+    },
+    {
       "book": "sleeper",
       "sports": [
         "cs2",
@@ -29592,6 +30335,37 @@
         "tennis"
       ],
       "wsEvent": null
+    },
+    {
+      "book": "svenskaspel",
+      "sports": [
+        "aussie-rules",
+        "boxing",
+        "cricket",
+        "cycling",
+        "darts",
+        "formula1",
+        "golf",
+        "handball",
+        "mlb",
+        "mma",
+        "motorsport",
+        "nba",
+        "ncaab",
+        "ncaaf",
+        "nfl",
+        "nhl",
+        "rugby-league",
+        "rugby-union",
+        "snooker",
+        "soccer",
+        "specials",
+        "surfing",
+        "table-tennis",
+        "tennis",
+        "wnba"
+      ],
+      "wsEvent": "svenskaspel-v2-update"
     },
     {
       "book": "sxbet",
@@ -29690,6 +30464,37 @@
         "wnba"
       ],
       "wsEvent": null
+    },
+    {
+      "book": "unibet",
+      "sports": [
+        "aussie-rules",
+        "boxing",
+        "cricket",
+        "cycling",
+        "darts",
+        "formula1",
+        "golf",
+        "handball",
+        "mlb",
+        "mma",
+        "motorsport",
+        "nba",
+        "ncaab",
+        "ncaaf",
+        "nfl",
+        "nhl",
+        "rugby-league",
+        "rugby-union",
+        "snooker",
+        "soccer",
+        "specials",
+        "surfing",
+        "table-tennis",
+        "tennis",
+        "wnba"
+      ],
+      "wsEvent": "unibet-v2-update"
     },
     {
       "book": "versus",

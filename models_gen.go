@@ -95,6 +95,9 @@ type ArchivedGame struct {
 	Winner *string `json:"winner,omitempty"`
 }
 
+// AtgV2BookSubscription defines model for AtgV2BookSubscription.
+type AtgV2BookSubscription = BetriversV2BookSubscription
+
 // BallybetV2BookSubscription defines model for BallybetV2BookSubscription.
 type BallybetV2BookSubscription = BetriversV2BookSubscription
 
@@ -1059,6 +1062,41 @@ type ClosingOddsRow struct {
 // For closing-line-value work prefer `football-data` where present.
 type ClosingOddsSource = string
 
+// CloudbetV2BookSubscription Per-sport filter for `v2: { cloudbet: {...} }`: `'*'`, or competition keys (`{ soccer: ['england-premier-league'] }`).
+type CloudbetV2BookSubscription struct {
+	AussieRules *json.RawMessage `json:"aussie-rules,omitempty"`
+	Baseball    *json.RawMessage `json:"baseball,omitempty"`
+	Basketball  *json.RawMessage `json:"basketball,omitempty"`
+	Boxing      *json.RawMessage `json:"boxing,omitempty"`
+	Cricket     *json.RawMessage `json:"cricket,omitempty"`
+	Cs2         *json.RawMessage `json:"cs2,omitempty"`
+	Cycling     *json.RawMessage `json:"cycling,omitempty"`
+	Darts       *json.RawMessage `json:"darts,omitempty"`
+	Dota2       *json.RawMessage `json:"dota2,omitempty"`
+	Football    *json.RawMessage `json:"football,omitempty"`
+	Formula1    *json.RawMessage `json:"formula1,omitempty"`
+	Golf        *json.RawMessage `json:"golf,omitempty"`
+	Handball    *json.RawMessage `json:"handball,omitempty"`
+	Hockey      *json.RawMessage `json:"hockey,omitempty"`
+	Lol         *json.RawMessage `json:"lol,omitempty"`
+	Mlb         *json.RawMessage `json:"mlb,omitempty"`
+	Mma         *json.RawMessage `json:"mma,omitempty"`
+	Motorsport  *json.RawMessage `json:"motorsport,omitempty"`
+	Nba         *json.RawMessage `json:"nba,omitempty"`
+	Ncaab       *json.RawMessage `json:"ncaab,omitempty"`
+	Ncaaf       *json.RawMessage `json:"ncaaf,omitempty"`
+	Nfl         *json.RawMessage `json:"nfl,omitempty"`
+	Nhl         *json.RawMessage `json:"nhl,omitempty"`
+	RugbyLeague *json.RawMessage `json:"rugby-league,omitempty"`
+	RugbyUnion  *json.RawMessage `json:"rugby-union,omitempty"`
+	Snooker     *json.RawMessage `json:"snooker,omitempty"`
+	Soccer      *json.RawMessage `json:"soccer,omitempty"`
+	TableTennis *json.RawMessage `json:"table-tennis,omitempty"`
+	Tennis      *json.RawMessage `json:"tennis,omitempty"`
+	Valorant    *json.RawMessage `json:"valorant,omitempty"`
+	Wnba        *json.RawMessage `json:"wnba,omitempty"`
+}
+
 // ComputedAverages defines model for ComputedAverages.
 type ComputedAverages struct {
 	Apg          *float64 `json:"apg,omitempty"`
@@ -1289,6 +1327,9 @@ type DayScheduleWindow struct {
 	End   *string `json:"end,omitempty"`
 	Start *string `json:"start,omitempty"`
 }
+
+// DesertDiamondV2BookSubscription defines model for DesertDiamondV2BookSubscription.
+type DesertDiamondV2BookSubscription = BetriversV2BookSubscription
 
 // DraftKingsV2BookSubscription Per-book subscription shape for DraftKings v2 events.
 //
@@ -2288,6 +2329,9 @@ type FootballStats struct {
 	Rushing     *FootballRushingStats   `json:"rushing,omitempty"`
 }
 
+// FourWindsV2BookSubscription defines model for FourWindsV2BookSubscription.
+type FourWindsV2BookSubscription = BetriversV2BookSubscription
+
 // FourcastersV2BookSubscription Per-sport league filter for `v2: { '4casters': {...} }`.
 type FourcastersV2BookSubscription struct {
 	Cfl     *json.RawMessage `json:"cfl,omitempty"`
@@ -2661,6 +2705,13 @@ type HistoryOddsResponse struct {
 
 		// MatchedEventID On `third_party_archive` answers: the archived bout's own event id the request was matched to.
 		MatchedEventID *string `json:"matchedEventId,omitempty"`
+
+		// MondayOpen Only with `opening: "monday"`: the cutoff used (UTC ISO). `reached` is `false` while the cutoff
+		// is still ahead, and the answer then holds no rows.
+		MondayOpen *struct {
+			Cutoff  *string `json:"cutoff,omitempty"`
+			Reached *bool   `json:"reached,omitempty"`
+		} `json:"mondayOpen,omitempty"`
 
 		// Source `third_party_archive` (Nov 2026): an MMA event id with no captured history, answered from the
 		// UFC odds archive (2019 on). Its rows carry `phase` and a null `recordedAt`; `matchedEventId`
@@ -3085,6 +3136,85 @@ type InjuryUnresolvedIdentity struct {
 	TeamName  *string  `json:"teamName,omitempty"`
 }
 
+// JacksV2BookSubscription defines model for JacksV2BookSubscription.
+type JacksV2BookSubscription = BetriversV2BookSubscription
+
+// JazzSportsV2BookSubscription Per-sport filter for `v2: { jazzsports: {...} }`: `'*'`, or league keys (`{ soccer: ['israel-premier-league'] }`).
+type JazzSportsV2BookSubscription struct {
+	AlpineSkiing  *json.RawMessage `json:"alpine-skiing,omitempty"`
+	Archery       *json.RawMessage `json:"archery,omitempty"`
+	Athletics     *json.RawMessage `json:"athletics,omitempty"`
+	AussieRules   *json.RawMessage `json:"aussie-rules,omitempty"`
+	Badminton     *json.RawMessage `json:"badminton,omitempty"`
+	Bandy         *json.RawMessage `json:"bandy,omitempty"`
+	Baseball      *json.RawMessage `json:"baseball,omitempty"`
+	Basketball    *json.RawMessage `json:"basketball,omitempty"`
+	Basketball3X3 *json.RawMessage `json:"basketball-3x3,omitempty"`
+	Biathlon      *json.RawMessage `json:"biathlon,omitempty"`
+	Bowls         *json.RawMessage `json:"bowls,omitempty"`
+	Boxing        *json.RawMessage `json:"boxing,omitempty"`
+	Cfl           *json.RawMessage `json:"cfl,omitempty"`
+	Chess         *json.RawMessage `json:"chess,omitempty"`
+	Cricket       *json.RawMessage `json:"cricket,omitempty"`
+	Curling       *json.RawMessage `json:"curling,omitempty"`
+	Cycling       *json.RawMessage `json:"cycling,omitempty"`
+	Darts         *json.RawMessage `json:"darts,omitempty"`
+	Esports       *json.RawMessage `json:"esports,omitempty"`
+	Fencing       *json.RawMessage `json:"fencing,omitempty"`
+	FieldHockey   *json.RawMessage `json:"field-hockey,omitempty"`
+	Floorball     *json.RawMessage `json:"floorball,omitempty"`
+	Football      *json.RawMessage `json:"football,omitempty"`
+	Formula1      *json.RawMessage `json:"formula1,omitempty"`
+	Futsal        *json.RawMessage `json:"futsal,omitempty"`
+	GaelicSports  *json.RawMessage `json:"gaelic-sports,omitempty"`
+	Golf          *json.RawMessage `json:"golf,omitempty"`
+	Greyhounds    *json.RawMessage `json:"greyhounds,omitempty"`
+	Handball      *json.RawMessage `json:"handball,omitempty"`
+	Hockey        *json.RawMessage `json:"hockey,omitempty"`
+	HorseRacing   *json.RawMessage `json:"horse-racing,omitempty"`
+	Hurling       *json.RawMessage `json:"hurling,omitempty"`
+	Judo          *json.RawMessage `json:"judo,omitempty"`
+	Kabaddi       *json.RawMessage `json:"kabaddi,omitempty"`
+	Kbo           *json.RawMessage `json:"kbo,omitempty"`
+	Lacrosse      *json.RawMessage `json:"lacrosse,omitempty"`
+	Mlb           *json.RawMessage `json:"mlb,omitempty"`
+	Mma           *json.RawMessage `json:"mma,omitempty"`
+	Motorbikes    *json.RawMessage `json:"motorbikes,omitempty"`
+	Motorsport    *json.RawMessage `json:"motorsport,omitempty"`
+	Nascar        *json.RawMessage `json:"nascar,omitempty"`
+	Nba           *json.RawMessage `json:"nba,omitempty"`
+	Ncaab         *json.RawMessage `json:"ncaab,omitempty"`
+	Ncaaf         *json.RawMessage `json:"ncaaf,omitempty"`
+	Netball       *json.RawMessage `json:"netball,omitempty"`
+	Nfl           *json.RawMessage `json:"nfl,omitempty"`
+	Nhl           *json.RawMessage `json:"nhl,omitempty"`
+	Npb           *json.RawMessage `json:"npb,omitempty"`
+	Olympics      *json.RawMessage `json:"olympics,omitempty"`
+	Padel         *json.RawMessage `json:"padel,omitempty"`
+	Pool          *json.RawMessage `json:"pool,omitempty"`
+	RugbyLeague   *json.RawMessage `json:"rugby-league,omitempty"`
+	RugbyUnion    *json.RawMessage `json:"rugby-union,omitempty"`
+	Sailing       *json.RawMessage `json:"sailing,omitempty"`
+	SkiJumping    *json.RawMessage `json:"ski-jumping,omitempty"`
+	Snooker       *json.RawMessage `json:"snooker,omitempty"`
+	Soccer        *json.RawMessage `json:"soccer,omitempty"`
+	Softball      *json.RawMessage `json:"softball,omitempty"`
+	Speedway      *json.RawMessage `json:"speedway,omitempty"`
+	Squash        *json.RawMessage `json:"squash,omitempty"`
+	Sumo          *json.RawMessage `json:"sumo,omitempty"`
+	Supercars     *json.RawMessage `json:"supercars,omitempty"`
+	Surfing       *json.RawMessage `json:"surfing,omitempty"`
+	TableTennis   *json.RawMessage `json:"table-tennis,omitempty"`
+	Taekwondo     *json.RawMessage `json:"taekwondo,omitempty"`
+	Tennis        *json.RawMessage `json:"tennis,omitempty"`
+	Triathlon     *json.RawMessage `json:"triathlon,omitempty"`
+	Trotting      *json.RawMessage `json:"trotting,omitempty"`
+	Ultimate      *json.RawMessage `json:"ultimate,omitempty"`
+	Volleyball    *json.RawMessage `json:"volleyball,omitempty"`
+	WaterPolo     *json.RawMessage `json:"water-polo,omitempty"`
+	Wnba          *json.RawMessage `json:"wnba,omitempty"`
+}
+
 // KalshiV2BookSubscription Per-book subscription shape for Kalshi v2 events.
 //
 // Each Kalshi sport carries one or more series (game lines, props,
@@ -3247,6 +3377,9 @@ type KalshiV2OrderBookResponse struct {
 
 // KalshiV2Sport defines model for KalshiV2Sport.
 type KalshiV2Sport = string
+
+// LeoVegasV2BookSubscription defines model for LeoVegasV2BookSubscription.
+type LeoVegasV2BookSubscription = BetriversV2BookSubscription
 
 // LineupsData defines model for LineupsData.
 type LineupsData struct {
@@ -3610,6 +3743,37 @@ type MatchStatsResponse struct {
 	Success *bool `json:"success,omitempty"`
 }
 
+// MatchbookV2BookSubscription Per-sport filter for `v2: { matchbook: {...} }`: `'*'`, or competition keys (`{ soccer: ['english-premier-league'] }`).
+type MatchbookV2BookSubscription struct {
+	AussieRules *json.RawMessage `json:"aussie-rules,omitempty"`
+	Baseball    *json.RawMessage `json:"baseball,omitempty"`
+	Basketball  *json.RawMessage `json:"basketball,omitempty"`
+	Boxing      *json.RawMessage `json:"boxing,omitempty"`
+	Cricket     *json.RawMessage `json:"cricket,omitempty"`
+	Cycling     *json.RawMessage `json:"cycling,omitempty"`
+	Darts       *json.RawMessage `json:"darts,omitempty"`
+	Football    *json.RawMessage `json:"football,omitempty"`
+	Formula1    *json.RawMessage `json:"formula1,omitempty"`
+	Golf        *json.RawMessage `json:"golf,omitempty"`
+	Handball    *json.RawMessage `json:"handball,omitempty"`
+	Hockey      *json.RawMessage `json:"hockey,omitempty"`
+	Mlb         *json.RawMessage `json:"mlb,omitempty"`
+	Mma         *json.RawMessage `json:"mma,omitempty"`
+	Motorsport  *json.RawMessage `json:"motorsport,omitempty"`
+	Nba         *json.RawMessage `json:"nba,omitempty"`
+	Ncaab       *json.RawMessage `json:"ncaab,omitempty"`
+	Ncaaf       *json.RawMessage `json:"ncaaf,omitempty"`
+	Nfl         *json.RawMessage `json:"nfl,omitempty"`
+	Nhl         *json.RawMessage `json:"nhl,omitempty"`
+	RugbyLeague *json.RawMessage `json:"rugby-league,omitempty"`
+	RugbyUnion  *json.RawMessage `json:"rugby-union,omitempty"`
+	Snooker     *json.RawMessage `json:"snooker,omitempty"`
+	Soccer      *json.RawMessage `json:"soccer,omitempty"`
+	TableTennis *json.RawMessage `json:"table-tennis,omitempty"`
+	Tennis      *json.RawMessage `json:"tennis,omitempty"`
+	Wnba        *json.RawMessage `json:"wnba,omitempty"`
+}
+
 // MyBookieV2BookSubscription Per-book subscription shape for MyBookie v2 events.
 //
 // MyBookie is single-league per sport (mlb, nba, nhl, nfl, ncaab, ncaaf, soccer, tennis) -
@@ -3907,6 +4071,11 @@ type OddsSnapshot struct {
 	InPlay *bool   `json:"inPlay,omitempty"`
 	Market *string `json:"market,omitempty"`
 
+	// OpeningBasis Only with `opening: "monday"`: `monday` when the row is the line as it stood at the cutoff,
+	// `first_after_monday` when no usable line was recorded by then and the row is the first one after
+	// it that is not known to be in play.
+	OpeningBasis *string `json:"openingBasis,omitempty"`
+
 	// Phase Only on UFC third-party archive rows (`meta.source` `third_party_archive`): which price of the
 	// bout this is. `open` and `close` are that book's opening and closing price; `current` is the last
 	// price the archive kept for that book, with no time (the only price it kept for most bouts
@@ -4133,6 +4302,9 @@ type Outcome struct {
 	// Treat the id as a correlation key in that case, not as link material.
 	SelectionID *json.RawMessage `json:"selectionId,omitempty"`
 }
+
+// PafV2BookSubscription defines model for PafV2BookSubscription.
+type PafV2BookSubscription = BetriversV2BookSubscription
 
 // ParlayBook One book in a ParlayCompareResponse.
 type ParlayBook struct {
@@ -6595,6 +6767,16 @@ type ResumeResult struct {
 	WindowMs *float64 `json:"windowMs,omitempty"`
 }
 
+// RobinhoodV2BookSubscription Per-sport filter for `v2: { robinhood: {...} }`: `'*'`, or soccer competition keys (`{ soccer: ['epl'] }`).
+type RobinhoodV2BookSubscription struct {
+	Nba    *json.RawMessage `json:"nba,omitempty"`
+	Ncaab  *json.RawMessage `json:"ncaab,omitempty"`
+	Ncaaf  *json.RawMessage `json:"ncaaf,omitempty"`
+	Nfl    *json.RawMessage `json:"nfl,omitempty"`
+	Nhl    *json.RawMessage `json:"nhl,omitempty"`
+	Soccer *json.RawMessage `json:"soccer,omitempty"`
+}
+
 // ScheduleResponse Response from GET /{sport}/schedule (upcoming games).
 type ScheduleResponse struct {
 	Count     *float64     `json:"count,omitempty"`
@@ -8346,6 +8528,9 @@ type StatsResponse struct {
 	Success *bool `json:"success,omitempty"`
 }
 
+// SvenskaSpelV2BookSubscription defines model for SvenskaSpelV2BookSubscription.
+type SvenskaSpelV2BookSubscription = BetriversV2BookSubscription
+
 // SxBetV2BookSubscription Per-sport filter for `v2: { sxbet: {...} }`. nfl, ncaaf, nba and ncaab are one league each: pass
 // `'*'`. soccer: `'*'` or SX league keys from `getSxBetV2Leagues('soccer')`.
 type SxBetV2BookSubscription struct {
@@ -8522,6 +8707,9 @@ type TippmixproV2BookSubscription struct {
 	Valorant *json.RawMessage `json:"valorant,omitempty"`
 }
 
+// UnibetV2BookSubscription defines model for UnibetV2BookSubscription.
+type UnibetV2BookSubscription = BetriversV2BookSubscription
+
 // V2BookResponse Any v2 book's raw board. `data` is keyed by the book's market or event id and holds the book's own JSON. `league` is null on a merged response, which then lists `leagues`.
 type V2BookResponse struct {
 	// Data The book's own JSON, served verbatim. Decode without strict typing.
@@ -8682,6 +8870,7 @@ type V2OrderBookMissing struct {
 type V2Subscription struct {
 	// N4Casters Per-sport league filter for `v2: { '4casters': {...} }`.
 	N4Casters *FourcastersV2BookSubscription `json:"4casters,omitempty"`
+	Atg       *AtgV2BookSubscription         `json:"atg,omitempty"`
 	Ballybet  *BallybetV2BookSubscription    `json:"ballybet,omitempty"`
 
 	// Bet105 Per-sport league filter for `v2: { bet105: {...} }`. Any Bet105 sport.
@@ -8727,8 +8916,12 @@ type V2Subscription struct {
 	// Bovada Per-sport filter for `v2: { bovada: {...} }`. Every sport is one league: pass `'*'`.
 	Bovada *BovadaV2BookSubscription `json:"bovada,omitempty"`
 
+	// Cloudbet Per-sport filter for `v2: { cloudbet: {...} }`: `'*'`, or competition keys (`{ soccer: ['england-premier-league'] }`).
+	Cloudbet *CloudbetV2BookSubscription `json:"cloudbet,omitempty"`
+
 	// Dabble Per-sport filter for `v2: { dabble: {...} }`: `'*'`, or soccer competition keys.
-	Dabble *DabbleV2BookSubscription `json:"dabble,omitempty"`
+	Dabble        *DabbleV2BookSubscription        `json:"dabble,omitempty"`
+	Desertdiamond *DesertDiamondV2BookSubscription `json:"desertdiamond,omitempty"`
 
 	// Draftkings Per-book subscription shape for DraftKings v2 events.
 	//
@@ -8759,15 +8952,24 @@ type V2Subscription struct {
 	// Fliff Per-sport filter for `v2: { fliff: {...} }`. nfl, ncaaf, cfl, nba, ncaab, nhl and mlb are one
 	// league each: pass `'*'`. soccer, tennis, mma and boxing: `'*'` or league keys from
 	// `getFliffV2Leagues` (`['ufc']`).
-	Fliff *FliffV2BookSubscription `json:"fliff,omitempty"`
+	Fliff     *FliffV2BookSubscription     `json:"fliff,omitempty"`
+	Fourwinds *FourWindsV2BookSubscription `json:"fourwinds,omitempty"`
+	Jacks     *JacksV2BookSubscription     `json:"jacks,omitempty"`
+
+	// Jazzsports Per-sport filter for `v2: { jazzsports: {...} }`: `'*'`, or league keys (`{ soccer: ['israel-premier-league'] }`).
+	Jazzsports *JazzSportsV2BookSubscription `json:"jazzsports,omitempty"`
 
 	// Kalshi Per-book subscription shape for Kalshi v2 events.
 	//
 	// Each Kalshi sport carries one or more series (game lines, props,
 	// futures). Pass `'*'` to receive every series for that sport, or an
 	// array of Kalshi series tickers / league slugs to filter.
-	Kalshi *KalshiV2BookSubscription `json:"kalshi,omitempty"`
-	Lowvig *LowvigV2BookSubscription `json:"lowvig,omitempty"`
+	Kalshi   *KalshiV2BookSubscription   `json:"kalshi,omitempty"`
+	Leovegas *LeoVegasV2BookSubscription `json:"leovegas,omitempty"`
+	Lowvig   *LowvigV2BookSubscription   `json:"lowvig,omitempty"`
+
+	// Matchbook Per-sport filter for `v2: { matchbook: {...} }`: `'*'`, or competition keys (`{ soccer: ['english-premier-league'] }`).
+	Matchbook *MatchbookV2BookSubscription `json:"matchbook,omitempty"`
 
 	// Mybookie Per-book subscription shape for MyBookie v2 events.
 	//
@@ -8778,6 +8980,7 @@ type V2Subscription struct {
 	// Onyxodds Per-sport filter for `v2: { onyxodds: {...} }`. nba, ncaab, wnba, nfl, ncaaf, cfl, nhl and mlb are
 	// one league each: pass `'*'`. The others: `'*'` or league keys from `getOnyxOddsV2Leagues`.
 	Onyxodds *OnyxOddsV2BookSubscription `json:"onyxodds,omitempty"`
+	Paf      *PafV2BookSubscription      `json:"paf,omitempty"`
 
 	// Parlayplay Per-sport filter for `v2: { parlayplay: {...} }`: `'*'`, or soccer competition keys.
 	Parlayplay *ParlayPlayV2BookSubscription `json:"parlayplay,omitempty"`
@@ -8810,6 +9013,9 @@ type V2Subscription struct {
 	// Rebet Per-sport filter for `v2: { rebet: {...} }`.
 	Rebet *RebetV2BookSubscription `json:"rebet,omitempty"`
 
+	// Robinhood Per-sport filter for `v2: { robinhood: {...} }`: `'*'`, or soccer competition keys (`{ soccer: ['epl'] }`).
+	Robinhood *RobinhoodV2BookSubscription `json:"robinhood,omitempty"`
+
 	// Sleeper Per-sport filter for `v2: { sleeper: {...} }`: `'*'`, or soccer competition keys.
 	Sleeper *SleeperV2BookSubscription `json:"sleeper,omitempty"`
 
@@ -8817,7 +9023,8 @@ type V2Subscription struct {
 	Smarkets *SmarketsV2BookSubscription `json:"smarkets,omitempty"`
 
 	// Splash Per-sport filter for `v2: { splash: {...} }`: `'*'`, or soccer competition keys.
-	Splash *SplashV2BookSubscription `json:"splash,omitempty"`
+	Splash      *SplashV2BookSubscription      `json:"splash,omitempty"`
+	Svenskaspel *SvenskaSpelV2BookSubscription `json:"svenskaspel,omitempty"`
 
 	// Sxbet Per-sport filter for `v2: { sxbet: {...} }`. nfl, ncaaf, nba and ncaab are one league each: pass
 	// `'*'`. soccer: `'*'` or SX league keys from `getSxBetV2Leagues('soccer')`.
@@ -8836,6 +9043,7 @@ type V2Subscription struct {
 
 	// Tippmixpro Per-sport league filter for `v2: { tippmixpro: {...} }`.
 	Tippmixpro *TippmixproV2BookSubscription `json:"tippmixpro,omitempty"`
+	Unibet     *UnibetV2BookSubscription     `json:"unibet,omitempty"`
 
 	// Versus Per-book subscription shape for Versus (versus.es) v2 events.
 	//

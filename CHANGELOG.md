@@ -4,6 +4,24 @@ All notable changes to this module are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the module uses
 [semantic versioning](https://semver.org/).
 
+## [0.22.0] - 2027-01-01
+
+### Added
+
+- **Seventeen Source API (v2) books.** Pass the key to `GetV2`, `GetV2Leagues` and `GetV2Markets`:
+  - Sportsbooks: `fourwinds` (Four Winds), `desertdiamond` (Desert Diamond), `unibet`, `leovegas`, `paf`,
+    `atg`, `svenskaspel` (Svenska Spel), `jacks` (JACKS.NL), `borgata`, `bwin`, `ladbrokes`, `coral`,
+    `cloudbet` and `jazzsports` (Jazz Sports, before the start only).
+  - Prediction markets: `gemini` and `robinhood` (contracts listed on Robinhood's own exchange only).
+  - Betting exchange: `matchbook`.
+- Their WebSocket events, `<book>-v2-update` (`V2EventName`), for fourwinds, desertdiamond, unibet, leovegas,
+  paf, atg, svenskaspel, jacks, robinhood, matchbook, cloudbet and jazzsports. borgata, bwin, ladbrokes, coral
+  and gemini are REST only.
+- README, "Books that share a trading platform": which of them carry another book's prices.
+- **The Monday line for football** (`HistoryOddsParams.MondayOpening`; NFL and college football): each book's line
+  as it stood at 9:00 AM ET on the Monday of the game week. Rows carry `OpeningBasis` and the answer
+  `Meta.MondayOpen`.
+
 ## [0.21.0] - 2026-12-30
 
 ### Added

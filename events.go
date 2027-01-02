@@ -100,7 +100,8 @@ var (
 		"pinnacle", "versus", "betonline", "lowvig", "betrivers", "betparx", "fanaticsmarkets", "betus",
 		"bet105", "4casters", "tippmixpro", "ballybet", "propbuilder", "bovada", "fanatics",
 		"thescore", "fliff", "onyxodds", "rebet", "bet365us", "sxbet", "sleeper", "parlayplay",
-		"splash", "prizepicks", "dabble", "smarkets",
+		"splash", "prizepicks", "dabble", "smarkets", "fourwinds", "desertdiamond", "unibet",
+		"leovegas", "paf", "atg", "svenskaspel", "jacks", "robinhood", "matchbook", "cloudbet", "jazzsports",
 	}
 )
 

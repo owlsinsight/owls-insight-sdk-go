@@ -62,8 +62,8 @@
   },
   "info": {
     "title": "Owls Insight WebSocket",
-    "version": "0.106.0",
-    "x-owls-manifest-commit": "f91b93c39"
+    "version": "0.108.0",
+    "x-owls-manifest-commit": "321fe91df"
   },
   "serverEvents": {
     "1xbet-update": {
@@ -77,6 +77,14 @@
     "4casters-v2-update": {
       "access": "WebSocket access: Hall of Fame, or any paid tier with the WebSocket add-on",
       "description": "4casters Source API (v2) event deltas from a peer-to-peer betting exchange. Each entry is a whole event carrying its full order book: every resting offer with its own price and the size still available on it (sumUntaken), plus matched volume. Alternate spreads and totals appear as keyed rungs, and player props are separate leagues. Odds are American and may carry a half point.",
+      "documented": true,
+      "payload": {
+        "$ref": "openapi.json#/components/schemas/V2Update"
+      }
+    },
+    "atg-v2-update": {
+      "access": "WebSocket access: Hall of Fame, or any paid tier with the WebSocket add-on",
+      "description": "ATG Source API (v2) deltas delivered verbatim, in the shape of betrivers-v2-update (one trading platform): each entry is a whole event with all of its bet offers. Event ids match BetRivers.",
       "documented": true,
       "payload": {
         "$ref": "openapi.json#/components/schemas/V2Update"
@@ -244,6 +252,14 @@
         "$ref": "openapi.json#/components/schemas/PropsPayload"
       }
     },
+    "cloudbet-v2-update": {
+      "access": "WebSocket access: Hall of Fame, or any paid tier with the WebSocket add-on",
+      "description": "Cloudbet (v2) changed games, in batches each second: each entry is a whole game { sport, competition, event } with its main markets in decimal odds, plus removedIds. Load the REST board first.",
+      "documented": true,
+      "payload": {
+        "$ref": "openapi.json#/components/schemas/V2Update"
+      }
+    },
     "cs2-realtime": {
       "access": "WebSocket access: Hall of Fame, or any paid tier with the WebSocket add-on",
       "description": "Pinnacle cs2 realtime in the Pinnacle wire format (matchups, markets, prices).",
@@ -255,6 +271,14 @@
     "dabble-v2-update": {
       "access": "WebSocket access: Hall of Fame, or any paid tier with the WebSocket add-on",
       "description": "Dabble (v2) changed games, sent in batches each second: each entry is a whole game (game-<fixtureId>) with its pick'em props across every market group as REST serves it, plus removedIds. Load the REST board on every connect.",
+      "documented": true,
+      "payload": {
+        "$ref": "openapi.json#/components/schemas/V2Update"
+      }
+    },
+    "desertdiamond-v2-update": {
+      "access": "WebSocket access: Hall of Fame, or any paid tier with the WebSocket add-on",
+      "description": "Desert Diamond Source API (v2) deltas delivered verbatim, in the shape of betrivers-v2-update (one trading platform): each entry is a whole event with all of its bet offers. Event ids match BetRivers.",
       "documented": true,
       "payload": {
         "$ref": "openapi.json#/components/schemas/V2Update"
@@ -404,9 +428,41 @@
         "$ref": "openapi.json#/components/schemas/V2Update"
       }
     },
+    "fourwinds-v2-update": {
+      "access": "WebSocket access: Hall of Fame, or any paid tier with the WebSocket add-on",
+      "description": "Four Winds Source API (v2) deltas delivered verbatim, in the shape of betrivers-v2-update (one trading platform): each entry is a whole event with all of its bet offers. Event ids match BetRivers.",
+      "documented": true,
+      "payload": {
+        "$ref": "openapi.json#/components/schemas/V2Update"
+      }
+    },
+    "jacks-v2-update": {
+      "access": "WebSocket access: Hall of Fame, or any paid tier with the WebSocket add-on",
+      "description": "JACKS.NL Source API (v2) deltas delivered verbatim, in the shape of betrivers-v2-update (one trading platform): each entry is a whole event with all of its bet offers. Event ids match BetRivers.",
+      "documented": true,
+      "payload": {
+        "$ref": "openapi.json#/components/schemas/V2Update"
+      }
+    },
+    "jazzsports-v2-update": {
+      "access": "WebSocket access: Hall of Fame, or any paid tier with the WebSocket add-on",
+      "description": "Jazz Sports (v2) changed prematch events, in batches: each entry is a whole event with every market in decimal odds, player props included, plus removedIds. No in-play prices. Load REST first.",
+      "documented": true,
+      "payload": {
+        "$ref": "openapi.json#/components/schemas/V2Update"
+      }
+    },
     "kalshi-v2-update": {
       "access": "WebSocket access: Hall of Fame, or any paid tier with the WebSocket add-on",
       "description": "raw is Kalshi's frame, unchanged: orderbook_delta, trade, and an orderbook_snapshot per market about every 15 minutes, for game lines, spreads, totals and props. League keys are Kalshi series tickers.",
+      "documented": true,
+      "payload": {
+        "$ref": "openapi.json#/components/schemas/V2Update"
+      }
+    },
+    "leovegas-v2-update": {
+      "access": "WebSocket access: Hall of Fame, or any paid tier with the WebSocket add-on",
+      "description": "LeoVegas Source API (v2) deltas delivered verbatim, in the shape of betrivers-v2-update (one trading platform): each entry is a whole event with all of its bet offers. Event ids match BetRivers.",
       "documented": true,
       "payload": {
         "$ref": "openapi.json#/components/schemas/V2Update"
@@ -423,6 +479,14 @@
     "lowvig-v2-update": {
       "access": "WebSocket access: Hall of Fame, or any paid tier with the WebSocket add-on",
       "description": "LowVig Source API (v2) market deltas, live in-play and pregame. LowVig shares BetOnline's upstream, event ids and market ids but prices differently (reduced juice pregame).",
+      "documented": true,
+      "payload": {
+        "$ref": "openapi.json#/components/schemas/V2Update"
+      }
+    },
+    "matchbook-v2-update": {
+      "access": "WebSocket access: Hall of Fame, or any paid tier with the WebSocket add-on",
+      "description": "Matchbook (v2) betting-exchange events in play or starting within 2 hours, in batches each second: each entry is a whole event with its price ladders, plus removedIds. Later events are REST only.",
       "documented": true,
       "payload": {
         "$ref": "openapi.json#/components/schemas/V2Update"
@@ -455,6 +519,14 @@
     "onyxodds-v2-update": {
       "access": "WebSocket access: Hall of Fame, or any paid tier with the WebSocket add-on",
       "description": "OnyxOdds (v2) socket deltas per game in batches each second: data.frames, unchanged, by REST semanticId. On gap: true reload that league after its entries refresh (90 s), then replay later frames.",
+      "documented": true,
+      "payload": {
+        "$ref": "openapi.json#/components/schemas/V2Update"
+      }
+    },
+    "paf-v2-update": {
+      "access": "WebSocket access: Hall of Fame, or any paid tier with the WebSocket add-on",
+      "description": "Paf Source API (v2) deltas delivered verbatim, in the shape of betrivers-v2-update (one trading platform): each entry is a whole event with all of its bet offers. Event ids match BetRivers.",
       "documented": true,
       "payload": {
         "$ref": "openapi.json#/components/schemas/V2Update"
@@ -588,6 +660,14 @@
         "$ref": "openapi.json#/components/schemas/ResumeCursor"
       }
     },
+    "robinhood-v2-update": {
+      "access": "WebSocket access: Hall of Fame, or any paid tier with the WebSocket add-on",
+      "description": "Robinhood prediction markets (v2) changed games, in batches each second: each entry is a whole game { event, events, quotes, eventState } as REST serves it, plus removedIds. Load the REST board first.",
+      "documented": true,
+      "payload": {
+        "$ref": "openapi.json#/components/schemas/V2Update"
+      }
+    },
     "scores-update": {
       "access": "WebSocket access: Hall of Fame, or any paid tier with the WebSocket add-on",
       "description": "Live scores pushed within a few seconds of a change, one message per sport: {type, timestamp, sport, events, removed?}. Opt in with scores: true or an array of sport keys; no opt-in, no messages. Each event is a lean view of one game, {id, sport, name, startTime, status, home, away, lastUpdated}: status is the status object of GET /api/v1/scores/live (status.state is pre, in or post), home and away are {team: {displayName, abbreviation?}, score}, and id is that endpoint's event id. Stats, lineups and incidents are not included; the REST endpoint has them. type full lists every game in play for that sport and comes about every 30 seconds, so a client that joins late has the whole live board within 30 seconds; a sport with no game in play sends no full message. When a game leaves play in the same cycle, its delta comes just before the full. type delta carries only what changed since the previous message: games in play whose score or state changed, games whose clock cannot be counted forward (status.clock.running null) and shows a new reading, games that just finished (status.state post, with the final score), and removed, the ids of games that left the live board without a known final state. Treat a removed id as no longer live; GET /api/v1/scores/live has how it ended. In a delta, each event's lastUpdated is the time its score or state last changed; an event sent for a new clock reading alone keeps its earlier lastUpdated. Replace your live board for the sport on a full, and on a delta merge events by id and drop the removed ids. A score change is sent within about 1 second where the source pushes scores and within about 3 seconds otherwise. An array takes the sport keys of the subscription sports list and drops unknown keys; esports and table tennis scores come only with scores: true.",
@@ -644,6 +724,14 @@
         "$ref": "openapi.json#/components/schemas/ClientSubscription"
       }
     },
+    "svenskaspel-v2-update": {
+      "access": "WebSocket access: Hall of Fame, or any paid tier with the WebSocket add-on",
+      "description": "Svenska Spel Source API (v2) deltas delivered verbatim, in the shape of betrivers-v2-update (one trading platform): each entry is a whole event with all of its bet offers. Event ids match BetRivers.",
+      "documented": true,
+      "payload": {
+        "$ref": "openapi.json#/components/schemas/V2Update"
+      }
+    },
     "sxbet-v2-update": {
       "access": "WebSocket access: Hall of Fame, or any paid tier with the WebSocket add-on",
       "description": "SX Bet (v2) changed entries, each whole, in batches each second: event catalogs and odds-<id> best prices (maker-frame probabilities, USDC sizes), plus removedIds. Load the REST board first.",
@@ -671,6 +759,14 @@
     "tippmixpro-v2-update": {
       "access": "WebSocket access: Hall of Fame, or any paid tier with the WebSocket add-on",
       "description": "TippmixPro Source API (v2) market deltas from Hungary's state sportsbook (EveryMatrix platform), pushed as they happen. Each entry is one market with its outcomes and prices, plus one {matchId}-event entry per event carrying the match record and live score info. Odds are decimal. Multi-league sports need a league filter.",
+      "documented": true,
+      "payload": {
+        "$ref": "openapi.json#/components/schemas/V2Update"
+      }
+    },
+    "unibet-v2-update": {
+      "access": "WebSocket access: Hall of Fame, or any paid tier with the WebSocket add-on",
+      "description": "Unibet Source API (v2) deltas delivered verbatim, in the shape of betrivers-v2-update (one trading platform): each entry is a whole event with all of its bet offers. Event ids match BetRivers.",
       "documented": true,
       "payload": {
         "$ref": "openapi.json#/components/schemas/V2Update"

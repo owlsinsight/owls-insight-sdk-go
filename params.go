@@ -294,6 +294,10 @@ type HistoryOddsParams struct {
 	Opening   bool
 	Limit     int
 	Offset    int
+	// MondayOpening asks for each book's line as it stood at 9:00 AM ET on the Monday of the game week
+	// (NFL and college football only) instead of the first line recorded; it wins over Opening. Rows carry
+	// OpeningBasis and the answer Meta.MondayOpen. The API refuses it with StartTime or EndTime.
+	MondayOpening bool
 }
 
 func (p *HistoryOddsParams) query() url.Values {
@@ -305,6 +309,9 @@ func (p *HistoryOddsParams) query() url.Values {
 	setStr(q, "startTime", p.StartTime)
 	setStr(q, "endTime", p.EndTime)
 	setTrue(q, "opening", p.Opening)
+	if p.MondayOpening {
+		q.Set("opening", "monday")
+	}
 	return q
 }
 
